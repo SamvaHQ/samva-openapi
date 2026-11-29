@@ -2791,6 +2791,10 @@
                         "type": "string",
                         "pattern": "^\\+[1-9]\\d{1,14}$"
                       },
+                      "phoneNumberDisplay": {
+                        "type": "string",
+                        "description": "The phone number formatted for display in international form."
+                      },
                       "friendlyName": {
                         "type": "string"
                       },
@@ -2862,6 +2866,7 @@
                     },
                     "required": [
                       "phoneNumber",
+                      "phoneNumberDisplay",
                       "friendlyName",
                       "capabilities"
                     ],
@@ -2991,6 +2996,10 @@
                       "type": "string",
                       "pattern": "^\\+[1-9]\\d{1,14}$"
                     },
+                    "phoneNumberDisplay": {
+                      "type": "string",
+                      "description": "The phone number formatted for display in international form."
+                    },
                     "friendlyName": {
                       "anyOf": [
                         {
@@ -3061,6 +3070,7 @@
                     "id",
                     "namespaceId",
                     "phoneNumber",
+                    "phoneNumberDisplay",
                     "friendlyName",
                     "capabilities",
                     "uses",
@@ -3304,6 +3314,10 @@
                         "type": "string",
                         "pattern": "^\\+[1-9]\\d{1,14}$"
                       },
+                      "phoneNumberDisplay": {
+                        "type": "string",
+                        "description": "The phone number formatted for display in international form."
+                      },
                       "friendlyName": {
                         "anyOf": [
                           {
@@ -3374,6 +3388,7 @@
                       "id",
                       "namespaceId",
                       "phoneNumber",
+                      "phoneNumberDisplay",
                       "friendlyName",
                       "capabilities",
                       "uses",
@@ -3507,6 +3522,10 @@
                       "type": "string",
                       "pattern": "^\\+[1-9]\\d{1,14}$"
                     },
+                    "phoneNumberDisplay": {
+                      "type": "string",
+                      "description": "The phone number formatted for display in international form."
+                    },
                     "friendlyName": {
                       "anyOf": [
                         {
@@ -3577,6 +3596,7 @@
                     "id",
                     "namespaceId",
                     "phoneNumber",
+                    "phoneNumberDisplay",
                     "friendlyName",
                     "capabilities",
                     "uses",
@@ -80161,6 +80181,10 @@
                           "phoneNumber": {
                             "type": "string"
                           },
+                          "phoneNumberDisplay": {
+                            "type": "string",
+                            "description": "The phone number formatted for display in international form."
+                          },
                           "phoneNumberId": {
                             "type": "string"
                           },
@@ -80336,6 +80360,7 @@
                           "organizationId",
                           "namespaceId",
                           "phoneNumber",
+                          "phoneNumberDisplay",
                           "phoneNumberId",
                           "displayName",
                           "whatsappBusinessAccountId",
@@ -80483,6 +80508,10 @@
                     },
                     "phoneNumber": {
                       "type": "string"
+                    },
+                    "phoneNumberDisplay": {
+                      "type": "string",
+                      "description": "The phone number formatted for display in international form."
                     },
                     "phoneNumberId": {
                       "type": "string"
@@ -80659,6 +80688,7 @@
                     "organizationId",
                     "namespaceId",
                     "phoneNumber",
+                    "phoneNumberDisplay",
                     "phoneNumberId",
                     "displayName",
                     "whatsappBusinessAccountId",
@@ -80895,6 +80925,10 @@
                     "phoneNumber": {
                       "type": "string"
                     },
+                    "phoneNumberDisplay": {
+                      "type": "string",
+                      "description": "The phone number formatted for display in international form."
+                    },
                     "phoneNumberId": {
                       "type": "string"
                     },
@@ -81070,6 +81104,7 @@
                     "organizationId",
                     "namespaceId",
                     "phoneNumber",
+                    "phoneNumberDisplay",
                     "phoneNumberId",
                     "displayName",
                     "whatsappBusinessAccountId",
@@ -81219,6 +81254,10 @@
                     "phoneNumber": {
                       "type": "string"
                     },
+                    "phoneNumberDisplay": {
+                      "type": "string",
+                      "description": "The phone number formatted for display in international form."
+                    },
                     "phoneNumberId": {
                       "type": "string"
                     },
@@ -81394,6 +81433,7 @@
                     "organizationId",
                     "namespaceId",
                     "phoneNumber",
+                    "phoneNumberDisplay",
                     "phoneNumberId",
                     "displayName",
                     "whatsappBusinessAccountId",
@@ -81700,6 +81740,10 @@
                     "phoneNumber": {
                       "type": "string"
                     },
+                    "phoneNumberDisplay": {
+                      "type": "string",
+                      "description": "The phone number formatted for display in international form."
+                    },
                     "phoneNumberId": {
                       "type": "string"
                     },
@@ -81875,6 +81919,7 @@
                     "organizationId",
                     "namespaceId",
                     "phoneNumber",
+                    "phoneNumberDisplay",
                     "phoneNumberId",
                     "displayName",
                     "whatsappBusinessAccountId",
@@ -94577,6 +94622,10 @@
               "sms"
             ]
           },
+          "addressDisplay": {
+            "type": "string",
+            "description": "The phone number formatted for display in international form."
+          },
           "phoneNumberId": {
             "$ref": "#/components/schemas/SmsPhoneNumberId"
           }
@@ -94587,6 +94636,7 @@
           "displayName",
           "default",
           "channel",
+          "addressDisplay",
           "phoneNumberId"
         ],
         "additionalProperties": false
@@ -94619,6 +94669,10 @@
               "whatsapp"
             ]
           },
+          "addressDisplay": {
+            "type": "string",
+            "description": "The phone number formatted for display in international form."
+          },
           "businessAccountId": {
             "$ref": "#/components/schemas/WhatsAppBusinessAccountId"
           }
@@ -94629,6 +94683,7 @@
           "displayName",
           "default",
           "channel",
+          "addressDisplay",
           "businessAccountId"
         ],
         "additionalProperties": false
