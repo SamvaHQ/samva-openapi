@@ -84335,7 +84335,7 @@
             }
           }
         },
-        "description": "Submits the template's current publication for review on a WhatsApp business account. Pass approval to bind a reviewed submission to the exact publication, workspace revision, connected number and Meta business account. A changed selection returns a conflict. An immediate submission uses the named or default number. A first submission creates the provider template. A later one resubmits through the same registration.",
+        "description": "Submits the template's current publication for review on a WhatsApp business account. Pass approval to bind a reviewed submission to the exact publication, workspace revision, connected number and Meta business account. A changed selection returns a conflict. An immediate submission uses the named or default number. A submission updates the existing provider template while it exists. When Meta confirms a deletion, you can submit the same handle again once Meta frees its name.",
         "summary": "Submit a template registration",
         "requestBody": {
           "content": {
@@ -84870,6 +84870,9 @@
                 "type": "null"
               }
             ]
+          },
+          "targetReleasedAt": {
+            "type": "string"
           },
           "submittedAt": {
             "anyOf": [
@@ -97347,6 +97350,7 @@
                 "template.registration.updated",
                 "flow.registration.updated",
                 "whatsapp.number.connected",
+                "whatsapp.number.updated",
                 "mailbox.message.received",
                 "mailbox.message.sent",
                 "mailbox.action.pending_approval",
@@ -97526,6 +97530,7 @@
                     "template.registration.updated",
                     "flow.registration.updated",
                     "whatsapp.number.connected",
+                    "whatsapp.number.updated",
                     "mailbox.message.received",
                     "mailbox.message.sent",
                     "mailbox.action.pending_approval",
@@ -97706,6 +97711,7 @@
                 "template.registration.updated",
                 "flow.registration.updated",
                 "whatsapp.number.connected",
+                "whatsapp.number.updated",
                 "mailbox.message.received",
                 "mailbox.message.sent",
                 "mailbox.action.pending_approval",
@@ -97911,6 +97917,7 @@
                 "template.registration.updated",
                 "flow.registration.updated",
                 "whatsapp.number.connected",
+                "whatsapp.number.updated",
                 "mailbox.message.received",
                 "mailbox.message.sent",
                 "mailbox.action.pending_approval",
@@ -131682,6 +131689,9 @@
                           }
                         ]
                       },
+                      "targetReleasedAt": {
+                        "type": "string"
+                      },
                       "submittedAt": {
                         "anyOf": [
                           {
@@ -132083,6 +132093,100 @@
                       "verificationStatus",
                       "reconnected",
                       "setupLink"
+                    ],
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "type",
+                  "timestamp",
+                  "data"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx status acknowledges the event."
+          }
+        }
+      }
+    },
+    "whatsapp.number.updated": {
+      "post": {
+        "operationId": "webhooks.whatsapp.number.updated",
+        "summary": "WhatsApp number status changed",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "whatsapp.number.updated"
+                    ]
+                  },
+                  "timestamp": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "organizationId": {
+                        "type": "string",
+                        "pattern": "^org_[0-9a-hjkmnp-tv-z]{16,24}$"
+                      },
+                      "namespaceId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^ns_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "businessAccountId": {
+                        "type": "string",
+                        "pattern": "^waba_[0-9a-hjkmnp-tv-z]{16,24}$"
+                      },
+                      "phoneNumber": {
+                        "type": "string"
+                      },
+                      "phoneNumberId": {
+                        "type": "string"
+                      },
+                      "whatsappBusinessAccountId": {
+                        "type": "string"
+                      },
+                      "displayName": {
+                        "type": "string"
+                      },
+                      "verificationStatus": {
+                        "type": "string",
+                        "enum": [
+                          "pending",
+                          "verified",
+                          "failed",
+                          "suspended"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "organizationId",
+                      "namespaceId",
+                      "businessAccountId",
+                      "phoneNumber",
+                      "phoneNumberId",
+                      "whatsappBusinessAccountId",
+                      "displayName",
+                      "verificationStatus"
                     ],
                     "additionalProperties": true
                   }

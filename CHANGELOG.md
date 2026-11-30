@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.114.2
+
+- 473 operations, 351 paths, 819 schemas, 42 webhook events.
+- Compatible against v0.114.1.
+- Added webhook events:
+  - `whatsapp.number.updated`
+
+
 ## v0.114.1
 
 - 473 operations, 351 paths, 819 schemas, 41 webhook events.
