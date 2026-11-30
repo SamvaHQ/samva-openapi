@@ -80236,6 +80236,30 @@
                               "reconnect_required"
                             ]
                           },
+                          "sendingLock": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "lockedAt": {
+                                    "type": "string"
+                                  },
+                                  "reason": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "lockedAt",
+                                  "reason"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The account lock reported by Meta when sending, or null. A later successful message status clears it."
+                          },
                           "tokenExpiresAt": {
                             "anyOf": [
                               {
@@ -80392,6 +80416,7 @@
                           "whatsappBusinessAccountId",
                           "verificationStatus",
                           "credentialStatus",
+                          "sendingLock",
                           "tokenExpiresAt",
                           "isDefault",
                           "webhookUrl",
@@ -80564,6 +80589,30 @@
                         "reconnect_required"
                       ]
                     },
+                    "sendingLock": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "lockedAt": {
+                              "type": "string"
+                            },
+                            "reason": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "lockedAt",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The account lock reported by Meta when sending, or null. A later successful message status clears it."
+                    },
                     "tokenExpiresAt": {
                       "anyOf": [
                         {
@@ -80720,6 +80769,7 @@
                     "whatsappBusinessAccountId",
                     "verificationStatus",
                     "credentialStatus",
+                    "sendingLock",
                     "tokenExpiresAt",
                     "isDefault",
                     "webhookUrl",
@@ -80980,6 +81030,30 @@
                         "reconnect_required"
                       ]
                     },
+                    "sendingLock": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "lockedAt": {
+                              "type": "string"
+                            },
+                            "reason": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "lockedAt",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The account lock reported by Meta when sending, or null. A later successful message status clears it."
+                    },
                     "tokenExpiresAt": {
                       "anyOf": [
                         {
@@ -81136,6 +81210,7 @@
                     "whatsappBusinessAccountId",
                     "verificationStatus",
                     "credentialStatus",
+                    "sendingLock",
                     "tokenExpiresAt",
                     "isDefault",
                     "webhookUrl",
@@ -81309,6 +81384,30 @@
                         "reconnect_required"
                       ]
                     },
+                    "sendingLock": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "lockedAt": {
+                              "type": "string"
+                            },
+                            "reason": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "lockedAt",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The account lock reported by Meta when sending, or null. A later successful message status clears it."
+                    },
                     "tokenExpiresAt": {
                       "anyOf": [
                         {
@@ -81465,6 +81564,7 @@
                     "whatsappBusinessAccountId",
                     "verificationStatus",
                     "credentialStatus",
+                    "sendingLock",
                     "tokenExpiresAt",
                     "isDefault",
                     "webhookUrl",
@@ -81795,6 +81895,30 @@
                         "reconnect_required"
                       ]
                     },
+                    "sendingLock": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "lockedAt": {
+                              "type": "string"
+                            },
+                            "reason": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "lockedAt",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The account lock reported by Meta when sending, or null. A later successful message status clears it."
+                    },
                     "tokenExpiresAt": {
                       "anyOf": [
                         {
@@ -81951,6 +82075,7 @@
                     "whatsappBusinessAccountId",
                     "verificationStatus",
                     "credentialStatus",
+                    "sendingLock",
                     "tokenExpiresAt",
                     "isDefault",
                     "webhookUrl",
@@ -104087,6 +104212,30 @@
                       "inactive"
                     ]
                   },
+                  "sendingLock": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "lockedAt": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "lockedAt",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The account lock reported by Meta when sending, or null. A later successful message status clears it."
+                  },
                   "registration": {
                     "anyOf": [
                       {
@@ -104123,6 +104272,7 @@
                   "accountId",
                   "address",
                   "status",
+                  "sendingLock",
                   "registration"
                 ],
                 "additionalProperties": false

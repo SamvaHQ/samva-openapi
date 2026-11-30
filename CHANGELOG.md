@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.113.0
+
+- 472 operations, 350 paths, 818 schemas, 41 webhook events.
+- Breaking against v0.112.0.
+- Changed operations:
+  - `GET /v1/whatsapp/business-accounts`
+  - `GET /v1/whatsapp/business-accounts/{accountId}`
+  - `PATCH /v1/whatsapp/business-accounts/{accountId}`
+  - `POST /v1/whatsapp/business-accounts`
+  - `POST /v1/whatsapp/business-accounts/{accountId}/set-default`
+- Changed schemas:
+  - `RecipeReadinessResponse`
+
+
 ## v0.112.0
 
 - 472 operations, 350 paths, 818 schemas, 41 webhook events.
