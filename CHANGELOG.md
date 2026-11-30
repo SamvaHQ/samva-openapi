@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.114.1
+
+- 473 operations, 351 paths, 819 schemas, 41 webhook events.
+- Compatible against v0.114.0.
+- Added operations:
+  - `POST /v1/whatsapp/business-accounts/{accountId}/release`
+
+
 ## v0.114.0
 
 - 472 operations, 350 paths, 819 schemas, 41 webhook events.

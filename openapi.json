@@ -80409,6 +80409,9 @@
                           "isActive": {
                             "type": "boolean"
                           },
+                          "releasedAt": {
+                            "type": "string"
+                          },
                           "createdAt": {
                             "type": "string"
                           },
@@ -80761,6 +80764,9 @@
                     },
                     "isActive": {
                       "type": "boolean"
+                    },
+                    "releasedAt": {
+                      "type": "string"
                     },
                     "createdAt": {
                       "type": "string"
@@ -81203,6 +81209,9 @@
                     "isActive": {
                       "type": "boolean"
                     },
+                    "releasedAt": {
+                      "type": "string"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -81557,6 +81566,9 @@
                     "isActive": {
                       "type": "boolean"
                     },
+                    "releasedAt": {
+                      "type": "string"
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -81829,6 +81841,155 @@
         "x-samva-scope": "whatsappAccounts:delete"
       }
     },
+    "/v1/whatsapp/business-accounts/{accountId}/release": {
+      "post": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "whatsapp.releaseBusinessAccount",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/WhatsAppBusinessAccountId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Reserves a disconnected WhatsApp number for the named Samva organization. The recipient claims it through fresh Meta Embedded Signup for the same WhatsApp Business Account, Meta phone number ID, and E.164 number. The old account remains in history and cannot reconnect.",
+        "summary": "Release a WhatsApp number to another organization",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "targetOrganizationId": {
+                    "$ref": "#/components/schemas/OrganizationId"
+                  }
+                },
+                "required": [
+                  "targetOrganizationId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "whatsappAccounts:delete"
+      }
+    },
     "/v1/whatsapp/business-accounts/{accountId}/set-default": {
       "post": {
         "tags": [
@@ -82067,6 +82228,9 @@
                     },
                     "isActive": {
                       "type": "boolean"
+                    },
+                    "releasedAt": {
+                      "type": "string"
                     },
                     "createdAt": {
                       "type": "string"
