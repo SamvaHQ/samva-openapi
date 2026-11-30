@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.114.0
+
+- 472 operations, 350 paths, 819 schemas, 41 webhook events.
+- Breaking against v0.113.0.
+- Changed operations:
+  - `GET /v1/accounts/contact-connections`
+- Changed schemas:
+  - `CampaignRecipientPage`
+  - `JourneyRun`
+  - `JourneyRunDetail`
+
+
 ## v0.113.0
 
 - 472 operations, 350 paths, 818 schemas, 41 webhook events.

@@ -28818,6 +28818,16 @@
                           "contactId": {
                             "$ref": "#/components/schemas/ContactId"
                           },
+                          "contact": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/components/schemas/ContactReferenceSummary"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "accountId": {
                             "$ref": "#/components/schemas/IntegrationAccountId"
                           },
@@ -28841,6 +28851,7 @@
                           "organizationId",
                           "integrationId",
                           "contactId",
+                          "contact",
                           "accountId",
                           "info",
                           "lastUsedAt",
@@ -105520,6 +105531,33 @@
         ],
         "additionalProperties": false
       },
+      "ContactReferenceSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ContactId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "displayName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "displayName"
+        ],
+        "additionalProperties": false
+      },
       "AgentVersion": {
         "type": "object",
         "properties": {
@@ -107027,6 +107065,16 @@
           "contactId": {
             "$ref": "#/components/schemas/ContactId"
           },
+          "contact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactReferenceSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "status": {
             "$ref": "#/components/schemas/JourneyRunStatus"
           },
@@ -107108,6 +107156,7 @@
           "journeyId",
           "version",
           "contactId",
+          "contact",
           "status",
           "exitReason",
           "failureReason",
@@ -107311,6 +107360,16 @@
           "contactId": {
             "$ref": "#/components/schemas/ContactId"
           },
+          "contact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactReferenceSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "status": {
             "$ref": "#/components/schemas/JourneyRunStatus"
           },
@@ -107386,6 +107445,7 @@
           "journeyId",
           "version",
           "contactId",
+          "contact",
           "status",
           "exitReason",
           "failureReason",
@@ -115687,6 +115747,16 @@
                 "contactId": {
                   "$ref": "#/components/schemas/ContactId"
                 },
+                "contact": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ContactReferenceSummary"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "status": {
                   "type": "string",
                   "enum": [
@@ -115752,6 +115822,7 @@
                 "id",
                 "runId",
                 "contactId",
+                "contact",
                 "status",
                 "messageId",
                 "failureReason",
