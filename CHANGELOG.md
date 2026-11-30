@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.112.0
+
+- 472 operations, 350 paths, 818 schemas, 41 webhook events.
+- Breaking against v0.111.0.
+- Changed schemas:
+  - `TopicList`
+
+
 ## v0.111.0
 
 - 472 operations, 350 paths, 818 schemas, 41 webhook events.

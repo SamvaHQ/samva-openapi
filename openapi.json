@@ -35688,6 +35688,32 @@
         "operationId": "topics.list",
         "parameters": [
           {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "exclusiveMinimum": 0,
+                  "description": "Items per page, at most 100."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
             "name": "namespaceId",
             "in": "query",
             "schema": {
@@ -35773,7 +35799,7 @@
             }
           }
         },
-        "description": "Lists visible topics, default first then by name. The organization holds at most 200 topics, so the list is bounded and unpaged.",
+        "description": "Lists one page of visible topics, default topics first, then by name and ID. Optionally filter by namespaceId. Pass nextCursor as cursor with the same filters to continue.",
         "summary": "List topics",
         "x-samva-scope": "contacts:read"
       },
@@ -35880,7 +35906,7 @@
             }
           }
         },
-        "description": "Creates a topic in the caller's or requested namespace. The subscription default is opt_out when omitted. Sending defaults must be compatible with that namespace. An organization holds at most 200 topics.",
+        "description": "Creates a topic in the caller's or requested namespace. The subscription default is opt_out when omitted. Sending defaults must be compatible with that namespace. Each namespace and the organization level can each hold up to 200 topics. An organization can hold up to 20,000 topics in total.",
         "summary": "Create a topic",
         "requestBody": {
           "content": {
@@ -102388,12 +102414,22 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Topic"
-            },
-            "maxItems": 200
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
-          "items"
+          "items",
+          "nextCursor"
         ],
         "additionalProperties": false
       },
