@@ -117943,6 +117943,11 @@
               "whatsapp"
             ]
           },
+          "from": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{1,14}$",
+            "description": "Sending WhatsApp business number in E.164 format. Omit to use the default number."
+          },
           "to": {
             "type": "array",
             "items": {
@@ -119789,6 +119794,11 @@
             "enum": [
               "whatsapp"
             ]
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{1,14}$",
+            "description": "Sending WhatsApp business number in E.164 format. Omit to use the default number."
           },
           "to": {
             "$ref": "#/components/schemas/WhatsAppRecipients"
@@ -123722,6 +123732,11 @@
             "enum": [
               "whatsapp"
             ]
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{1,14}$",
+            "description": "Sending WhatsApp business number in E.164 format. Omit to use the default number."
           },
           "to": {
             "$ref": "#/components/schemas/WhatsAppRecipients"
