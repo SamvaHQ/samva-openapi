@@ -55349,6 +55349,24 @@
               "$ref": "#/components/schemas/TemplateId"
             },
             "required": true
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 255
+                  }
+                }
+              ]
+            },
+            "required": false
           }
         ],
         "security": [
@@ -56198,7 +56216,7 @@
             }
           }
         },
-        "description": "Builds an exact Git commit and entry path, stores the immutable compiled template and its assets, records the input contract it validates against, and makes that publication current. A commit that compiles to the same build as an existing publication makes that publication current again instead of recording another.",
+        "description": "Builds an exact Git commit and entry path, stores the immutable compiled template and its assets, records the input contract it validates against, and makes that publication current. A commit that compiles to the same build as an existing publication makes that publication current again instead of recording another. For 24 hours after a successful publish, the same Idempotency-Key and request replay the original receipt without building or changing the current publication. Reusing the key for a different request returns 409.",
         "summary": "Publish an exact template commit",
         "requestBody": {
           "content": {
@@ -56253,6 +56271,7 @@
           },
           "required": true
         },
+        "x-idempotent": true,
         "x-samva-scope": "templates:create"
       }
     },
