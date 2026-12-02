@@ -38379,6 +38379,10 @@
                             ]
                           }
                         },
+                        "assetDigest": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
                         "assetChanges": {
                           "type": "array",
                           "items": {
@@ -39098,6 +39102,10 @@
                             ]
                           }
                         },
+                        "assetDigest": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
                         "assetChanges": {
                           "type": "array",
                           "items": {
@@ -39800,6 +39808,10 @@
                               }
                             ]
                           }
+                        },
+                        "assetDigest": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
                         },
                         "assetChanges": {
                           "type": "array",
@@ -40681,6 +40693,10 @@
                               }
                             ]
                           }
+                        },
+                        "assetDigest": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
                         },
                         "assetChanges": {
                           "type": "array",
@@ -48612,6 +48628,10 @@
                             ]
                           }
                         },
+                        "assetDigest": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
                         "assetChanges": {
                           "type": "array",
                           "items": {
@@ -49326,6 +49346,10 @@
                               }
                             ]
                           }
+                        },
+                        "assetDigest": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
                         },
                         "assetChanges": {
                           "type": "array",
@@ -50407,6 +50431,10 @@
                             ]
                           }
                         },
+                        "assetDigest": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
                         "assetChanges": {
                           "type": "array",
                           "items": {
@@ -51167,6 +51195,10 @@
                               }
                             ]
                           }
+                        },
+                        "assetDigest": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
                         },
                         "assetChanges": {
                           "type": "array",
@@ -52549,6 +52581,10 @@
                                   }
                                 ]
                               }
+                            },
+                            "assetDigest": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
                             },
                             "assetChanges": {
                               "type": "array",
@@ -57961,6 +57997,10 @@
                         ]
                       }
                     },
+                    "assetDigest": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
                     "assetChanges": {
                       "type": "array",
                       "items": {
@@ -58767,6 +58807,10 @@
                           }
                         ]
                       }
+                    },
+                    "assetDigest": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
                     },
                     "assetChanges": {
                       "type": "array",
@@ -85181,6 +85225,12 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "stale_revision"
             ]
           }
         },
