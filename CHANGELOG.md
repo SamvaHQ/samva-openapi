@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.114.7
+
+- 474 operations, 352 paths, 820 schemas, 42 webhook events.
+- Compatible against v0.114.6.
+- Added operations:
+  - `GET /v1/mailboxes/{id}/threads/{threadId}/reader`
+
+
 ## v0.114.6
 
 - 473 operations, 351 paths, 819 schemas, 42 webhook events.

@@ -71415,6 +71415,122 @@
         "x-samva-scope": "mailboxes:read"
       }
     },
+    "/v1/mailboxes/{id}/threads/{threadId}/reader": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.getThreadReader",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true
+          },
+          {
+            "name": "threadId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxThreadId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxThreadReader",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxThreadReader"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns thread detail and up to 20 entries each for messages with bodies, notes, and actions, including pending approvals, from one snapshot. Each collection has its own nextCursor. Continue messages on the thread's content endpoint, notes on its notes endpoint, and actions on the mailbox's actions endpoint with the same threadId. Callers without permission to list actions receive an empty action page. Action receipts reflect stored send state. Read an individual action to check live retry eligibility.",
+        "summary": "Get the mailbox thread reader",
+        "x-samva-scope": "mailboxes:read"
+      }
+    },
     "/v1/mailboxes/{id}/threads/{threadId}/notes": {
       "get": {
         "tags": [
@@ -92183,6 +92299,30 @@
         ],
         "additionalProperties": false
       },
+      "MailboxThreadReader": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/MailboxThread"
+          },
+          "messages": {
+            "$ref": "#/components/schemas/MailboxThreadContentPage"
+          },
+          "notes": {
+            "$ref": "#/components/schemas/MailboxNotePage"
+          },
+          "actions": {
+            "$ref": "#/components/schemas/MailboxActionPage"
+          }
+        },
+        "required": [
+          "detail",
+          "messages",
+          "notes",
+          "actions"
+        ],
+        "additionalProperties": false
+      },
       "MailboxThreadContentPage": {
         "type": "object",
         "properties": {
@@ -92207,417 +92347,6 @@
           "items",
           "nextCursor"
         ],
-        "additionalProperties": false
-      },
-      "MailboxMessagePage": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MailboxMessageSummary"
-            }
-          },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "items",
-          "nextCursor"
-        ],
-        "additionalProperties": false
-      },
-      "MailboxMessageSummary": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/MessageId"
-          },
-          "campaign": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "campaignId": {
-                    "$ref": "#/components/schemas/CampaignId"
-                  },
-                  "runId": {
-                    "$ref": "#/components/schemas/CampaignRunId"
-                  }
-                },
-                "required": [
-                  "campaignId",
-                  "runId"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "channel": {
-            "$ref": "#/components/schemas/MailboxChannel"
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "inbound",
-              "outbound"
-            ]
-          },
-          "from": {
-            "$ref": "#/components/schemas/MailboxMessageSender"
-          },
-          "to": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "subject": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "preview": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "hasAttachments": {
-            "type": "boolean"
-          },
-          "occurredAt": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "channel",
-          "direction",
-          "from",
-          "to",
-          "subject",
-          "preview",
-          "hasAttachments",
-          "occurredAt"
-        ],
-        "additionalProperties": false
-      },
-      "MailboxThreadState": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/MailboxThreadId"
-          },
-          "folder": {
-            "$ref": "#/components/schemas/MailboxThreadFolder"
-          },
-          "priority": {
-            "$ref": "#/components/schemas/MailboxThreadPriority"
-          },
-          "labels": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MailboxLabelId"
-            }
-          },
-          "read": {
-            "type": "boolean"
-          },
-          "starred": {
-            "type": "boolean"
-          },
-          "snoozedUntil": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "reminderSetAt": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "reminderInboxAt": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "doneAt": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "closedAt": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "closedBy": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "user",
-                      "apiKey",
-                      "extension",
-                      "externalAgent",
-                      "samvaAgent",
-                      "system"
-                    ]
-                  },
-                  "id": {
-                    "type": "string"
-                  },
-                  "displayName": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "required": [
-                  "kind",
-                  "id"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "folder",
-          "priority",
-          "labels",
-          "read",
-          "starred",
-          "snoozedUntil",
-          "doneAt",
-          "closedAt",
-          "closedBy"
-        ],
-        "additionalProperties": false
-      },
-      "MailboxLabelId": {
-        "type": "string",
-        "pattern": "^label_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "MailboxLabelId"
-      },
-      "MailboxThreadPriority": {
-        "type": "string",
-        "enum": [
-          "low",
-          "normal",
-          "high",
-          "urgent"
-        ]
-      },
-      "MailboxThreadFolder": {
-        "type": "string",
-        "enum": [
-          "inbox",
-          "assigned",
-          "pending",
-          "sent",
-          "archived",
-          "trash",
-          "spam"
-        ]
-      },
-      "MailboxThreadLabels": {
-        "type": "object",
-        "properties": {
-          "labels": {
-            "type": "array",
-            "prefixItems": [
-              {
-                "$ref": "#/components/schemas/MailboxLabelId"
-              }
-            ],
-            "minItems": 1,
-            "items": {
-              "$ref": "#/components/schemas/MailboxLabelId"
-            }
-          }
-        },
-        "required": [
-          "labels"
-        ],
-        "additionalProperties": false
-      },
-      "MailboxEmptySpamAccepted": {
-        "type": "object",
-        "properties": {
-          "count": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "count"
-        ],
-        "additionalProperties": false
-      },
-      "MailboxEmptyTrashAccepted": {
-        "type": "object",
-        "properties": {
-          "count": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "count"
-        ],
-        "additionalProperties": false
-      },
-      "UpdateMailboxThreadPayload": {
-        "type": "object",
-        "properties": {
-          "folder": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MailboxThreadFolder"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "priority": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MailboxThreadPriority"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "done": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "closed": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "read": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "starred": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "snoozedUntil": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "ifNoReply": {
-            "type": "boolean"
-          },
-          "reminderInboxAt": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
         "additionalProperties": false
       },
       "MailboxThread": {
@@ -92943,6 +92672,20 @@
         ],
         "additionalProperties": false
       },
+      "MailboxLabelId": {
+        "type": "string",
+        "pattern": "^label_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "MailboxLabelId"
+      },
+      "MailboxThreadPriority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "normal",
+          "high",
+          "urgent"
+        ]
+      },
       "MailboxThreadSpam": {
         "type": "object",
         "properties": {
@@ -92981,6 +92724,18 @@
         ],
         "additionalProperties": false
       },
+      "MailboxThreadFolder": {
+        "type": "string",
+        "enum": [
+          "inbox",
+          "assigned",
+          "pending",
+          "sent",
+          "archived",
+          "trash",
+          "spam"
+        ]
+      },
       "MailboxThreadSender": {
         "type": "object",
         "properties": {
@@ -93009,6 +92764,391 @@
           "address",
           "displayName"
         ],
+        "additionalProperties": false
+      },
+      "MailboxMessagePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxMessageSummary"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxMessageSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "campaign": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "campaignId": {
+                    "$ref": "#/components/schemas/CampaignId"
+                  },
+                  "runId": {
+                    "$ref": "#/components/schemas/CampaignRunId"
+                  }
+                },
+                "required": [
+                  "campaignId",
+                  "runId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/MailboxChannel"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "inbound",
+              "outbound"
+            ]
+          },
+          "from": {
+            "$ref": "#/components/schemas/MailboxMessageSender"
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasAttachments": {
+            "type": "boolean"
+          },
+          "occurredAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "direction",
+          "from",
+          "to",
+          "subject",
+          "preview",
+          "hasAttachments",
+          "occurredAt"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxThreadState": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MailboxThreadId"
+          },
+          "folder": {
+            "$ref": "#/components/schemas/MailboxThreadFolder"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/MailboxThreadPriority"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxLabelId"
+            }
+          },
+          "read": {
+            "type": "boolean"
+          },
+          "starred": {
+            "type": "boolean"
+          },
+          "snoozedUntil": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reminderSetAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reminderInboxAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doneAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closedBy": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "user",
+                      "apiKey",
+                      "extension",
+                      "externalAgent",
+                      "samvaAgent",
+                      "system"
+                    ]
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "displayName": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "folder",
+          "priority",
+          "labels",
+          "read",
+          "starred",
+          "snoozedUntil",
+          "doneAt",
+          "closedAt",
+          "closedBy"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxThreadLabels": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/MailboxLabelId"
+              }
+            ],
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/MailboxLabelId"
+            }
+          }
+        },
+        "required": [
+          "labels"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxEmptySpamAccepted": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxEmptyTrashAccepted": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateMailboxThreadPayload": {
+        "type": "object",
+        "properties": {
+          "folder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxThreadFolder"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxThreadPriority"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "done": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "read": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "starred": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snoozedUntil": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ifNoReply": {
+            "type": "boolean"
+          },
+          "reminderInboxAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
         "additionalProperties": false
       },
       "MailboxThreadPage": {
