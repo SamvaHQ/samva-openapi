@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.115.0
+
+- 474 operations, 352 paths, 821 schemas, 42 webhook events.
+- Breaking against v0.114.9.
+- Changed schemas:
+  - `MailboxEmailDraft`
+
+
 ## v0.114.9
 
 - 474 operations, 352 paths, 820 schemas, 42 webhook events.

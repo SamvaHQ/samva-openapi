@@ -74699,7 +74699,7 @@
             }
           }
         },
-        "description": "Saves a draft of a new message, or of a reply when `inReplyToMessageId` names a message in the mailbox, and returns it with status 201. An email reply draft defaults missing To and Subject to the reply headers. With `replyAll: true`, missing To and Cc include the other original recipients, excluding the mailbox’s own addresses. Explicit headers take precedence. A phone channel's draft holds a recipient number and text. Send it with `POST /v1/mailboxes/{id}/drafts/{draftId}/send`.",
+        "description": "Saves a draft of a new message, or of a reply when `inReplyToMessageId` names a message in the mailbox, and returns it with status 201. An email reply draft defaults missing To and Subject to the reply headers. With `replyAll: true`, missing To and Cc include the other original recipients, excluding the mailbox’s own addresses. Explicit headers take precedence. With `forwardedMessageId`, the draft forwards that message: its `html` and `text` are your note, and the send appends the original's HTML and text, unchanged, below a forwarded-message header. A phone channel's draft holds a recipient number and text. Send it with `POST /v1/mailboxes/{id}/drafts/{draftId}/send`.",
         "summary": "Create a draft",
         "requestBody": {
           "content": {
@@ -89967,6 +89967,16 @@
               "$ref": "#/components/schemas/EmailAttachment"
             },
             "maxItems": 10
+          },
+          "forwarded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxDraftForward"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -89987,7 +89997,43 @@
           "replyTo",
           "html",
           "text",
-          "attachments"
+          "attachments",
+          "forwarded"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxDraftForward": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "fromName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fromAddress": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "messageId",
+          "fromName",
+          "fromAddress",
+          "subject",
+          "occurredAt"
         ],
         "additionalProperties": false
       },
@@ -90306,6 +90352,16 @@
             "anyOf": [
               {
                 "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forwardedMessageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageId"
               },
               {
                 "type": "null"
