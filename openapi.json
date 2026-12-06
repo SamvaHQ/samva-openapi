@@ -100,7 +100,7 @@
             }
           }
         },
-        "description": "Creates one immutable batch of up to 20 tool calls for one intent. Only an OAuth access token may create a request. The owner opens approvalUrl and decides in a signed-in owner session. Requests expire after 30 minutes; the original OAuth token must remain valid. Repeating idempotencyKey for the same caller returns the same request; different content conflicts. Credential-bearing arguments are refused.",
+        "description": "Creates one immutable batch of up to 20 tool calls for one intent. An eligible approver listed in outcome.approvers opens outcome.approvalUrl and decides from a signed-in session within 30 minutes. Policy refusals return 403. Execution requires a live OAuth grant. Reuse idempotencyKey for the same caller and intent to get the existing receipt. Different content conflicts. Approval arguments must be free of credentials.",
         "summary": "Request approval for an OAuth tool intent",
         "requestBody": {
           "content": {
@@ -147,6 +147,181 @@
                   "intent",
                   "calls",
                   "idempotencyKey"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/v1/approval-requests/propose": {
+      "post": {
+        "tags": [
+          "Approval requests"
+        ],
+        "operationId": "approvalRequests.propose",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ApprovalProposal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalProposal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Evaluates the exact tool calls as a single intent. Allow authorizes the caller to proceed under its existing credential. Hold returns a pending approval request. Refuse returns a denied outcome and no calls run. Use review: always to ask a person even when all calls could run inline.",
+        "summary": "Decide whether OAuth tool calls need approval",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "calls": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ApprovalCall"
+                    },
+                    "minItems": 1,
+                    "maxItems": 20
+                  },
+                  "intent": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500,
+                        "x-samva-string-checks": [
+                          {
+                            "id": "effect/schema/isMaxLength",
+                            "payload": {
+                              "maxLength": 500
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "idempotencyKey": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "x-samva-string-checks": [
+                          {
+                            "id": "effect/schema/isMaxLength",
+                            "payload": {
+                              "maxLength": 128
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "review": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "always"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "calls"
                 ],
                 "additionalProperties": false
               }
@@ -259,7 +434,7 @@
             }
           }
         },
-        "description": "Returns the exact calls, requester, decision and execution receipt. The original OAuth caller may read its own requests; an organization owner may read them from a signed-in session. A pending request past its deadline reads expired.",
+        "description": "Returns the exact calls, requester, decision and typed outcome. Use connectionId unchanged as the id of this OAuth connection’s policy. The original OAuth caller may read its own requests. An eligible approver may also read the request from a signed-in session. Once a pending request expires, its outcome is unavailable with reason expired.",
         "summary": "Read an approval request"
       }
     },
@@ -335,12 +510,99 @@
               }
             }
           },
-          "409": {
-            "description": "ConflictError",
+          "422": {
+            "description": "ValidationError",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConflictError"
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Only an eligible approver in a signed-in session may approve. Claims a pending request once and rechecks the original OAuth grant and membership before executing the exact calls. If the context changed, the outcome is unavailable and nothing ran. Repeating a decision returns the existing receipt. Check any partial failure with a safe read before retrying.",
+        "summary": "Approve and execute an OAuth tool intent"
+      }
+    },
+    "/v1/approval-requests/connections/{connectionId}/approve-all": {
+      "post": {
+        "tags": [
+          "Approval requests"
+        ],
+        "operationId": "approvalRequests.approveAll",
+        "parameters": [
+          {
+            "name": "connectionId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/PolicyConnectionId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ApprovalConnectionResult",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalConnectionResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -376,8 +638,8 @@
             }
           }
         },
-        "description": "Only an organization owner in a signed-in session may approve. Claims a pending, unexpired request once, then executes its exact calls with the original OAuth authority. Repeating a decision returns the existing receipt. Execution is never retried automatically; a failed receipt can mean some actions completed, and must be reconciled before another request is created.",
-        "summary": "Approve and execute an OAuth tool intent"
+        "description": "Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending. An intent answered in another session during the operation returns unavailable with reason answered.",
+        "summary": "Approve pending requests from one OAuth connection"
       }
     },
     "/v1/approval-requests/{id}/reject": {
@@ -452,16 +714,6 @@
               }
             }
           },
-          "409": {
-            "description": "ConflictError",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConflictError"
-                }
-              }
-            }
-          },
           "422": {
             "description": "ValidationError",
             "content": {
@@ -493,7 +745,7 @@
             }
           }
         },
-        "description": "Only an organization owner in a signed-in session may reject a pending request. Records the optional reason and destroys the retained execution credential. Repeated decisions return the existing receipt.",
+        "description": "Only an eligible approver in a signed-in session may reject a pending request. Records the optional reason and returns an unavailable outcome with reason answered. Repeated decisions return the existing receipt.",
         "summary": "Reject an OAuth tool intent",
         "requestBody": {
           "content": {
@@ -77849,6 +78101,7 @@
               "type": "string",
               "enum": [
                 "organization",
+                "connection",
                 "mailbox",
                 "apiKey",
                 "agent"
@@ -77963,7 +78216,7 @@
             }
           }
         },
-        "description": "Returns the rules and instructions for an organization, mailbox, API key, or agent in the current organization. An agent scope holds the rules added by approving its actions with `always`; they apply on top of the agent's published rules. An unset policy has version 0 and no rules or presets.",
+        "description": "Returns the rules and instructions for an organization, OAuth connection, mailbox, API key, or agent in the current organization. For a connection, pass the approval request’s opaque connectionId unchanged as id. An agent scope holds the rules added by approving its actions with `always`; they apply on top of the agent's published rules. An unset policy has version 0 and no rules or presets.",
         "summary": "Get decision rules",
         "x-samva-scope": "mailboxes:read"
       },
@@ -77980,6 +78233,7 @@
               "type": "string",
               "enum": [
                 "organization",
+                "connection",
                 "mailbox",
                 "apiKey",
                 "agent"
@@ -78094,7 +78348,7 @@
             }
           }
         },
-        "description": "Replaces this scope's rules and instructions only when ifVersion matches its current version. A stale version returns a conflict. More specific scopes replace defaults; atLeast floors remain binding. Identical rule matches in one scope are rejected. An API key changes policy only with organization-wide reach (full access, no namespace, owned by an organization owner or admin): it may set any rule on another key, and on a mailbox it can configure only add atLeast person or never floors or decide: never rules while keeping every existing rule. Its own key, the organization, and agents return 403; a person changes those.",
+        "description": "Replaces this scope's rules and instructions only when ifVersion matches its current version. For a connection, pass the approval request’s connectionId as id. A stale version returns a conflict. More specific scopes replace defaults; atLeast floors remain binding. Identical rule matches in one scope are rejected. Operation rules match exact group.endpoint IDs or group.*. Operations can run, hold for a person, or be refused. A model rule holds for a person. Owners review held operations by default. Set approvers to [owner, admin] to include administrators. An API key changes policy only with organization-wide reach (full access, no namespace, owned by an organization owner or admin): it may set any rule on another key, and on a mailbox it can configure only add atLeast person or never floors or decide: never rules while keeping every existing rule. Its own key, the organization, connections, and agents return 403; a person changes those.",
         "summary": "Set decision rules",
         "requestBody": {
           "content": {
@@ -78121,6 +78375,7 @@
               "type": "string",
               "enum": [
                 "organization",
+                "connection",
                 "mailbox",
                 "apiKey",
                 "agent"
@@ -78245,7 +78500,7 @@
             }
           }
         },
-        "description": "Clears this scope's rules and instructions only when ifVersion matches, and returns the next version. The stored version is retained. Other scopes and subject defaults continue to apply. An API key with organization-wide reach may clear another key's policy; clearing its own key, a mailbox that holds rules, the organization, or an agent returns 403.",
+        "description": "Clears this scope's rules and instructions only when ifVersion matches, and returns the next version. For a connection, pass the approval request’s connectionId as id. The stored version is retained. Other scopes and subject defaults continue to apply. An API key with organization-wide reach may clear another key's policy; clearing its own key, a mailbox that holds rules, the organization, a connection, or an agent returns 403.",
         "summary": "Clear decision rules",
         "x-samva-scope": "mailboxes:manage"
       }
@@ -87133,82 +87388,6 @@
         "minimum": 0,
         "maximum": 9007199254740991
       },
-      "PolicyRule": {
-        "anyOf": [
-          {
-            "type": "object",
-            "properties": {
-              "match": {
-                "$ref": "#/components/schemas/PolicyRuleMatch"
-              },
-              "note": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "decide": {
-                "$ref": "#/components/schemas/PolicyRequirement"
-              },
-              "atLeast": {
-                "anyOf": [
-                  {
-                    "not": {}
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              }
-            },
-            "required": [
-              "match",
-              "decide"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "match": {
-                "$ref": "#/components/schemas/PolicyRuleMatch"
-              },
-              "note": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "decide": {
-                "anyOf": [
-                  {
-                    "not": {}
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "atLeast": {
-                "$ref": "#/components/schemas/PolicyRequirement"
-              }
-            },
-            "required": [
-              "match",
-              "atLeast"
-            ],
-            "additionalProperties": false
-          }
-        ]
-      },
       "PolicyRequirement": {
         "type": "string",
         "enum": [
@@ -87229,7 +87408,8 @@
                   "send",
                   "reply",
                   "toolCall",
-                  "handoff"
+                  "handoff",
+                  "operation"
                 ]
               },
               {
@@ -87284,6 +87464,17 @@
               }
             ]
           },
+          "operation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*\\.(?:[A-Za-z][A-Za-z0-9_-]*|\\*)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "subject": {
             "anyOf": [
               {
@@ -87292,7 +87483,8 @@
                   "agent",
                   "apiKey",
                   "member",
-                  "extension"
+                  "extension",
+                  "connection"
                 ]
               },
               {
@@ -87381,6 +87573,30 @@
             "required": [
               "kind",
               "id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "connection"
+                ]
+              },
+              "clientId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "userId": {
+                "$ref": "#/components/schemas/UserId"
+              }
+            },
+            "required": [
+              "kind",
+              "clientId",
+              "userId"
             ],
             "additionalProperties": false
           }
@@ -87825,6 +88041,7 @@
                   "type": "string",
                   "enum": [
                     "organization",
+                    "connection",
                     "integration",
                     "mailbox",
                     "agent",
@@ -87855,6 +88072,7 @@
                         "type": "string",
                         "enum": [
                           "organization",
+                          "connection",
                           "integration",
                           "mailbox",
                           "agent",
@@ -94122,6 +94340,7 @@
                   "type": "string",
                   "enum": [
                     "organization",
+                    "connection",
                     "integration",
                     "mailbox",
                     "agent",
@@ -94152,6 +94371,7 @@
                         "type": "string",
                         "enum": [
                           "organization",
+                          "connection",
                           "integration",
                           "mailbox",
                           "agent",
@@ -94202,6 +94422,23 @@
               {
                 "type": "string",
                 "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approvers": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "admin"
+                  ]
+                }
               },
               {
                 "type": "null"
@@ -94413,12 +94650,12 @@
               "effect": {
                 "$ref": "#/components/schemas/PolicyEffect"
               },
+              "facts": {
+                "$ref": "#/components/schemas/JsonObject"
+              },
               "resource": {
                 "type": "object",
                 "properties": {
-                  "mailboxId": {
-                    "$ref": "#/components/schemas/MailboxId"
-                  },
                   "channel": {
                     "anyOf": [
                       {
@@ -94465,15 +94702,25 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "mailboxId": {
+                    "$ref": "#/components/schemas/MailboxId"
+                  },
+                  "operation": {
+                    "anyOf": [
+                      {
+                        "not": {}
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
                   "mailboxId"
                 ],
                 "additionalProperties": false
-              },
-              "facts": {
-                "$ref": "#/components/schemas/JsonObject"
               },
               "kind": {
                 "type": "string",
@@ -94489,8 +94736,8 @@
             },
             "required": [
               "effect",
-              "resource",
               "facts",
+              "resource",
               "kind",
               "args"
             ],
@@ -94502,12 +94749,12 @@
               "effect": {
                 "$ref": "#/components/schemas/PolicyEffect"
               },
+              "facts": {
+                "$ref": "#/components/schemas/JsonObject"
+              },
               "resource": {
                 "type": "object",
                 "properties": {
-                  "mailboxId": {
-                    "$ref": "#/components/schemas/MailboxId"
-                  },
                   "channel": {
                     "anyOf": [
                       {
@@ -94554,15 +94801,25 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "mailboxId": {
+                    "$ref": "#/components/schemas/MailboxId"
+                  },
+                  "operation": {
+                    "anyOf": [
+                      {
+                        "not": {}
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
                   "mailboxId"
                 ],
                 "additionalProperties": false
-              },
-              "facts": {
-                "$ref": "#/components/schemas/JsonObject"
               },
               "kind": {
                 "type": "string",
@@ -94596,9 +94853,107 @@
             },
             "required": [
               "effect",
+              "facts",
               "resource",
+              "kind",
+              "args"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "effect": {
+                "$ref": "#/components/schemas/PolicyEffect"
+              },
+              "facts": {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "operation"
+                ]
+              },
+              "resource": {
+                "type": "object",
+                "properties": {
+                  "channel": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "sms",
+                          "whatsapp",
+                          "email"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "integration": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "integrationId": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/IntegrationId"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tool": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "mailboxId": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/MailboxId"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "operation": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*\\.[A-Za-z][A-Za-z0-9_-]*$"
+                  }
+                },
+                "required": [
+                  "operation"
+                ],
+                "additionalProperties": false
+              },
+              "args": {
+                "$ref": "#/components/schemas/JsonObject"
+              }
+            },
+            "required": [
+              "effect",
               "facts",
               "kind",
+              "resource",
               "args"
             ],
             "additionalProperties": false
@@ -106722,6 +107077,116 @@
           "rules"
         ],
         "additionalProperties": false
+      },
+      "PolicyRule": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "match": {
+                "$ref": "#/components/schemas/PolicyRuleMatch"
+              },
+              "note": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "approvers": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "admin"
+                      ]
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "decide": {
+                "$ref": "#/components/schemas/PolicyRequirement"
+              },
+              "atLeast": {
+                "anyOf": [
+                  {
+                    "not": {}
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "match",
+              "decide"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "match": {
+                "$ref": "#/components/schemas/PolicyRuleMatch"
+              },
+              "note": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "approvers": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "admin"
+                      ]
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "decide": {
+                "anyOf": [
+                  {
+                    "not": {}
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "atLeast": {
+                "$ref": "#/components/schemas/PolicyRequirement"
+              }
+            },
+            "required": [
+              "match",
+              "atLeast"
+            ],
+            "additionalProperties": false
+          }
+        ]
       },
       "AgentIntegrationGrant": {
         "type": "object",
@@ -124859,6 +125324,9 @@
           "clientId": {
             "type": "string"
           },
+          "connectionId": {
+            "$ref": "#/components/schemas/PolicyConnectionId"
+          },
           "requestedBy": {
             "$ref": "#/components/schemas/UserId"
           },
@@ -124868,7 +125336,7 @@
           "calls": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ApprovalCall"
+              "$ref": "#/components/schemas/ApprovalRequestCall"
             },
             "minItems": 1,
             "maxItems": 20
@@ -124883,6 +125351,9 @@
               "failed",
               "expired"
             ]
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ApprovalOutcome"
           },
           "expiresAt": {
             "type": "string"
@@ -124949,10 +125420,12 @@
           "organizationId",
           "namespaceId",
           "clientId",
+          "connectionId",
           "requestedBy",
           "intent",
           "calls",
           "status",
+          "outcome",
           "expiresAt",
           "createdAt",
           "decidedAt",
@@ -124963,6 +125436,318 @@
           "approvalUrl"
         ],
         "additionalProperties": false
+      },
+      "ApprovalOutcome": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "completed"
+                ]
+              },
+              "recovery": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "recovery"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "approval_required"
+                ]
+              },
+              "approvalUrl": {
+                "type": "string"
+              },
+              "connectionId": {
+                "$ref": "#/components/schemas/PolicyConnectionId"
+              },
+              "approvers": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "admin"
+                  ]
+                }
+              },
+              "recovery": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "approvalUrl",
+              "connectionId",
+              "approvers",
+              "recovery"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "denied"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "recovery": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "reason",
+              "recovery"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "unavailable"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "expired",
+                  "answered",
+                  "ended",
+                  "context_changed"
+                ]
+              },
+              "recovery": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "reason",
+              "recovery"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "failed"
+                ]
+              },
+              "partial": {
+                "type": "boolean"
+              },
+              "recovery": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "partial",
+              "recovery"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "PolicyConnectionId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Opaque OAuth connection ID. Pass it unchanged to the connection policy endpoint."
+      },
+      "ApprovalRequestCall": {
+        "type": "object",
+        "properties": {
+          "toolName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 128
+                }
+              }
+            ]
+          },
+          "arguments": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "operation": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "effect": {
+                "$ref": "#/components/schemas/PolicyEffect"
+              }
+            },
+            "required": [
+              "id",
+              "effect"
+            ],
+            "additionalProperties": false,
+            "description": "The public API operation behind this tool call, when available."
+          }
+        },
+        "required": [
+          "toolName",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovalRequestId": {
+        "type": "string",
+        "pattern": "^apr_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "ApprovalRequestId"
+      },
+      "ApprovalConnectionResult": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/ApprovalRequestId"
+                },
+                "outcome": {
+                  "$ref": "#/components/schemas/ApprovalOutcome"
+                },
+                "calls": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ApprovalRequestCall"
+                  },
+                  "minItems": 1,
+                  "maxItems": 20
+                }
+              },
+              "required": [
+                "id",
+                "outcome"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovalProposal": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "allow"
+                ]
+              },
+              "decisionIds": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PolicyDecisionId"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "decisionIds"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "hold"
+                ]
+              },
+              "request": {
+                "$ref": "#/components/schemas/ApprovalRequest"
+              }
+            },
+            "required": [
+              "kind",
+              "request"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "refuse"
+                ]
+              },
+              "outcome": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "denied"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "recovery": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "reason",
+                  "recovery"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "outcome"
+            ],
+            "additionalProperties": false
+          }
+        ]
       },
       "ApprovalCall": {
         "type": "object",
@@ -124989,11 +125774,6 @@
           "arguments"
         ],
         "additionalProperties": false
-      },
-      "ApprovalRequestId": {
-        "type": "string",
-        "pattern": "^apr_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "ApprovalRequestId"
       },
       "JsonValue": {
         "anyOf": [
@@ -125038,7 +125818,7 @@
   "tags": [
     {
       "name": "Approval requests",
-      "description": "Immutable tool intents requested by OAuth clients and decided by organization owners in their signed-in sessions."
+      "description": "Immutable tool intents requested by OAuth clients and decided by eligible organization owners or admins in their signed-in sessions."
     },
     {
       "name": "Messages",
@@ -133205,6 +133985,7 @@
                                       "type": "string",
                                       "enum": [
                                         "organization",
+                                        "connection",
                                         "integration",
                                         "mailbox",
                                         "agent",
@@ -133235,6 +134016,7 @@
                                             "type": "string",
                                             "enum": [
                                               "organization",
+                                              "connection",
                                               "integration",
                                               "mailbox",
                                               "agent",

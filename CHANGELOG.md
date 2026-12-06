@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.116.0
+
+- 476 operations, 354 paths, 826 schemas, 42 webhook events.
+- Breaking against v0.115.0.
+- Added operations:
+  - `POST /v1/approval-requests/connections/{connectionId}/approve-all`
+  - `POST /v1/approval-requests/propose`
+- Changed operations:
+  - `DELETE /v1/policies/{kind}/{id}`
+  - `GET /v1/policies/{kind}/{id}`
+  - `POST /v1/approval-requests/{id}/approve`
+  - `POST /v1/approval-requests/{id}/reject`
+  - `PUT /v1/policies/{kind}/{id}`
+- Changed schemas:
+  - `ApprovalRequest`
+
+
 ## v0.115.0
 
 - 474 operations, 352 paths, 821 schemas, 42 webhook events.
