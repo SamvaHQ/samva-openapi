@@ -1,5 +1,48 @@
 # Changelog
 
+## v0.117.0
+
+- 462 operations, 341 paths, 809 schemas, 42 webhook events.
+- Breaking against v0.116.0.
+- Removed operations:
+  - `GET /v1/integrations/catalog/recipes`
+  - `GET /v1/integrations/catalog/recipes/post-delivery-check-in/connections/{provider}`
+  - `GET /v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/handoff`
+  - `GET /v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/{accountId}/challenges/{id}`
+  - `GET /v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/{requestId}`
+  - `GET /v1/integrations/catalog/recipes/post-delivery-check-in/readiness`
+  - `GET /v1/integrations/catalog/recipes/post-delivery-check-in/setups`
+  - `GET /v1/integrations/catalog/recipes/post-delivery-check-in/setups/{id}`
+  - `POST /v1/integrations/catalog/recipes/post-delivery-check-in/owner-test`
+  - `POST /v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/{accountId}/challenges`
+  - `POST /v1/integrations/catalog/recipes/post-delivery-check-in/owner-test/whatsapp/{accountId}/challenges/{id}/confirm`
+  - `POST /v1/integrations/catalog/recipes/post-delivery-check-in/preview`
+  - `POST /v1/integrations/catalog/recipes/post-delivery-check-in/setups/{id}/activate`
+  - `PUT /v1/integrations/catalog/recipes/post-delivery-check-in/setups/{id}`
+- Changed schemas:
+  - `ActivateRecipeSetup`
+  - `ActivatedRecipeSetup`
+  - `Agent`
+  - `AgentListItem`
+  - `AgentSetupJob`
+  - `JourneyDefinition`
+  - `RecipeCatalogResponse`
+  - `RecipeChallengeStarted`
+  - `RecipeChallengeStatus`
+  - `RecipeHandoff`
+  - `RecipePreviewPayload`
+  - `RecipePreviewResponse`
+  - `RecipeReadinessResponse`
+  - `RecipeSetup`
+  - `RecipeSetupReferences`
+  - `RecipeSetups`
+  - `RecipeTestPayload`
+  - `RecipeTestReceipt`
+  - `RecipeTestResponse`
+  - `ReplaceRecipeSetup`
+  - `ShopifyShop`
+
+
 ## v0.116.0
 
 - 476 operations, 354 paths, 826 schemas, 42 webhook events.
