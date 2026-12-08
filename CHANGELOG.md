@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.117.1
+
+- 472 operations, 349 paths, 820 schemas, 42 webhook events.
+- Compatible against v0.117.0.
+- Added operations:
+  - `DELETE /v1/mailboxes/filters/{filterId}`
+  - `GET /v1/mailboxes/filters`
+  - `GET /v1/mailboxes/filters/runs/{runId}`
+  - `POST /v1/mailboxes/filters`
+  - `POST /v1/mailboxes/filters/draft`
+  - `POST /v1/mailboxes/filters/preview`
+  - `POST /v1/mailboxes/filters/runs/{runId}/undo`
+  - `POST /v1/mailboxes/filters/{filterId}/apply`
+  - `PUT /v1/mailboxes/filters/order`
+  - `PUT /v1/mailboxes/filters/{filterId}`
+
+
 ## v0.117.0
 
 - 462 operations, 341 paths, 809 schemas, 42 webhook events.
