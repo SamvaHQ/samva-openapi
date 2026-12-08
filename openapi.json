@@ -76070,6 +76070,125 @@
         "x-samva-scope": "mailboxes:read"
       }
     },
+    "/v1/mailboxes/{id}/threads/{threadId}/filter-applications": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.listThreadFilterApplications",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true
+          },
+          {
+            "name": "threadId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxThreadId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MailFilterApplication"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns what the reader's filters did to the conversation, newest first. Arrival and age applications name the message they ran on; apply runs name their run. Undone runs are left out.",
+        "summary": "List a conversation's Mail filter applications",
+        "x-samva-scope": "mailboxes:read"
+      }
+    },
     "/v1/mailboxes/filters/runs/{runId}/undo": {
       "post": {
         "tags": [
@@ -87061,6 +87180,191 @@
         ],
         "additionalProperties": false
       },
+      "MailFilterApplication": {
+        "type": "object",
+        "properties": {
+          "filterId": {
+            "type": "string"
+          },
+          "filterName": {
+            "type": "string"
+          },
+          "filterVersion": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "trial"
+            ]
+          },
+          "effects": {
+            "type": "object",
+            "properties": {
+              "applied": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "$ref": "#/components/schemas/MailboxLabelId"
+                        }
+                      },
+                      "required": [
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "skipInbox": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "skipInbox"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "markRead": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "markRead"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "star": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "star"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "trash": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "trash"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "addedLabels": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MailboxLabelId"
+                }
+              },
+              "skippedLabels": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MailboxLabelId"
+                }
+              },
+              "skippedTrash": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "skippedSkipInbox": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              }
+            },
+            "required": [
+              "applied",
+              "skippedLabels"
+            ],
+            "additionalProperties": false
+          },
+          "messageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "appliedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "filterId",
+          "filterName",
+          "filterVersion",
+          "mode",
+          "effects",
+          "messageId",
+          "runId",
+          "appliedAt"
+        ],
+        "additionalProperties": false
+      },
+      "MessageId": {
+        "type": "string",
+        "pattern": "^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "MessageId"
+      },
+      "MailboxLabelId": {
+        "type": "string",
+        "pattern": "^label_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "MailboxLabelId"
+      },
+      "MailboxThreadId": {
+        "type": "string",
+        "pattern": "^thread_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "MailboxThreadId"
+      },
       "MailFilterRun": {
         "type": "object",
         "properties": {
@@ -87174,11 +87478,6 @@
           "sample"
         ],
         "additionalProperties": false
-      },
-      "MailboxThreadId": {
-        "type": "string",
-        "pattern": "^thread_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "MailboxThreadId"
       },
       "MailFilterInput": {
         "type": "object",
@@ -87448,11 +87747,6 @@
           "source"
         ],
         "additionalProperties": false
-      },
-      "MailboxLabelId": {
-        "type": "string",
-        "pattern": "^label_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "MailboxLabelId"
       },
       "DraftFilterResponse": {
         "anyOf": [
@@ -89675,11 +89969,6 @@
         "type": "string",
         "pattern": "^tpc_[0-9a-hjkmnp-tv-z]{16,24}$",
         "x-samva-brand": "TopicId"
-      },
-      "MessageId": {
-        "type": "string",
-        "pattern": "^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "MessageId"
       },
       "MailboxDraftId": {
         "type": "string",

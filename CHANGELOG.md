@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.117.2
+
+- 473 operations, 350 paths, 821 schemas, 42 webhook events.
+- Compatible against v0.117.1.
+- Added operations:
+  - `GET /v1/mailboxes/{id}/threads/{threadId}/filter-applications`
+
+
 ## v0.117.1
 
 - 472 operations, 349 paths, 820 schemas, 42 webhook events.
