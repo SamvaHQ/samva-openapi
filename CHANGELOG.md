@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.118.0
+
+- 473 operations, 350 paths, 821 schemas, 42 webhook events.
+- Breaking against v0.117.2.
+- Changed schemas:
+  - `TopicSubscriptionCheck`
+
+
 ## v0.117.2
 
 - 473 operations, 350 paths, 821 schemas, 42 webhook events.

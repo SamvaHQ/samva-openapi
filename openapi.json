@@ -4496,7 +4496,7 @@
             }
           }
         },
-        "description": "Returns the message and its event timeline, or a rejected submission, by message, rejection, or request ID.",
+        "description": "Returns the message and its event timeline, or a rejected submission, by message, rejection, or request ID. Every credential that can read logs sees the same request diagnostics, including the caller's IP address and user agent.",
         "summary": "Get message log detail",
         "x-samva-scope": "messages:read"
       }
@@ -34488,7 +34488,7 @@
             }
           }
         },
-        "description": "Name exactly one contactId, email, or phone and a channel. Returns effective status, using the topic default when no explicit subscription exists. topicIds is an optional comma-separated list. Addresses resolve within the requested namespace; an unknown address returns contactId null and the effective defaults.",
+        "description": "Name exactly one contactId, email, or phone and a channel. Returns each topic's effective status, using the topic default when no explicit subscription exists. explicit is true when a stored subscription set the status (an opt-out is explicit, never subscribed is not), and subscribedAt and unsubscribedAt carry that subscription's timestamps, null otherwise. topicIds is an optional comma-separated list. Addresses resolve within the requested namespace; an unknown address returns contactId null and the effective defaults.",
         "summary": "Check topic subscriptions",
         "x-samva-scope": "contacts:read"
       }
@@ -104707,12 +104707,38 @@
                     "subscribed",
                     "unsubscribed"
                   ]
+                },
+                "explicit": {
+                  "type": "boolean"
+                },
+                "subscribedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unsubscribedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
                 "topicId",
                 "topicName",
-                "status"
+                "status",
+                "explicit",
+                "subscribedAt",
+                "unsubscribedAt"
               ],
               "additionalProperties": false
             }
