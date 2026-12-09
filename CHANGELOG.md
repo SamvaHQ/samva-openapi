@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.124.1
+
+- 489 operations, 366 paths, 846 schemas, 44 webhook events.
+- Compatible against v0.124.0.
+- Added operations:
+  - `POST /v1/mailboxes/{id}/threads/{threadId}/unsubscribe`
+
+
 ## v0.124.0
 
 - 488 operations, 365 paths, 843 schemas, 44 webhook events.
