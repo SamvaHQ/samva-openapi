@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.124.0
+
+- 488 operations, 365 paths, 843 schemas, 44 webhook events.
+- Breaking against v0.123.0.
+- Changed operations:
+  - `POST /v1/whatsapp/flows/{id}/registrations`
+
+
 ## v0.123.0
 
 - 488 operations, 365 paths, 842 schemas, 44 webhook events.

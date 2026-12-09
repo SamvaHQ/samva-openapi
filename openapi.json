@@ -85168,11 +85168,18 @@
             }
           },
           "422": {
-            "description": "ValidationError",
+            "description": "ValidationError | WhatsAppFlowRefusedError",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppFlowRefusedError"
+                    }
+                  ]
                 }
               }
             }
@@ -85215,7 +85222,7 @@
             }
           }
         },
-        "description": "Creates the flow's current version as a WhatsApp flow on the account of the named number, or of the default number, and publishes it. A version already published there returns its registration. WhatsApp's validator findings answer a validation error and stay on the draft registration.",
+        "description": "Creates the flow's current version as a WhatsApp flow on the account of the named number, or of the default number, and publishes it. A version already published there returns its registration. When WhatsApp refuses the flow, a `WhatsAppFlowRefusedError` carries its validator findings and its error code; the findings also stay on the draft registration.",
         "summary": "Register and publish a flow",
         "requestBody": {
           "content": {
@@ -87904,6 +87911,42 @@
             "$ref": "#/components/schemas/WhatsAppNumberId"
           }
         },
+        "additionalProperties": false
+      },
+      "WhatsAppFlowRefusedError": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "WhatsAppFlowRefusedError"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "providerCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "validationErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppFlowValidationError"
+            }
+          }
+        },
+        "required": [
+          "_tag",
+          "message",
+          "validationErrors"
+        ],
         "additionalProperties": false
       },
       "RegisterWhatsAppFlowPayload": {
