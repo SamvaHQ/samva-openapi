@@ -76053,6 +76053,119 @@
         "x-samva-scope": "mailboxes:read"
       }
     },
+    "/v1/mailboxes/filters/{filterId}/caught": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.listFilterCatches",
+        "parameters": [
+          {
+            "name": "filterId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MailFilterCatch"
+                  },
+                  "maxItems": 50
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns the conversations the filter matched while it was a trial, newest first, up to 50. A trial changes nothing, so these are the conversations turning it on with fileCaught would file. listFilterHealth counts all of them.",
+        "summary": "List what a trial Mail filter caught",
+        "x-samva-scope": "mailboxes:read"
+      }
+    },
     "/v1/mailboxes/filters/{filterId}/corrections": {
       "post": {
         "tags": [
@@ -90871,6 +90984,9 @@
           "narrowed": {
             "type": "boolean"
           },
+          "previousWhen": {
+            "$ref": "#/components/schemas/MailFilterCondition"
+          },
           "corrected": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -90880,6 +90996,7 @@
         "required": [
           "filter",
           "narrowed",
+          "previousWhen",
           "corrected"
         ],
         "additionalProperties": false
@@ -90897,6 +91014,26 @@
         "required": [
           "mailboxId",
           "threadId"
+        ],
+        "additionalProperties": false
+      },
+      "MailFilterCatch": {
+        "type": "object",
+        "properties": {
+          "mailboxId": {
+            "$ref": "#/components/schemas/MailboxId"
+          },
+          "threadId": {
+            "$ref": "#/components/schemas/MailboxThreadId"
+          },
+          "caughtAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mailboxId",
+          "threadId",
+          "caughtAt"
         ],
         "additionalProperties": false
       },

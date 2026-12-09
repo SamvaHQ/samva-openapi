@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.122.0
+
+- 487 operations, 364 paths, 840 schemas, 44 webhook events.
+- Breaking against v0.121.0.
+- Added operations:
+  - `GET /v1/mailboxes/filters/{filterId}/caught`
+- Changed schemas:
+  - `CorrectedMailFilter`
+
+
 ## v0.121.0
 
 - 486 operations, 363 paths, 839 schemas, 44 webhook events.
