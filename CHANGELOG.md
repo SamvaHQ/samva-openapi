@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.123.0
+
+- 488 operations, 365 paths, 842 schemas, 44 webhook events.
+- Breaking against v0.122.0.
+- Added operations:
+  - `POST /v1/mailboxes/filters/{filterId}/corrections/withdraw`
+- Changed schemas:
+  - `CorrectedMailFilter`
+
+
 ## v0.122.0
 
 - 487 operations, 364 paths, 840 schemas, 44 webhook events.

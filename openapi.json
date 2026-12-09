@@ -76295,6 +76295,135 @@
         "x-samva-scope": "mailboxes:read mailboxes:update"
       }
     },
+    "/v1/mailboxes/filters/{filterId}/corrections/withdraw": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.withdrawFilterCorrection",
+        "parameters": [
+          {
+            "name": "filterId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WithdrawnMailFilterCorrection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WithdrawnMailFilterCorrection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Undoes one \"Not this one\": the applications that correction marked on the conversation, named by its correctedAt, stop counting as corrected, in listFilterHealth and in what Mail leaves out of filter suggestions. An earlier correction of the conversation stays. It does not widen the filter again; save the correction's previousWhen with updateFilter for that.",
+        "summary": "Withdraw a Mail filter correction",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawMailFilterCorrection"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "mailboxes:read mailboxes:update"
+      }
+    },
     "/v1/mailboxes/filters/gmail/preview": {
       "post": {
         "tags": [
@@ -90975,6 +91104,40 @@
         ],
         "additionalProperties": false
       },
+      "WithdrawnMailFilterCorrection": {
+        "type": "object",
+        "properties": {
+          "withdrawn": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "withdrawn"
+        ],
+        "additionalProperties": false
+      },
+      "WithdrawMailFilterCorrection": {
+        "type": "object",
+        "properties": {
+          "mailboxId": {
+            "$ref": "#/components/schemas/MailboxId"
+          },
+          "threadId": {
+            "$ref": "#/components/schemas/MailboxThreadId"
+          },
+          "correctedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mailboxId",
+          "threadId",
+          "correctedAt"
+        ],
+        "additionalProperties": false
+      },
       "CorrectedMailFilter": {
         "type": "object",
         "properties": {
@@ -90991,13 +91154,24 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "correctedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "filter",
           "narrowed",
           "previousWhen",
-          "corrected"
+          "corrected",
+          "correctedAt"
         ],
         "additionalProperties": false
       },
