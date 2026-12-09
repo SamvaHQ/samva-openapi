@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.120.1
+
+- 482 operations, 358 paths, 838 schemas, 42 webhook events.
+- Compatible against v0.120.0.
+- Added operations:
+  - `GET /v1/mailboxes/filters/health`
+  - `GET /v1/mailboxes/filters/suggestions`
+  - `POST /v1/mailboxes/filters/gmail/import`
+  - `POST /v1/mailboxes/filters/gmail/preview`
+  - `POST /v1/mailboxes/filters/suggestions`
+  - `POST /v1/mailboxes/filters/suggestions/{suggestionId}/accept`
+  - `POST /v1/mailboxes/filters/suggestions/{suggestionId}/dismiss`
+  - `POST /v1/mailboxes/filters/{filterId}/corrections`
+  - `POST /v1/mailboxes/filters/{filterId}/turn-on`
+
+
 ## v0.120.0
 
 - 473 operations, 350 paths, 822 schemas, 42 webhook events.
