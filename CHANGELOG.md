@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.120.0
+
+- 473 operations, 350 paths, 822 schemas, 42 webhook events.
+- Breaking against v0.119.0.
+- Changed schemas:
+  - `MailboxAgentActivity`
+
+
 ## v0.119.0
 
 - 473 operations, 350 paths, 822 schemas, 42 webhook events.

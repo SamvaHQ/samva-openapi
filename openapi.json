@@ -66702,7 +66702,7 @@
             }
           }
         },
-        "description": "Counts the actions proposed and events recorded on a mailbox between `after` and `before` (omit both for all time), and the actions waiting for approval now. List the actions and events themselves with `GET /v1/mailboxes/{id}/actions` and `GET /v1/mailboxes/{id}/events`.",
+        "description": "Counts the actions proposed, events recorded, and bookings created, rescheduled, or cancelled in the mailbox window. Returns the median time from an inbound message to its first accepted agent reply in the window, or null when there are no pairs. Omit `after` and `before` for all time. Pending approvals count what is waiting now. List the underlying actions and events with `GET /v1/mailboxes/{id}/actions` and `GET /v1/mailboxes/{id}/events`.",
         "summary": "Get mailbox activity",
         "x-samva-scope": "mailboxes:read"
       }
@@ -86836,6 +86836,7 @@
                   "reply",
                   "toolCall",
                   "handoff",
+                  "noteForTeam",
                   "operation"
                 ]
               },
@@ -90122,6 +90123,10 @@
               }
             ],
             "description": "The tool a `toolCall` runs, with its arguments and their hash; an approval covers exactly this call. Null for every other action type."
+          },
+          "notePreview": {
+            "type": "string",
+            "description": "The text of a team note awaiting acknowledgement."
           },
           "handoff": {
             "anyOf": [
@@ -96230,6 +96235,113 @@
               "facts": {
                 "$ref": "#/components/schemas/JsonObject"
               },
+              "resource": {
+                "type": "object",
+                "properties": {
+                  "channel": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "sms",
+                          "whatsapp",
+                          "email"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "integration": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "integrationId": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/IntegrationId"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tool": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "mailboxId": {
+                    "$ref": "#/components/schemas/MailboxId"
+                  },
+                  "operation": {
+                    "anyOf": [
+                      {
+                        "not": {}
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "mailboxId"
+                ],
+                "additionalProperties": false
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "noteForTeam"
+                ]
+              },
+              "args": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "body"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "effect",
+              "facts",
+              "resource",
+              "kind",
+              "args"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "effect": {
+                "$ref": "#/components/schemas/PolicyEffect"
+              },
+              "facts": {
+                "$ref": "#/components/schemas/JsonObject"
+              },
               "kind": {
                 "type": "string",
                 "enum": [
@@ -96795,12 +96907,51 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "bookings": {
+            "type": "object",
+            "properties": {
+              "booked": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "rescheduled": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "cancelled": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "booked",
+              "rescheduled",
+              "cancelled"
+            ],
+            "additionalProperties": false
+          },
+          "medianFirstReplySeconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "actions",
           "events",
-          "pendingApprovals"
+          "pendingApprovals",
+          "bookings",
+          "medianFirstReplySeconds"
         ],
         "additionalProperties": false
       },
@@ -105655,7 +105806,8 @@
               "type": "string",
               "enum": [
                 "pinnedDestination",
-                "insideHours"
+                "insideHours",
+                "bookingWindow"
               ]
             }
           },
@@ -107049,7 +107201,8 @@
                 "enum": [
                   "support",
                   "store",
-                  "booking"
+                  "booking",
+                  "enquiry"
                 ]
               },
               {
@@ -107693,7 +107846,7 @@
                 "type": "null"
               }
             ],
-            "description": "Use support for customer questions or booking for appointments. Omit when no job is stated. This value is returned as setupJob on the agent and leaves the supplied definition unchanged."
+            "description": "Use support for customer questions, booking for appointments, or enquiry for qualifying enquiries and booking consultations. Omit when no job is stated. This value is returned as setupJob on the agent and leaves the supplied definition unchanged."
           },
           "namespaceId": {
             "anyOf": [
@@ -107765,7 +107918,8 @@
         "type": "string",
         "enum": [
           "support",
-          "booking"
+          "booking",
+          "enquiry"
         ]
       },
       "AgentModelCatalog": {
@@ -107955,7 +108109,8 @@
                 "enum": [
                   "support",
                   "store",
-                  "booking"
+                  "booking",
+                  "enquiry"
                 ]
               },
               {
@@ -108118,7 +108273,8 @@
               "send",
               "reply",
               "toolCall",
-              "handoff"
+              "handoff",
+              "noteForTeam"
             ]
           },
           "tool": {
