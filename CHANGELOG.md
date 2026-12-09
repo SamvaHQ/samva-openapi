@@ -1,5 +1,63 @@
 # Changelog
 
+## v0.121.0
+
+- 486 operations, 363 paths, 839 schemas, 44 webhook events.
+- Breaking against v0.120.1.
+- Removed operations:
+  - `DELETE /v1/whatsapp/business-accounts/{accountId}`
+  - `GET /v1/whatsapp/business-accounts`
+  - `GET /v1/whatsapp/business-accounts/{accountId}`
+  - `PATCH /v1/whatsapp/business-accounts/{accountId}`
+  - `POST /v1/whatsapp/business-accounts`
+  - `POST /v1/whatsapp/business-accounts/{accountId}/release`
+  - `POST /v1/whatsapp/business-accounts/{accountId}/set-default`
+  - `POST /v1/whatsapp/business-accounts/{accountId}/sync`
+- Added operations:
+  - `DELETE /v1/whatsapp/numbers/{numberId}`
+  - `GET /v1/whatsapp/accounts`
+  - `GET /v1/whatsapp/accounts/{accountId}`
+  - `GET /v1/whatsapp/numbers`
+  - `GET /v1/whatsapp/numbers/{numberId}`
+  - `PATCH /v1/whatsapp/numbers/{numberId}`
+  - `POST /v1/whatsapp/numbers/{numberId}/release`
+  - `POST /v1/whatsapp/numbers/{numberId}/set-default`
+  - `POST /v1/whatsapp/numbers/{numberId}/sync`
+  - `POST /v1/whatsapp/signup-sessions`
+  - `POST /v1/whatsapp/signup-sessions/status`
+  - `POST /v1/whatsapp/signup-sessions/{sessionId}/complete`
+- Changed schemas:
+  - `CreatedWhatsAppSetupLink`
+  - `JourneySendWhatsAppConfig`
+  - `MailboxWhatsAppEndpoint`
+  - `MailboxWhatsAppEndpointBinding`
+  - `RegisterWhatsAppFlowPayload`
+  - `RotateWhatsAppFlowEncryptionKeyPayload`
+  - `SubmitTemplateRegistrationPayload`
+  - `TemplateRegistrationApproval`
+  - `WhatsAppBusinessAccountId`
+  - `WhatsAppFlowEncryptionKey`
+  - `WhatsAppFlowRegistration`
+  - `WhatsAppRegistrationTarget`
+  - `WhatsAppSetupLink`
+  - `WhatsAppTemplateDispatch`
+- Added webhook events:
+  - `whatsapp.account.connected`
+  - `whatsapp.account.updated`
+- Changed webhook events:
+  - `flow.registration.updated`
+  - `message.bounced`
+  - `message.complained`
+  - `message.delivered`
+  - `message.failed`
+  - `message.read`
+  - `message.received`
+  - `message.sent`
+  - `template.registration.updated`
+  - `whatsapp.number.connected`
+  - `whatsapp.number.updated`
+
+
 ## v0.120.1
 
 - 482 operations, 358 paths, 838 schemas, 42 webhook events.
