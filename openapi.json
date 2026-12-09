@@ -31091,7 +31091,7 @@
           }
         ],
         "responses": {
-          "200": {
+          "202": {
             "description": "DeleteIntegrationResponse",
             "content": {
               "application/json": {
@@ -31141,16 +31141,6 @@
               }
             }
           },
-          "409": {
-            "description": "ConflictError",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConflictError"
-                }
-              }
-            }
-          },
           "422": {
             "description": "ValidationError",
             "content": {
@@ -31182,7 +31172,7 @@
             }
           }
         },
-        "description": "Removes the integration and its grant from every agent's draft. Contact accounts are disconnected; organization accounts stay connected. A published agent version that granted it can no longer use it; publish the agent to drop the grant.",
+        "description": "Starts removing the integration and returns 202. Its grant leaves every agent's draft at once, no agent or contact can use it, and contacts can no longer connect to it. Its contact accounts are disconnected in the background, then the integration is deleted; until then it reads with status removing. Organization accounts stay connected. A published agent version that granted it can no longer use it; publish the agent to drop the grant. Removing an integration that is already removing is safe and restarts a removal that stopped.",
         "summary": "Remove an integration",
         "x-samva-scope": "agents:delete"
       }
@@ -105530,16 +105520,16 @@
           "id": {
             "$ref": "#/components/schemas/IntegrationId"
           },
-          "deleted": {
-            "type": "boolean",
+          "status": {
+            "type": "string",
             "enum": [
-              true
+              "removing"
             ]
           }
         },
         "required": [
           "id",
-          "deleted"
+          "status"
         ],
         "additionalProperties": false
       },
@@ -105556,7 +105546,7 @@
             "$ref": "#/components/schemas/IntegrationId"
           },
           "status": {
-            "$ref": "#/components/schemas/IntegrationStatus"
+            "$ref": "#/components/schemas/IntegrationViewStatus"
           },
           "accounts": {
             "$ref": "#/components/schemas/AccountLinks"
@@ -105722,12 +105712,13 @@
         "pattern": "^intgacct_[0-9a-hjkmnp-tv-z]{16,24}$",
         "x-samva-brand": "IntegrationAccountId"
       },
-      "IntegrationStatus": {
+      "IntegrationViewStatus": {
         "type": "string",
         "enum": [
           "pending",
           "connected",
-          "needsReconnect"
+          "needsReconnect",
+          "removing"
         ]
       },
       "IntegrationKey": {
@@ -105968,6 +105959,14 @@
           "status"
         ],
         "additionalProperties": false
+      },
+      "IntegrationStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "connected",
+          "needsReconnect"
+        ]
       },
       "IntegrationCatalogSearchPage": {
         "type": "object",

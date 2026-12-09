@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.119.0
+
+- 473 operations, 350 paths, 822 schemas, 42 webhook events.
+- Breaking against v0.118.0.
+- Changed operations:
+  - `DELETE /v1/integrations/{integrationId}`
+- Changed schemas:
+  - `DeleteIntegrationResponse`
+  - `Integration`
+
+
 ## v0.118.0
 
 - 473 operations, 350 paths, 821 schemas, 42 webhook events.
