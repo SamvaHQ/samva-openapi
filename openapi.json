@@ -76520,7 +76520,7 @@
             }
           }
         },
-        "description": "Counts the conversations the filter changes for certain, the candidates it may change, and those its unless keeps for certain, and checks the newest 20 candidates at most. A description condition, or a list ID still being read from older mail, leaves a candidate undecided; only sampled conversations are judged.",
+        "description": "Counts the conversations the filter changes for certain, the candidates it may change, and those its unless keeps for certain, and checks the newest 20 candidates at most. A description condition, or a list ID still being read from older mail, leaves a candidate undecided; only sampled conversations are judged. Keep latest examples show how future matches would be grouped within each mailbox.",
         "summary": "Preview a Mail filter",
         "requestBody": {
           "content": {
@@ -76778,7 +76778,7 @@
             }
           }
         },
-        "description": "Starts a durable run using the current filter version. Exact filters can match email of any age. Filters with description conditions consider the last 90 days.",
+        "description": "Starts a durable run using the current filter version. Exact filters can match email of any age. Filters with description conditions consider the last 90 days. Keep latest acts only on future mail. A rule with only keep latest cannot be applied to existing email.",
         "summary": "Apply a Mail filter to existing email",
         "x-samva-scope": "mailboxes:read mailboxes:update"
       }
@@ -77322,6 +77322,16 @@
               }
             }
           },
+          "503": {
+            "description": "ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableError"
+                }
+              }
+            }
+          },
           "504": {
             "description": "GatewayTimeoutError",
             "content": {
@@ -77333,7 +77343,7 @@
             }
           }
         },
-        "description": "Says \"Not this one\" about one of the filter's applications on a conversation: the sender of the email it ran on (else of the conversation's newest received email) joins the filter's exceptions (unless), so it stops acting on their email, the filter's applications there are marked corrected, and the filter stays off that conversation until the correction is undone. A filter that already leaves the sender out is not changed again. Forwards of that conversation's email still waiting for approval are withdrawn. Returns the correction's receipt; repeating the call while the correction stands returns the same receipt. The conversation's own state is unchanged; move it back with a thread update.",
+        "description": "Says \"Not this one\" about one of the filter's applications on a conversation: the sender of the email it ran on (else of the conversation's newest received email) joins the filter's exceptions (unless), so it stops acting on their email, the filter's applications there are marked corrected, and the filter stays off that conversation until the correction is undone. A filter that already leaves the sender out is left as is. Forwards of that conversation's email still waiting for approval are withdrawn. If this filter's keep latest filing is still in force and the reader can restore it, the correction puts the conversation back in their Inbox and records the restoration in the receipt. Repeating the call while the correction stands returns the same receipt.",
         "summary": "Correct a Mail filter",
         "requestBody": {
           "content": {
@@ -90497,6 +90507,21 @@
                     {
                       "type": "object",
                       "properties": {
+                        "keepLatest": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "keepLatest"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
                         "bundle": {
                           "type": "string",
                           "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
@@ -90555,6 +90580,9 @@
                 "enum": [
                   true
                 ]
+              },
+              "newer": {
+                "$ref": "#/components/schemas/MailFilterKeepLatestNewer"
               },
               "wouldApply": {
                 "type": "array",
@@ -90635,6 +90663,21 @@
                     {
                       "type": "object",
                       "properties": {
+                        "keepLatest": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "keepLatest"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
                         "bundle": {
                           "type": "string",
                           "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
@@ -90690,6 +90733,9 @@
                   "source"
                 ],
                 "additionalProperties": false
+              },
+              "keepLatest": {
+                "$ref": "#/components/schemas/MailFilterKeepLatestReadback"
               }
             },
             "required": [
@@ -90782,10 +90828,77 @@
         ],
         "additionalProperties": false
       },
+      "MailFilterKeepLatestReadback": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "done",
+              "partial",
+              "skipped"
+            ]
+          },
+          "selfFiled": {
+            "type": "boolean"
+          },
+          "superseded": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "noSender",
+              "noSubject",
+              "subjectTooLong",
+              "unauthenticated",
+              "filterChanged",
+              "notInInbox",
+              "scanLimit",
+              "budget",
+              "expired",
+              "sourceRemoved"
+            ]
+          },
+          "retained": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "selfFiled",
+          "superseded",
+          "retained"
+        ],
+        "additionalProperties": false
+      },
       "MailboxLabelId": {
         "type": "string",
         "pattern": "^label_[0-9a-hjkmnp-tv-z]{16,24}$",
         "x-samva-brand": "MailboxLabelId"
+      },
+      "MailFilterKeepLatestNewer": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "$ref": "#/components/schemas/MailboxThreadId"
+          },
+          "messageId": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "threadId",
+          "messageId",
+          "at"
+        ],
+        "additionalProperties": false
       },
       "MailboxThreadId": {
         "type": "string",
@@ -91071,6 +91184,21 @@
                   {
                     "type": "object",
                     "properties": {
+                      "keepLatest": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    },
+                    "required": [
+                      "keepLatest"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
                       "bundle": {
                         "type": "string",
                         "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
@@ -91178,6 +91306,21 @@
                   },
                   "required": [
                     "trash"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "keepLatest": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "keepLatest"
                   ],
                   "additionalProperties": false
                 },
@@ -91717,6 +91860,21 @@
                   {
                     "type": "object",
                     "properties": {
+                      "keepLatest": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    },
+                    "required": [
+                      "keepLatest"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
                       "bundle": {
                         "type": "string",
                         "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
@@ -91824,6 +91982,21 @@
                   },
                   "required": [
                     "trash"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "keepLatest": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "keepLatest"
                   ],
                   "additionalProperties": false
                 },
@@ -92283,6 +92456,21 @@
                           {
                             "type": "object",
                             "properties": {
+                              "keepLatest": {
+                                "type": "boolean",
+                                "enum": [
+                                  true
+                                ]
+                              }
+                            },
+                            "required": [
+                              "keepLatest"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
                               "bundle": {
                                 "type": "string",
                                 "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
@@ -92413,6 +92601,21 @@
                           },
                           "required": [
                             "trash"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "keepLatest": {
+                              "type": "boolean",
+                              "enum": [
+                                true
+                              ]
+                            }
+                          },
+                          "required": [
+                            "keepLatest"
                           ],
                           "additionalProperties": false
                         },
@@ -92658,6 +92861,14 @@
           "correctedAt": {
             "type": "string"
           },
+          "restored": {
+            "type": "string",
+            "enum": [
+              "done",
+              "archive",
+              "none"
+            ]
+          },
           "undoneAt": {
             "anyOf": [
               {
@@ -92681,6 +92892,7 @@
           "filterVersion",
           "corrected",
           "correctedAt",
+          "restored",
           "undoneAt"
         ],
         "additionalProperties": false
@@ -92931,6 +93143,49 @@
               ],
               "additionalProperties": false
             }
+          },
+          "keepLatest": {
+            "type": "object",
+            "properties": {
+              "examples": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "mailboxId": {
+                      "$ref": "#/components/schemas/MailboxId"
+                    },
+                    "sender": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    },
+                    "keep": {
+                      "$ref": "#/components/schemas/MailboxThreadId"
+                    },
+                    "wouldPutAway": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MailboxThreadId"
+                      }
+                    }
+                  },
+                  "required": [
+                    "mailboxId",
+                    "sender",
+                    "subject",
+                    "keep",
+                    "wouldPutAway"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "examples"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -93112,6 +93367,21 @@
                   {
                     "type": "object",
                     "properties": {
+                      "keepLatest": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    },
+                    "required": [
+                      "keepLatest"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
                       "bundle": {
                         "type": "string",
                         "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
@@ -93219,6 +93489,21 @@
                   },
                   "required": [
                     "trash"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "keepLatest": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "keepLatest"
                   ],
                   "additionalProperties": false
                 },
@@ -93528,6 +93813,21 @@
                   {
                     "type": "object",
                     "properties": {
+                      "keepLatest": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    },
+                    "required": [
+                      "keepLatest"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
                       "bundle": {
                         "type": "string",
                         "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
@@ -93658,6 +93958,21 @@
                   },
                   "required": [
                     "trash"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "keepLatest": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "keepLatest"
                   ],
                   "additionalProperties": false
                 },
@@ -94004,6 +94319,21 @@
                       {
                         "type": "object",
                         "properties": {
+                          "keepLatest": {
+                            "type": "boolean",
+                            "enum": [
+                              true
+                            ]
+                          }
+                        },
+                        "required": [
+                          "keepLatest"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
                           "bundle": {
                             "type": "string",
                             "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
@@ -94111,6 +94441,21 @@
                       },
                       "required": [
                         "trash"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "keepLatest": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "keepLatest"
                       ],
                       "additionalProperties": false
                     },
@@ -99874,6 +100219,16 @@
           "unsubscribed": {
             "type": "boolean"
           },
+          "currentFiling": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxCurrentFiling"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string"
           }
@@ -99903,6 +100258,41 @@
           "participants",
           "whatsappServiceWindow",
           "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxCurrentFiling": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "keepLatest"
+            ]
+          },
+          "filterId": {
+            "type": "string"
+          },
+          "applicationId": {
+            "type": "string"
+          },
+          "newer": {
+            "$ref": "#/components/schemas/MailFilterKeepLatestNewer"
+          },
+          "filterName": {
+            "type": "string"
+          },
+          "newerAccessible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "filterId",
+          "applicationId",
+          "newer",
+          "filterName",
+          "newerAccessible"
         ],
         "additionalProperties": false
       },

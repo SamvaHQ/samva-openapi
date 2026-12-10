@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.128.0
+
+- 495 operations, 372 paths, 869 schemas, 44 webhook events.
+- Breaking against v0.127.2.
+- Changed schemas:
+  - `DraftedMailFilter`
+  - `GmailFilterEntry`
+  - `MailFilter`
+  - `MailFilterCorrection`
+  - `MailFilterInput`
+  - `SuggestedMailFilter`
+  - `UpdateMailFilter`
+
+
 ## v0.127.2
 
 - 495 operations, 372 paths, 866 schemas, 44 webhook events.
