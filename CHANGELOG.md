@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.126.1
+
+- 494 operations, 371 paths, 857 schemas, 44 webhook events.
+- Compatible against v0.126.0.
+- Added operations:
+  - `GET /v1/mailboxes/{id}/invites`
+  - `POST /v1/mailboxes/{id}/messages/{messageId}/rsvp`
+
+
 ## v0.126.0
 
 - 492 operations, 369 paths, 847 schemas, 44 webhook events.

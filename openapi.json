@@ -72076,6 +72076,370 @@
         "x-samva-scope": "mailboxes:send"
       }
     },
+    "/v1/mailboxes/{id}/messages/{messageId}/rsvp": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.rsvp",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true
+          },
+          {
+            "name": "messageId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MessageId"
+            },
+            "required": true
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\s\\S]{1,255}$",
+              "description": "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.",
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isPattern",
+                  "payload": {
+                    "source": "^[\\s\\S]{1,255}$",
+                    "flags": ""
+                  }
+                }
+              ]
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxSendReceipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxSendReceipt"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "MailboxPendingSendReceipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxPendingSendReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "PaymentRequiredError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequiredError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "MailboxSendRefusedError | OnboardingReviewRequiredError | ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/MailboxSendRefusedError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/OnboardingReviewRequiredError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MailboxSendConflictError | ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/MailboxSendConflictError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ConflictError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "WhatsAppServiceWindowClosedError | ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WhatsAppServiceWindowClosedError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RateLimitedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "BillingProviderError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingProviderError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SenderNotReadyError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SenderNotReadyError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Answers the meeting invite an email carries (its `invite`) by sending the organizer an iTIP REPLY (RFC 5546) from the mailbox address the invite names as an attendee, in the same thread. It is an ordinary send, so approval rules and outbound screening apply, and the answer is recorded on the invite once the reply is accepted. A message whose invite is cancelled or superseded, or that names none of the mailbox's addresses, is refused (400, `ValidationError`).",
+        "summary": "Answer a meeting invite",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RsvpMailboxMessagePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-idempotent": true,
+        "x-samva-scope": "mailboxes:send"
+      }
+    },
+    "/v1/mailboxes/{id}/invites": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.listInvites",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "exclusiveMinimum": 0,
+                  "description": "Items per page, at most 100."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxInviteList",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxInviteList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the current meeting invites in the mailbox's threads outside Spam and Trash for events that end after `from` (default now), soonest first. Each item has the message and its `invite`; an invite updated or cancelled by a later message is listed once, by its latest message.",
+        "summary": "List meeting invites",
+        "x-samva-scope": "mailboxes:read"
+      }
+    },
     "/v1/mailboxes/{id}/spam/held": {
       "get": {
         "tags": [
@@ -95174,6 +95538,37 @@
                 "type": "null"
               }
             ]
+          },
+          "calendar": {
+            "$ref": "#/components/schemas/EmailCalendarPart"
+          },
+          "inviteAnswer": {
+            "type": "object",
+            "properties": {
+              "messageId": {
+                "$ref": "#/components/schemas/MessageId"
+              },
+              "uid": {
+                "type": "string"
+              },
+              "recurrenceKey": {
+                "type": "string"
+              },
+              "attendee": {
+                "type": "string"
+              },
+              "partstat": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "messageId",
+              "uid",
+              "recurrenceKey",
+              "attendee",
+              "partstat"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -95192,6 +95587,25 @@
           "threadId",
           "conversationId",
           "inReplyToMessageId"
+        ],
+        "additionalProperties": false
+      },
+      "EmailCalendarPart": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "REPLY"
+            ]
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "content"
         ],
         "additionalProperties": false
       },
@@ -97052,6 +97466,294 @@
         ],
         "additionalProperties": false
       },
+      "MailboxInviteList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxInviteListItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxInviteListItem": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "$ref": "#/components/schemas/MailboxThreadId"
+          },
+          "message": {
+            "$ref": "#/components/schemas/MailboxMessageSummary"
+          },
+          "invite": {
+            "$ref": "#/components/schemas/MailboxMessageInvite"
+          }
+        },
+        "required": [
+          "threadId",
+          "message",
+          "invite"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxInviteResponse": {
+        "type": "string",
+        "enum": [
+          "needsAction",
+          "accepted",
+          "tentative",
+          "declined",
+          "delegated"
+        ]
+      },
+      "MailboxInviteAttendee": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "response": {
+            "$ref": "#/components/schemas/MailboxInviteResponse"
+          },
+          "rsvp": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "address",
+          "name",
+          "response",
+          "rsvp",
+          "required"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxInviteParty": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "address",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxInviteState": {
+        "type": "string",
+        "enum": [
+          "current",
+          "updated",
+          "cancelled"
+        ]
+      },
+      "MailboxMessageSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "campaign": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "campaignId": {
+                    "$ref": "#/components/schemas/CampaignId"
+                  },
+                  "runId": {
+                    "$ref": "#/components/schemas/CampaignRunId"
+                  }
+                },
+                "required": [
+                  "campaignId",
+                  "runId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/MailboxChannel"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "inbound",
+              "outbound"
+            ]
+          },
+          "from": {
+            "$ref": "#/components/schemas/MailboxMessageSender"
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasAttachments": {
+            "type": "boolean"
+          },
+          "occurredAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "direction",
+          "from",
+          "to",
+          "subject",
+          "preview",
+          "hasAttachments",
+          "occurredAt"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxMessageSender": {
+        "type": "object",
+        "properties": {
+          "actor": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "user",
+                      "apiKey",
+                      "extension",
+                      "externalAgent",
+                      "samvaAgent",
+                      "system"
+                    ]
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "displayName": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "displayName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "address": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "CampaignRunId": {
+        "type": "string",
+        "pattern": "^crun_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "CampaignRunId"
+      },
+      "RsvpMailboxMessagePayload": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "$ref": "#/components/schemas/MailboxRsvpResponse"
+          }
+        },
+        "required": [
+          "response"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxRsvpResponse": {
+        "type": "string",
+        "enum": [
+          "accepted",
+          "tentative",
+          "declined"
+        ],
+        "description": "The answer the REPLY sends the organizer."
+      },
       "ForwardMailboxMessagePayload": {
         "type": "object",
         "properties": {
@@ -97575,74 +98277,6 @@
         ],
         "additionalProperties": false
       },
-      "MailboxMessageSender": {
-        "type": "object",
-        "properties": {
-          "actor": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "user",
-                      "apiKey",
-                      "extension",
-                      "externalAgent",
-                      "samvaAgent",
-                      "system"
-                    ]
-                  },
-                  "id": {
-                    "type": "string"
-                  },
-                  "displayName": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "required": [
-                  "kind",
-                  "id"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "displayName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "address": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "address"
-        ],
-        "additionalProperties": false
-      },
-      "CampaignRunId": {
-        "type": "string",
-        "pattern": "^crun_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "CampaignRunId"
-      },
       "MailboxEmailMessage": {
         "type": "object",
         "properties": {
@@ -97869,6 +98503,16 @@
               ],
               "additionalProperties": false
             }
+          },
+          "invite": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxMessageInvite"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -97884,6 +98528,171 @@
           "headers",
           "authentication",
           "attachments"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxMessageInvite": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "request",
+              "cancel"
+            ]
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "state": {
+            "$ref": "#/components/schemas/MailboxInviteState"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conferenceUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allDay": {
+            "type": "boolean"
+          },
+          "timeZone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recurring": {
+            "type": "boolean"
+          },
+          "occurrence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "organizer": {
+            "$ref": "#/components/schemas/MailboxInviteParty"
+          },
+          "attendees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxInviteAttendee"
+            }
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "response": {
+                    "$ref": "#/components/schemas/MailboxInviteResponse"
+                  },
+                  "respondedAt": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "address",
+                  "response",
+                  "respondedAt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "uid",
+          "method",
+          "sequence",
+          "state",
+          "summary",
+          "description",
+          "location",
+          "conferenceUrl",
+          "start",
+          "end",
+          "allDay",
+          "timeZone",
+          "recurring",
+          "occurrence",
+          "organizer",
+          "attendees",
+          "reply"
         ],
         "additionalProperties": false
       },
@@ -98864,94 +99673,6 @@
         "required": [
           "items",
           "nextCursor"
-        ],
-        "additionalProperties": false
-      },
-      "MailboxMessageSummary": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/MessageId"
-          },
-          "campaign": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "campaignId": {
-                    "$ref": "#/components/schemas/CampaignId"
-                  },
-                  "runId": {
-                    "$ref": "#/components/schemas/CampaignRunId"
-                  }
-                },
-                "required": [
-                  "campaignId",
-                  "runId"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "channel": {
-            "$ref": "#/components/schemas/MailboxChannel"
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "inbound",
-              "outbound"
-            ]
-          },
-          "from": {
-            "$ref": "#/components/schemas/MailboxMessageSender"
-          },
-          "to": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "subject": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "preview": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "hasAttachments": {
-            "type": "boolean"
-          },
-          "occurredAt": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "channel",
-          "direction",
-          "from",
-          "to",
-          "subject",
-          "preview",
-          "hasAttachments",
-          "occurredAt"
         ],
         "additionalProperties": false
       },
@@ -127222,6 +127943,16 @@
                           ],
                           "additionalProperties": false
                         }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "calendar": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/EmailCalendarPart"
                       },
                       {
                         "type": "null"

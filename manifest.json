@@ -1,21 +1,21 @@
 {
   "$schema": "./manifest.schema.json",
   "schemaVersion": 3,
-  "version": "0.126.0",
-  "releasedAt": "2026-12-10T08:14:11.740Z",
+  "version": "0.126.1",
+  "releasedAt": "2026-12-10T12:10:49.179Z",
   "compatibility": {
-    "classification": "breaking",
-    "baseline": "v0.125.2"
+    "classification": "compatible",
+    "baseline": "v0.126.0"
   },
   "openapi": {
     "artifact": "openapi.json",
     "version": "3.1.0",
     "apiVersion": "1.0.0",
-    "sha256": "851c6629aa66e984cecc4c73c1b73987528012b958fb3d175f05d31156d95d88",
-    "bytes": 4273414,
-    "paths": 369,
-    "operations": 492,
-    "schemas": 847,
+    "sha256": "48b4c855fb8f48a4f34d65f5171081bbc09c6b4369cf313e88c0cc5282e4445e",
+    "bytes": 4293284,
+    "paths": 371,
+    "operations": 494,
+    "schemas": 857,
     "webhooks": 44
   }
 }
