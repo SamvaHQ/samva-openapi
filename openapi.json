@@ -69262,7 +69262,7 @@
             }
           }
         },
-        "description": "Uses the latest inbound email with unsubscribe instructions. Verified one-click requests return the sender's response status. An email request requires confirm: true after Samva names the mailbox address and follows its send approval rules. A page link is returned for you to open. Requires thread read access and action:propose in a shared mailbox.",
+        "description": "Uses the latest inbound email with unsubscribe instructions. Verified one-click requests return the sender's response status. An email request requires confirm: true after Samva names the mailbox address and follows its send approval rules. A page link is returned for you to open. When another request for the same sender is in progress, a one-click or email request returns state pending without contacting the sender; read the thread's unsubscribed flag or call again for the outcome. Requires thread read access and action:propose in a shared mailbox.",
         "summary": "Unsubscribe from a conversation",
         "requestBody": {
           "content": {
@@ -99257,7 +99257,8 @@
                 "type": "string",
                 "enum": [
                   "done",
-                  "failed"
+                  "failed",
+                  "pending"
                 ]
               },
               "status": {
@@ -99306,6 +99307,28 @@
               "method",
               "state",
               "actionId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "mailto"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "pending"
+                ]
+              }
+            },
+            "required": [
+              "method",
+              "state"
             ],
             "additionalProperties": false
           },
