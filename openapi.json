@@ -31177,6 +31177,121 @@
         "x-samva-scope": "agents:delete"
       }
     },
+    "/v1/integrations/{integrationId}/calendars": {
+      "get": {
+        "tags": [
+          "Integrations"
+        ],
+        "operationId": "integrations.listCalendars",
+        "parameters": [
+          {
+            "name": "integrationId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/IntegrationId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "IntegrationCalendarChoiceList",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationCalendarChoiceList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FlagDisabledError | ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FlagDisabledError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "For a Google Calendar integration, lists the calendars an administrator can pick: the destination bookings go into, the calendars of each of the organization's connected Google accounts (only the primary for an account connected before Samva listed calendars), and each calendar a member shares with the organization's agents as free/busy only. Calendars the integration's settings already name are listed too, with a status saying whether they can still be read. Busy times are read live when an agent checks availability; this list carries no events. Requires the calendars feature; returns 400 for an integration of another app.",
+        "summary": "List an integration's calendar choices",
+        "x-samva-scope": "agents:read"
+      }
+    },
     "/v1/subscriptions": {
       "post": {
         "tags": [
@@ -111524,6 +111639,202 @@
         "required": [
           "app",
           "accounts"
+        ],
+        "additionalProperties": false
+      },
+      "IntegrationCalendarChoiceList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationCalendarChoice"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "IntegrationCalendarChoice": {
+        "type": "object",
+        "properties": {
+          "calendar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountConflictCalendar"
+              },
+              {
+                "$ref": "#/components/schemas/SharedConflictCalendar"
+              }
+            ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntegrationCalendarOwner"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "destination": {
+            "type": "boolean"
+          },
+          "writable": {
+            "type": "boolean"
+          },
+          "selected": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "needs_reconnect",
+              "not_shared",
+              "removed"
+            ]
+          }
+        },
+        "required": [
+          "calendar",
+          "name",
+          "owner",
+          "destination",
+          "writable",
+          "selected",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "IntegrationCalendarOwner": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "account"
+                ]
+              },
+              "accountId": {
+                "$ref": "#/components/schemas/IntegrationAccountId"
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "listsCalendars": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "accountId",
+              "email",
+              "listsCalendars"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "member"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "email"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "SharedConflictCalendar": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "shared"
+            ]
+          },
+          "calendarId": {
+            "$ref": "#/components/schemas/CalendarId"
+          }
+        },
+        "required": [
+          "kind",
+          "calendarId"
+        ],
+        "additionalProperties": false
+      },
+      "CalendarId": {
+        "type": "string",
+        "pattern": "^cal_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "CalendarId"
+      },
+      "AccountConflictCalendar": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "account"
+            ]
+          },
+          "accountId": {
+            "$ref": "#/components/schemas/IntegrationAccountId"
+          },
+          "calendarId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 1024
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "accountId",
+          "calendarId"
         ],
         "additionalProperties": false
       },

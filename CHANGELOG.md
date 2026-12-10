@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.127.1
+
+- 495 operations, 372 paths, 866 schemas, 44 webhook events.
+- Compatible against v0.127.0.
+- Added operations:
+  - `GET /v1/integrations/{integrationId}/calendars`
+
+
 ## v0.127.0
 
 - 494 operations, 371 paths, 860 schemas, 44 webhook events.
