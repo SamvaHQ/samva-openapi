@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.126.0
+
+- 492 operations, 369 paths, 847 schemas, 44 webhook events.
+- Breaking against v0.125.2.
+- Changed schemas:
+  - `FilterPreview`
+
+
 ## v0.125.2
 
 - 492 operations, 369 paths, 847 schemas, 44 webhook events.

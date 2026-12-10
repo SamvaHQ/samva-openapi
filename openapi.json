@@ -76041,7 +76041,7 @@
             }
           }
         },
-        "description": "Counts the conversations the filter changes for certain and the candidates it may change, and checks the newest 20 candidates at most. A description condition, or a list ID still being read from older mail, leaves a candidate undecided; only sampled conversations are judged.",
+        "description": "Counts the conversations the filter changes for certain, the candidates it may change, and those its unless keeps for certain, and checks the newest 20 candidates at most. A description condition, or a list ID still being read from older mail, leaves a candidate undecided; only sampled conversations are judged.",
         "summary": "Preview a Mail filter",
         "requestBody": {
           "content": {
@@ -92228,6 +92228,12 @@
             "maximum": 9007199254740991,
             "description": "Conversations the rule may match that a saved filter is held off, by a correction or mail its exception kept; counted in neither candidateCount nor matchCount. Always 0 outside a saved filter's preview"
           },
+          "exceptedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Conversations the rule may match that its own unless keeps for certain, in the newest email or another email of the conversation, so the filter leaves them alone; counted in none of candidateCount, matchCount, and protectedCount, which takes a conversation the saved filter is held off. A described unless, or a list ID still being read, decides only sampled conversations, so it leaves the rest undecided among the candidates rather than counted here. Always 0 for a rule without unless"
+          },
           "sample": {
             "type": "array",
             "items": {
@@ -92262,6 +92268,7 @@
           "candidateCount",
           "matchCount",
           "protectedCount",
+          "exceptedCount",
           "sample"
         ],
         "additionalProperties": false
