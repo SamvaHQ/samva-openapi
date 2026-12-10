@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.125.0
+
+- 492 operations, 369 paths, 847 schemas, 44 webhook events.
+- Breaking against v0.124.1.
+- Removed operations:
+  - `POST /v1/mailboxes/filters/{filterId}/corrections/withdraw`
+- Added operations:
+  - `GET /v1/mailboxes/filters/bundles`
+  - `POST /v1/mailboxes/filters/bundles/{bundleId}/open`
+  - `POST /v1/mailboxes/filters/{filterId}/corrections/{correctionId}/undo`
+  - `POST /v1/mailboxes/filters/{filterId}/preview`
+- Changed operations:
+  - `POST /v1/mailboxes/filters/{filterId}/corrections`
+- Changed schemas:
+  - `CorrectMailFilterApplication`
+  - `CorrectedMailFilter`
+  - `DraftedMailFilter`
+  - `FilterPreview`
+  - `GmailFilterEntry`
+  - `MailFilter`
+  - `MailFilterApplication`
+  - `MailFilterInput`
+  - `SuggestedMailFilter`
+  - `UpdateMailFilter`
+  - `WithdrawMailFilterCorrection`
+  - `WithdrawnMailFilterCorrection`
+
+
 ## v0.124.1
 
 - 489 operations, 366 paths, 846 schemas, 44 webhook events.

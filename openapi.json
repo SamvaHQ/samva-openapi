@@ -68217,6 +68217,15 @@
             "required": false
           },
           {
+            "name": "bundle",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "A bundle ID from listBundles: the conversations your filters put in that bundle. Another reader's bundle lists nothing."
+            },
+            "required": false
+          },
+          {
             "name": "unread",
             "in": "query",
             "schema": {
@@ -68536,6 +68545,15 @@
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/MailboxLabelId"
+            },
+            "required": false
+          },
+          {
+            "name": "bundle",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "A bundle ID from listBundles: the conversations your filters put in that bundle. Another reader's bundle lists nothing."
             },
             "required": false
           },
@@ -76023,8 +76041,137 @@
             }
           }
         },
-        "description": "Counts candidate conversations and checks the newest 20 at most. For a description condition, only sampled conversations are judged and the count includes candidates that may fail that judgment.",
+        "description": "Counts the conversations the filter changes for certain and the candidates it may change, and checks the newest 20 candidates at most. A description condition, or a list ID still being read from older mail, leaves a candidate undecided; only sampled conversations are judged.",
         "summary": "Preview a Mail filter",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailFilterInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "mailboxes:read"
+      }
+    },
+    "/v1/mailboxes/filters/{filterId}/preview": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.previewSavedFilter",
+        "parameters": [
+          {
+            "name": "filterId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "FilterPreview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilterPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Previews the rule as an edit to the saved filter: counts and samples as Preview a Mail filter does, except that conversations the saved filter is held off, by a correction or mail its exception kept, count in protectedCount instead, since applying it changes none of them.",
+        "summary": "Preview an edit to a Mail filter",
         "requestBody": {
           "content": {
             "application/json": {
@@ -76259,6 +76406,227 @@
         "x-samva-scope": "mailboxes:read"
       }
     },
+    "/v1/mailboxes/filters/bundles": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.listBundles",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MailBundle"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns the reader's bundles by name: the conversations their filters put in each since they last opened it, the conversations a bundle filter left in the inbox because its unless matched, the newest member, and a cursor to open it with. A filter's bundle action makes the bundle on its first match. List a bundle's conversations with listThreads or listOrganizationThreads and its id as bundle.",
+        "summary": "List Mail bundles",
+        "x-samva-scope": "mailboxes:read"
+      }
+    },
+    "/v1/mailboxes/filters/bundles/{bundleId}/open": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.openBundle",
+        "parameters": [
+          {
+            "name": "bundleId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailBundle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailBundle"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Marks read what the bundle's listing counted, up to its cursor from listBundles, so its counts start over. The cursor records, per mailbox, the newest member that listing counted; mail that joined the bundle after it stays new. A credential scoped to some mailboxes opens the bundle there only. A cursor from another bundle, or one the listing did not return, is refused. Its conversations stay in it and keep their own state.",
+        "summary": "Open a Mail bundle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenMailBundle"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "mailboxes:read mailboxes:update"
+      }
+    },
     "/v1/mailboxes/filters/{filterId}/caught": {
       "get": {
         "tags": [
@@ -76396,11 +76764,11 @@
         ],
         "responses": {
           "200": {
-            "description": "CorrectedMailFilter",
+            "description": "MailFilterCorrection",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CorrectedMailFilter"
+                  "$ref": "#/components/schemas/MailFilterCorrection"
                 }
               }
             }
@@ -76486,7 +76854,7 @@
             }
           }
         },
-        "description": "Says \"Not this one\" about a conversation the filter touched: the filter stops matching email from that conversation's sender, and its applications there are marked corrected. A filter that already leaves the sender out is not changed again. The conversation's own state is unchanged; move it back with a thread update.",
+        "description": "Says \"Not this one\" about one of the filter's applications on a conversation: the sender of the email it ran on (else of the conversation's newest received email) joins the filter's exceptions (unless), so it stops acting on their email, the filter's applications there are marked corrected, and the filter stays off that conversation until the correction is undone. A filter that already leaves the sender out is not changed again. Returns the correction's receipt; repeating the call while the correction stands returns the same receipt. The conversation's own state is unchanged; move it back with a thread update.",
         "summary": "Correct a Mail filter",
         "requestBody": {
           "content": {
@@ -76501,15 +76869,24 @@
         "x-samva-scope": "mailboxes:read mailboxes:update"
       }
     },
-    "/v1/mailboxes/filters/{filterId}/corrections/withdraw": {
+    "/v1/mailboxes/filters/{filterId}/corrections/{correctionId}/undo": {
       "post": {
         "tags": [
           "Mailboxes"
         ],
-        "operationId": "mailboxes.withdrawFilterCorrection",
+        "operationId": "mailboxes.undoFilterCorrection",
         "parameters": [
           {
             "name": "filterId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true
+          },
+          {
+            "name": "correctionId",
             "in": "path",
             "schema": {
               "type": "string",
@@ -76525,11 +76902,11 @@
         ],
         "responses": {
           "200": {
-            "description": "WithdrawnMailFilterCorrection",
+            "description": "MailFilterCorrection",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WithdrawnMailFilterCorrection"
+                  "$ref": "#/components/schemas/MailFilterCorrection"
                 }
               }
             }
@@ -76615,18 +76992,8 @@
             }
           }
         },
-        "description": "Undoes one \"Not this one\": the applications that correction marked on the conversation, named by its correctedAt, stop counting as corrected, in listFilterHealth and in what Mail leaves out of filter suggestions. An earlier correction of the conversation stays. It does not widen the filter again; save the correction's previousWhen with updateFilter for that.",
-        "summary": "Withdraw a Mail filter correction",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WithdrawMailFilterCorrection"
-              }
-            }
-          },
-          "required": true
-        },
+        "description": "Takes back one \"Not this one\" in a single step: the filter gets back the exceptions it had just before (previousUnless), and the applications the correction marked stop counting as corrected, in listFilterHealth and in what Mail leaves out of filter suggestions, and the filter may act on the conversation again. Fails with a conflict, changing nothing, when the filter was edited after the correction. Undoing it again returns the same receipt.",
+        "summary": "Undo a Mail filter correction",
         "x-samva-scope": "mailboxes:read mailboxes:update"
       }
     },
@@ -77324,7 +77691,7 @@
             }
           }
         },
-        "description": "Suggests a filter to the member instead of saving it. The suggestion waits with the reason until the member accepts it as a trial or dismisses it; agents and restricted keys can propose but not accept. Proposing the same rule again returns the existing suggestion, and a dismissed rule is refused.",
+        "description": "Suggests a filter to the member instead of saving it. The rule may carry exceptions in unless, and accepting saves them with it; a field the rule does not take is refused. The suggestion waits with the reason until the member accepts it as a trial or dismisses it; agents and restricted keys can propose but not accept. Proposing the same rule again returns the existing suggestion, and a dismissed rule is refused.",
         "summary": "Propose a Mail filter",
         "requestBody": {
           "content": {
@@ -89491,7 +89858,8 @@
               "applied",
               "undoing",
               "undone",
-              "failed"
+              "failed",
+              "undo_failed"
             ]
           },
           "scanned": {
@@ -89539,6 +89907,9 @@
       "MailFilterApplication": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string"
+          },
           "filterId": {
             "type": "string"
           },
@@ -89633,6 +90004,29 @@
                       },
                       "required": [
                         "trash"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "bundle": {
+                          "type": "string",
+                          "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                          "minLength": 1,
+                          "maxLength": 60,
+                          "x-samva-string-checks": [
+                            {
+                              "id": "effect/schema/isMaxLength",
+                              "payload": {
+                                "maxLength": 60
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "bundle"
                       ],
                       "additionalProperties": false
                     }
@@ -89738,9 +90132,53 @@
                         "trash"
                       ],
                       "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "bundle": {
+                          "type": "string",
+                          "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                          "minLength": 1,
+                          "maxLength": 60,
+                          "x-samva-string-checks": [
+                            {
+                              "id": "effect/schema/isMaxLength",
+                              "payload": {
+                                "maxLength": 60
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "bundle"
+                      ],
+                      "additionalProperties": false
                     }
                   ]
                 }
+              },
+              "kept": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "exception",
+                      "conversation",
+                      "correction"
+                    ]
+                  }
+                },
+                "required": [
+                  "reason",
+                  "source"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -89774,6 +90212,7 @@
           }
         },
         "required": [
+          "id",
           "filterId",
           "filterName",
           "filterVersion",
@@ -89996,6 +90435,9 @@
           "when": {
             "$ref": "#/components/schemas/MailFilterCondition"
           },
+          "unless": {
+            "$ref": "#/components/schemas/MailFilterCondition"
+          },
           "then": {
             "type": "array",
             "prefixItems": [
@@ -90070,6 +90512,29 @@
                     },
                     "required": [
                       "trash"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "bundle": {
+                        "type": "string",
+                        "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "x-samva-string-checks": [
+                          {
+                            "id": "effect/schema/isMaxLength",
+                            "payload": {
+                              "maxLength": 60
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "bundle"
                     ],
                     "additionalProperties": false
                   }
@@ -90150,6 +90615,29 @@
                     "trash"
                   ],
                   "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "bundle": {
+                      "type": "string",
+                      "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                      "minLength": 1,
+                      "maxLength": 60,
+                      "x-samva-string-checks": [
+                        {
+                          "id": "effect/schema/isMaxLength",
+                          "payload": {
+                            "maxLength": 60
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "bundle"
+                  ],
+                  "additionalProperties": false
                 }
               ]
             }
@@ -90161,6 +90649,371 @@
           "trigger",
           "when",
           "then"
+        ],
+        "additionalProperties": false
+      },
+      "MailFilterSuggestionProposer": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "apiKey",
+              "agent"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "AcceptedMailFilterSuggestion": {
+        "type": "object",
+        "properties": {
+          "suggestion": {
+            "$ref": "#/components/schemas/MailFilterSuggestion"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/MailFilter"
+          }
+        },
+        "required": [
+          "suggestion",
+          "filter"
+        ],
+        "additionalProperties": false
+      },
+      "MailFilter": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+            "minLength": 1,
+            "maxLength": 100,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 100
+                }
+              }
+            ]
+          },
+          "mailboxId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "trial"
+            ]
+          },
+          "trigger": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "arrival": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                },
+                "required": [
+                  "arrival"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "age": {
+                    "type": "object",
+                    "properties": {
+                      "olderThanDays": {
+                        "type": "integer",
+                        "maximum": 9007199254740991,
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "olderThanDays"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "age"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "when": {
+            "$ref": "#/components/schemas/MailFilterCondition"
+          },
+          "unless": {
+            "$ref": "#/components/schemas/MailFilterCondition"
+          },
+          "then": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "$ref": "#/components/schemas/MailboxLabelId"
+                      }
+                    },
+                    "required": [
+                      "label"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "skipInbox": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    },
+                    "required": [
+                      "skipInbox"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "markRead": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    },
+                    "required": [
+                      "markRead"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "star": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    },
+                    "required": [
+                      "star"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "trash": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    },
+                    "required": [
+                      "trash"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "bundle": {
+                        "type": "string",
+                        "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "x-samva-string-checks": [
+                          {
+                            "id": "effect/schema/isMaxLength",
+                            "payload": {
+                              "maxLength": 60
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "bundle"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            ],
+            "minItems": 1,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "$ref": "#/components/schemas/MailboxLabelId"
+                    }
+                  },
+                  "required": [
+                    "label"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "skipInbox": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "skipInbox"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "markRead": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "markRead"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "star": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "star"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "trash": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "trash"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "bundle": {
+                      "type": "string",
+                      "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                      "minLength": 1,
+                      "maxLength": 60,
+                      "x-samva-string-checks": [
+                        {
+                          "id": "effect/schema/isMaxLength",
+                          "payload": {
+                            "maxLength": 60
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "bundle"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "sentence",
+              "suggestion",
+              "agent",
+              "gmail"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "name",
+          "mailboxId",
+          "enabled",
+          "position",
+          "mode",
+          "trigger",
+          "when",
+          "then",
+          "source"
         ],
         "additionalProperties": false
       },
@@ -90437,322 +91290,6 @@
           }
         ]
       },
-      "MailFilterSuggestionProposer": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "person",
-              "apiKey",
-              "agent"
-            ]
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "kind",
-          "name"
-        ],
-        "additionalProperties": false
-      },
-      "AcceptedMailFilterSuggestion": {
-        "type": "object",
-        "properties": {
-          "suggestion": {
-            "$ref": "#/components/schemas/MailFilterSuggestion"
-          },
-          "filter": {
-            "$ref": "#/components/schemas/MailFilter"
-          }
-        },
-        "required": [
-          "suggestion",
-          "filter"
-        ],
-        "additionalProperties": false
-      },
-      "MailFilter": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "version": {
-            "type": "integer",
-            "maximum": 9007199254740991,
-            "exclusiveMinimum": 0
-          },
-          "name": {
-            "type": "string",
-            "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
-            "minLength": 1,
-            "maxLength": 100,
-            "x-samva-string-checks": [
-              {
-                "id": "effect/schema/isMaxLength",
-                "payload": {
-                  "maxLength": 100
-                }
-              }
-            ]
-          },
-          "mailboxId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MailboxId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "enabled": {
-            "type": "boolean"
-          },
-          "position": {
-            "type": "integer",
-            "minimum": -2147483648,
-            "maximum": 2147483647
-          },
-          "mode": {
-            "type": "string",
-            "enum": [
-              "live",
-              "trial"
-            ]
-          },
-          "trigger": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "arrival": {
-                    "type": "boolean",
-                    "enum": [
-                      true
-                    ]
-                  }
-                },
-                "required": [
-                  "arrival"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "age": {
-                    "type": "object",
-                    "properties": {
-                      "olderThanDays": {
-                        "type": "integer",
-                        "maximum": 9007199254740991,
-                        "exclusiveMinimum": 0
-                      }
-                    },
-                    "required": [
-                      "olderThanDays"
-                    ],
-                    "additionalProperties": false
-                  }
-                },
-                "required": [
-                  "age"
-                ],
-                "additionalProperties": false
-              }
-            ]
-          },
-          "when": {
-            "$ref": "#/components/schemas/MailFilterCondition"
-          },
-          "then": {
-            "type": "array",
-            "prefixItems": [
-              {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "label": {
-                        "$ref": "#/components/schemas/MailboxLabelId"
-                      }
-                    },
-                    "required": [
-                      "label"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "skipInbox": {
-                        "type": "boolean",
-                        "enum": [
-                          true
-                        ]
-                      }
-                    },
-                    "required": [
-                      "skipInbox"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "markRead": {
-                        "type": "boolean",
-                        "enum": [
-                          true
-                        ]
-                      }
-                    },
-                    "required": [
-                      "markRead"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "star": {
-                        "type": "boolean",
-                        "enum": [
-                          true
-                        ]
-                      }
-                    },
-                    "required": [
-                      "star"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "trash": {
-                        "type": "boolean",
-                        "enum": [
-                          true
-                        ]
-                      }
-                    },
-                    "required": [
-                      "trash"
-                    ],
-                    "additionalProperties": false
-                  }
-                ]
-              }
-            ],
-            "minItems": 1,
-            "items": {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "label": {
-                      "$ref": "#/components/schemas/MailboxLabelId"
-                    }
-                  },
-                  "required": [
-                    "label"
-                  ],
-                  "additionalProperties": false
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "skipInbox": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    }
-                  },
-                  "required": [
-                    "skipInbox"
-                  ],
-                  "additionalProperties": false
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "markRead": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    }
-                  },
-                  "required": [
-                    "markRead"
-                  ],
-                  "additionalProperties": false
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "star": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    }
-                  },
-                  "required": [
-                    "star"
-                  ],
-                  "additionalProperties": false
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "trash": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    }
-                  },
-                  "required": [
-                    "trash"
-                  ],
-                  "additionalProperties": false
-                }
-              ]
-            }
-          },
-          "source": {
-            "type": "string",
-            "enum": [
-              "manual",
-              "sentence",
-              "suggestion",
-              "agent",
-              "gmail"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "version",
-          "name",
-          "mailboxId",
-          "enabled",
-          "position",
-          "mode",
-          "trigger",
-          "when",
-          "then",
-          "source"
-        ],
-        "additionalProperties": false
-      },
       "ProposeMailFilter": {
         "type": "object",
         "properties": {
@@ -90818,7 +91355,8 @@
               "applied",
               "undoing",
               "undone",
-              "failed"
+              "failed",
+              "undo_failed"
             ]
           },
           "scanned": {
@@ -91017,6 +91555,9 @@
                   "when": {
                     "$ref": "#/components/schemas/MailFilterCondition"
                   },
+                  "unless": {
+                    "$ref": "#/components/schemas/MailFilterCondition"
+                  },
                   "then": {
                     "type": "array",
                     "prefixItems": [
@@ -91091,6 +91632,29 @@
                             },
                             "required": [
                               "trash"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "bundle": {
+                                "type": "string",
+                                "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                                "minLength": 1,
+                                "maxLength": 60,
+                                "x-samva-string-checks": [
+                                  {
+                                    "id": "effect/schema/isMaxLength",
+                                    "payload": {
+                                      "maxLength": 60
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "bundle"
                             ],
                             "additionalProperties": false
                           },
@@ -91192,6 +91756,29 @@
                           },
                           "required": [
                             "trash"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "bundle": {
+                              "type": "string",
+                              "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                              "minLength": 1,
+                              "maxLength": 60,
+                              "x-samva-string-checks": [
+                                {
+                                  "id": "effect/schema/isMaxLength",
+                                  "payload": {
+                                    "maxLength": 60
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "bundle"
                           ],
                           "additionalProperties": false
                         },
@@ -91353,58 +91940,56 @@
         ],
         "additionalProperties": false
       },
-      "WithdrawnMailFilterCorrection": {
+      "MailFilterCorrection": {
         "type": "object",
         "properties": {
-          "withdrawn": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "withdrawn"
-        ],
-        "additionalProperties": false
-      },
-      "WithdrawMailFilterCorrection": {
-        "type": "object",
-        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "filterId": {
+            "type": "string",
+            "minLength": 1
+          },
           "mailboxId": {
             "$ref": "#/components/schemas/MailboxId"
           },
           "threadId": {
             "$ref": "#/components/schemas/MailboxThreadId"
           },
-          "correctedAt": {
+          "applicationId": {
             "type": "string"
-          }
-        },
-        "required": [
-          "mailboxId",
-          "threadId",
-          "correctedAt"
-        ],
-        "additionalProperties": false
-      },
-      "CorrectedMailFilter": {
-        "type": "object",
-        "properties": {
-          "filter": {
-            "$ref": "#/components/schemas/MailFilter"
+          },
+          "sender": {
+            "type": "string"
           },
           "narrowed": {
             "type": "boolean"
           },
-          "previousWhen": {
-            "$ref": "#/components/schemas/MailFilterCondition"
+          "previousUnless": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailFilterCondition"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
-          "corrected": {
+          "filterVersion": {
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "corrected": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "correctedAt": {
+            "type": "string"
+          },
+          "undoneAt": {
             "anyOf": [
               {
                 "type": "string"
@@ -91416,11 +92001,18 @@
           }
         },
         "required": [
-          "filter",
+          "id",
+          "filterId",
+          "mailboxId",
+          "threadId",
+          "applicationId",
+          "sender",
           "narrowed",
-          "previousWhen",
+          "previousUnless",
+          "filterVersion",
           "corrected",
-          "correctedAt"
+          "correctedAt",
+          "undoneAt"
         ],
         "additionalProperties": false
       },
@@ -91432,11 +92024,16 @@
           },
           "threadId": {
             "$ref": "#/components/schemas/MailboxThreadId"
+          },
+          "applicationId": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
           "mailboxId",
-          "threadId"
+          "threadId",
+          "applicationId"
         ],
         "additionalProperties": false
       },
@@ -91457,6 +92054,114 @@
           "mailboxId",
           "threadId",
           "caughtAt"
+        ],
+        "additionalProperties": false
+      },
+      "MailBundle": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+            "minLength": 1,
+            "maxLength": 60,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 60
+                }
+              }
+            ]
+          },
+          "openedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "newCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "keptCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "cursor": {
+            "$ref": "#/components/schemas/MailBundleCursor"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "mailboxId": {
+                    "$ref": "#/components/schemas/MailboxId"
+                  },
+                  "threadId": {
+                    "$ref": "#/components/schemas/MailboxThreadId"
+                  },
+                  "at": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mailboxId",
+                  "threadId",
+                  "at"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "openedAt",
+          "newCount",
+          "keptCount",
+          "cursor",
+          "latest"
+        ],
+        "additionalProperties": false
+      },
+      "MailBundleCursor": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "maxLength": 16384,
+        "description": "The cursor of a bundle from listBundles. Opaque: pass it back unchanged.",
+        "x-samva-string-checks": [
+          {
+            "id": "effect/schema/isMaxLength",
+            "payload": {
+              "maxLength": 16384
+            }
+          }
+        ]
+      },
+      "OpenMailBundle": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "$ref": "#/components/schemas/MailBundleCursor"
+          }
+        },
+        "required": [
+          "cursor"
         ],
         "additionalProperties": false
       },
@@ -91508,7 +92213,20 @@
           "candidateCount": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
+            "maximum": 9007199254740991,
+            "description": "Conversations the filter may change, including those a description or a list ID still being read leaves undecided"
+          },
+          "matchCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Conversations the filter changes for certain; candidateCount minus matchCount are undecided"
+          },
+          "protectedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Conversations the rule may match that a saved filter is held off, by a correction or mail its exception kept; counted in neither candidateCount nor matchCount. Always 0 outside a saved filter's preview"
           },
           "sample": {
             "type": "array",
@@ -91522,13 +92240,19 @@
                   "$ref": "#/components/schemas/MailboxId"
                 },
                 "matches": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether the rule matches the conversation"
+                },
+                "protected": {
+                  "type": "boolean",
+                  "description": "Whether the saved filter is held off the conversation, so it changes nothing"
                 }
               },
               "required": [
                 "threadId",
                 "mailboxId",
-                "matches"
+                "matches",
+                "protected"
               ],
               "additionalProperties": false
             }
@@ -91536,6 +92260,8 @@
         },
         "required": [
           "candidateCount",
+          "matchCount",
+          "protectedCount",
           "sample"
         ],
         "additionalProperties": false
@@ -91627,6 +92353,9 @@
           "when": {
             "$ref": "#/components/schemas/MailFilterCondition"
           },
+          "unless": {
+            "$ref": "#/components/schemas/MailFilterCondition"
+          },
           "then": {
             "type": "array",
             "prefixItems": [
@@ -91701,6 +92430,29 @@
                     },
                     "required": [
                       "trash"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "bundle": {
+                        "type": "string",
+                        "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "x-samva-string-checks": [
+                          {
+                            "id": "effect/schema/isMaxLength",
+                            "payload": {
+                              "maxLength": 60
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "bundle"
                     ],
                     "additionalProperties": false
                   }
@@ -91779,6 +92531,29 @@
                   },
                   "required": [
                     "trash"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "bundle": {
+                      "type": "string",
+                      "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                      "minLength": 1,
+                      "maxLength": 60,
+                      "x-samva-string-checks": [
+                        {
+                          "id": "effect/schema/isMaxLength",
+                          "payload": {
+                            "maxLength": 60
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "bundle"
                   ],
                   "additionalProperties": false
                 }
@@ -91970,6 +92745,9 @@
           "when": {
             "$ref": "#/components/schemas/MailFilterCondition"
           },
+          "unless": {
+            "$ref": "#/components/schemas/MailFilterCondition"
+          },
           "then": {
             "type": "array",
             "prefixItems": [
@@ -92044,6 +92822,29 @@
                     },
                     "required": [
                       "trash"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "bundle": {
+                        "type": "string",
+                        "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "x-samva-string-checks": [
+                          {
+                            "id": "effect/schema/isMaxLength",
+                            "payload": {
+                              "maxLength": 60
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "bundle"
                     ],
                     "additionalProperties": false
                   },
@@ -92145,6 +92946,29 @@
                   },
                   "required": [
                     "trash"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "bundle": {
+                      "type": "string",
+                      "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                      "minLength": 1,
+                      "maxLength": 60,
+                      "x-samva-string-checks": [
+                        {
+                          "id": "effect/schema/isMaxLength",
+                          "payload": {
+                            "maxLength": 60
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "bundle"
                   ],
                   "additionalProperties": false
                 },
@@ -92373,6 +93197,9 @@
               "when": {
                 "$ref": "#/components/schemas/MailFilterCondition"
               },
+              "unless": {
+                "$ref": "#/components/schemas/MailFilterCondition"
+              },
               "then": {
                 "type": "array",
                 "prefixItems": [
@@ -92447,6 +93274,29 @@
                         },
                         "required": [
                           "trash"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "bundle": {
+                            "type": "string",
+                            "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                            "minLength": 1,
+                            "maxLength": 60,
+                            "x-samva-string-checks": [
+                              {
+                                "id": "effect/schema/isMaxLength",
+                                "payload": {
+                                  "maxLength": 60
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "bundle"
                         ],
                         "additionalProperties": false
                       }
@@ -92525,6 +93375,29 @@
                       },
                       "required": [
                         "trash"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "bundle": {
+                          "type": "string",
+                          "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                          "minLength": 1,
+                          "maxLength": 60,
+                          "x-samva-string-checks": [
+                            {
+                              "id": "effect/schema/isMaxLength",
+                              "payload": {
+                                "maxLength": 60
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "bundle"
                       ],
                       "additionalProperties": false
                     }
