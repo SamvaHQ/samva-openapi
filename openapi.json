@@ -75799,7 +75799,7 @@
             }
           }
         },
-        "description": "Saves an email rule for the authenticated reader. A null mailboxId targets every mailbox the reader can read.",
+        "description": "Saves an email rule for the authenticated reader. A null mailboxId targets every mailbox the reader can read. A filter with a forward action is saved turned off unless the member, signed in to Samva or to the Samva CLI, saves it; it then forwards with their consent. A forward action is sent from the filter's mailbox, which it must name, and may not go to an address of that mailbox; an organization has at most 20 forwarding filters turned on.",
         "summary": "Create a Mail filter",
         "requestBody": {
           "content": {
@@ -75928,7 +75928,7 @@
             }
           }
         },
-        "description": "Replaces the reader's filter using the last observed version.",
+        "description": "Replaces the reader's filter using the last observed version. Turning on a filter's forward, or widening what it forwards, takes the member signed in to Samva or to the Samva CLI; any other credential gets 403 forward_consent_required, though it may narrow a forward or change what the forward does not depend on. Forwards still waiting for approval are withdrawn when the filter is turned off, made a trial, or its forward changes. A forward action is sent from the filter's mailbox, which it must name, and may not go to an address of that mailbox; an organization has at most 20 forwarding filters turned on.",
         "summary": "Update a Mail filter",
         "requestBody": {
           "content": {
@@ -77218,7 +77218,7 @@
             }
           }
         },
-        "description": "Says \"Not this one\" about one of the filter's applications on a conversation: the sender of the email it ran on (else of the conversation's newest received email) joins the filter's exceptions (unless), so it stops acting on their email, the filter's applications there are marked corrected, and the filter stays off that conversation until the correction is undone. A filter that already leaves the sender out is not changed again. Returns the correction's receipt; repeating the call while the correction stands returns the same receipt. The conversation's own state is unchanged; move it back with a thread update.",
+        "description": "Says \"Not this one\" about one of the filter's applications on a conversation: the sender of the email it ran on (else of the conversation's newest received email) joins the filter's exceptions (unless), so it stops acting on their email, the filter's applications there are marked corrected, and the filter stays off that conversation until the correction is undone. A filter that already leaves the sender out is not changed again. Forwards of that conversation's email still waiting for approval are withdrawn. Returns the correction's receipt; repeating the call while the correction stands returns the same receipt. The conversation's own state is unchanged; move it back with a thread update.",
         "summary": "Correct a Mail filter",
         "requestBody": {
           "content": {
@@ -77356,7 +77356,7 @@
             }
           }
         },
-        "description": "Takes back one \"Not this one\" in a single step: the filter gets back the exceptions it had just before (previousUnless), and the applications the correction marked stop counting as corrected, in listFilterHealth and in what Mail leaves out of filter suggestions, and the filter may act on the conversation again. Fails with a conflict, changing nothing, when the filter was edited after the correction. Undoing it again returns the same receipt.",
+        "description": "Takes back one \"Not this one\" in a single step: the filter gets back the exceptions it had just before (previousUnless), and the applications the correction marked stop counting as corrected, in listFilterHealth and in what Mail leaves out of filter suggestions, and the filter may act on the conversation again. Fails with a conflict, changing nothing, when the filter was edited after the correction. Undoing it again returns the same receipt. On a filter whose forward is on, only the member signed in to Samva or to the Samva CLI can undo it; email received before then is never forwarded.",
         "summary": "Undo a Mail filter correction",
         "x-samva-scope": "mailboxes:read mailboxes:update"
       }
@@ -77465,7 +77465,7 @@
             }
           }
         },
-        "description": "Reads a Gmail filter export for one mailbox without saving anything. Every Gmail filter is listed as ready or skipped with the reason, and any of its actions Mail has no equivalent for (forwarding, importance, categories, never spam) are named. Pass the returned digest to importGmailFilters.",
+        "description": "Reads a Gmail filter export for one mailbox without saving anything. Every Gmail filter is listed as ready or skipped with the reason, and any of its actions Mail has no equivalent for (importance, categories, never spam) are named. A Gmail forward becomes the filter's forward action. Pass the returned digest to importGmailFilters.",
         "summary": "Preview a Gmail filter import",
         "requestBody": {
           "content": {
@@ -77584,7 +77584,7 @@
             }
           }
         },
-        "description": "Saves the ready filters of a previewed Gmail export as live arrival filters after the reader's others, creating any Gmail labels the mailbox does not have. The digest must match the preview of the same export and mailbox. Every Gmail filter is returned as imported or skipped with the reason.",
+        "description": "Saves the ready filters of a previewed Gmail export as live arrival filters after the reader's others, creating any Gmail labels the mailbox does not have. A filter that forwards is saved turned off, for the member to turn on. The digest must match the preview of the same export and mailbox. Every Gmail filter is returned as imported or skipped with the reason.",
         "summary": "Import Gmail filters",
         "requestBody": {
           "content": {
@@ -77713,7 +77713,7 @@
             }
           }
         },
-        "description": "Makes a trial filter live. With fileCaught, also starts an undoable run that files only the conversations the filter caught during its trial. Calling it again for a live filter changes nothing; with fileCaught it returns the run that filed what the filter caught, starting it if it never started. Only the member can turn a filter on.",
+        "description": "Makes a trial filter live. With fileCaught, also starts an undoable run that files only the conversations the filter caught during its trial. Calling it again for a live filter changes nothing; with fileCaught it returns the run that filed what the filter caught, starting it if it never started. Only the member can turn a filter on. A filter that forwards is also enabled, and only the member signed in to Samva or to the Samva CLI can turn it on, which records their consent to its forward, again if it was already on; any other credential gets 403 forward_consent_required.",
         "summary": "Turn on a trial Mail filter",
         "requestBody": {
           "content": {
@@ -78184,7 +78184,7 @@
             }
           }
         },
-        "description": "Saves the suggestion as a trial filter after the reader's other filters. For three days the trial records what it would do to arriving email and changes nothing; the suggestion's trialEndsAt says when. Turn the filter on to make it live. Only the member can accept; connected agents and restricted keys cannot.",
+        "description": "Saves the suggestion as a trial filter after the reader's other filters. For three days the trial records what it would do to arriving email and changes nothing; the suggestion's trialEndsAt says when. Turn the filter on to make it live. A suggested forward is saved turned off unless the member signed in to Samva or to the Samva CLI accepts it. Only the member can accept; connected agents and restricted keys cannot.",
         "summary": "Accept a Mail filter suggestion",
         "x-samva-scope": "mailboxes:read mailboxes:update"
       }
@@ -78541,7 +78541,7 @@
             }
           }
         },
-        "description": "Reverses changes recorded for a completed run and preserves later changes to those conversations.",
+        "description": "Reverses changes recorded for a completed run and preserves later changes to those conversations. When the run's exception kept conversations from a filter whose forward is on, only the member signed in to Samva or to the Samva CLI can undo it (403 forward_consent_required otherwise); email received before then is never forwarded.",
         "summary": "Undo a Mail filter run",
         "x-samva-scope": "mailboxes:read mailboxes:update"
       }
@@ -87644,6 +87644,12 @@
           },
           "message": {
             "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "forward_consent_required"
+            ]
           }
         },
         "required": [
@@ -88127,7 +88133,9 @@
           "code": {
             "type": "string",
             "enum": [
-              "stale_revision"
+              "stale_revision",
+              "forward_not_editable",
+              "forward_withdrawn"
             ]
           }
         },
@@ -90393,6 +90401,18 @@
                         "bundle"
                       ],
                       "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "forward": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "forward"
+                      ],
+                      "additionalProperties": false
                     }
                   ]
                 }
@@ -90519,6 +90539,18 @@
                         "bundle"
                       ],
                       "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "forward": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "forward"
+                      ],
+                      "additionalProperties": false
                     }
                   ]
                 }
@@ -90551,6 +90583,12 @@
             ],
             "additionalProperties": false
           },
+          "forwards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailFilterForward"
+            }
+          },
           "messageId": {
             "anyOf": [
               {
@@ -90582,6 +90620,7 @@
           "filterVersion",
           "mode",
           "effects",
+          "forwards",
           "messageId",
           "runId",
           "appliedAt"
@@ -90592,6 +90631,41 @@
         "type": "string",
         "pattern": "^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
         "x-samva-brand": "MessageId"
+      },
+      "MailFilterForward": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "held",
+              "sending",
+              "sent",
+              "failed",
+              "uncertain",
+              "not_forwarded",
+              "handled_elsewhere"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actionId": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "status"
+        ],
+        "additionalProperties": false
       },
       "MailboxLabelId": {
         "type": "string",
@@ -90901,6 +90975,18 @@
                       "bundle"
                     ],
                     "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "forward": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "forward"
+                    ],
+                    "additionalProperties": false
                   }
                 ]
               }
@@ -91000,6 +91086,18 @@
                   },
                   "required": [
                     "bundle"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "forward": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "forward"
                   ],
                   "additionalProperties": false
                 }
@@ -91523,6 +91621,18 @@
                       "bundle"
                     ],
                     "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "forward": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "forward"
+                    ],
+                    "additionalProperties": false
                   }
                 ]
               }
@@ -91624,6 +91734,18 @@
                     "bundle"
                   ],
                   "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "forward": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "forward"
+                  ],
+                  "additionalProperties": false
                 }
               ]
             }
@@ -91637,6 +91759,9 @@
               "agent",
               "gmail"
             ]
+          },
+          "forwarding": {
+            "$ref": "#/components/schemas/MailFilterForwarding"
           }
         },
         "required": [
@@ -91651,6 +91776,47 @@
           "when",
           "then",
           "source"
+        ],
+        "additionalProperties": false
+      },
+      "MailFilterForwarding": {
+        "type": "object",
+        "properties": {
+          "consented": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "occupied": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "held": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "freesAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "consented",
+          "limit",
+          "occupied",
+          "held",
+          "freesAt"
         ],
         "additionalProperties": false
       },
@@ -92025,6 +92191,18 @@
                           {
                             "type": "object",
                             "properties": {
+                              "forward": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "forward"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
                               "proposedLabel": {
                                 "type": "string",
                                 "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
@@ -92143,6 +92321,18 @@
                           },
                           "required": [
                             "bundle"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "forward": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "forward"
                           ],
                           "additionalProperties": false
                         },
@@ -92826,6 +93016,18 @@
                       "bundle"
                     ],
                     "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "forward": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "forward"
+                    ],
+                    "additionalProperties": false
                   }
                 ]
               }
@@ -92925,6 +93127,18 @@
                   },
                   "required": [
                     "bundle"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "forward": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "forward"
                   ],
                   "additionalProperties": false
                 }
@@ -93222,6 +93436,18 @@
                   {
                     "type": "object",
                     "properties": {
+                      "forward": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "forward"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
                       "proposedLabel": {
                         "type": "string",
                         "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
@@ -93340,6 +93566,18 @@
                   },
                   "required": [
                     "bundle"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "forward": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "forward"
                   ],
                   "additionalProperties": false
                 },
@@ -93670,6 +93908,18 @@
                           "bundle"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "forward": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "forward"
+                        ],
+                        "additionalProperties": false
                       }
                     ]
                   }
@@ -93769,6 +94019,18 @@
                       },
                       "required": [
                         "bundle"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "forward": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "forward"
                       ],
                       "additionalProperties": false
                     }
@@ -94648,6 +94910,12 @@
               },
               "message": {
                 "type": "string"
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "forward_consent_required"
+                ]
               }
             },
             "required": [
@@ -95569,6 +95837,15 @@
               "partstat"
             ],
             "additionalProperties": false
+          },
+          "filterForward": {
+            "$ref": "#/components/schemas/MailboxFilterForwardSource"
+          },
+          "automatic": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
           }
         },
         "required": [
@@ -95587,6 +95864,34 @@
           "threadId",
           "conversationId",
           "inReplyToMessageId"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxFilterForwardSource": {
+        "type": "object",
+        "properties": {
+          "filterId": {
+            "type": "string"
+          },
+          "mailboxId": {
+            "$ref": "#/components/schemas/MailboxId"
+          },
+          "sourceThreadId": {
+            "$ref": "#/components/schemas/MailboxThreadId"
+          },
+          "messageId": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "filterId",
+          "mailboxId",
+          "sourceThreadId",
+          "messageId",
+          "to"
         ],
         "additionalProperties": false
       },
