@@ -72405,7 +72405,7 @@
             }
           }
         },
-        "description": "Answers the meeting invite an email carries (its `invite`) by sending the organizer an iTIP REPLY (RFC 5546) from the mailbox address the invite names as an attendee, in the same thread. It is an ordinary send, so approval rules and outbound screening apply, and the answer is recorded on the invite once the reply is accepted. A message whose invite is cancelled or superseded, or that names none of the mailbox's addresses, is refused (400, `ValidationError`).",
+        "description": "Answers the meeting invite an email carries (its `invite`) by sending the organizer an iTIP REPLY (RFC 5546) from the mailbox address the invite names as an attendee, in the same thread. It is an ordinary send, so approval rules and outbound screening apply, and the answer is recorded on the invite once the reply is accepted. It answers the message's `invite` unless `occurrence` names another of the message's invites, such as the series or one changed occurrence `listInvites` lists. A message whose invite is cancelled or superseded, that carries no invite for the named occurrence, or that names none of the mailbox's addresses, is refused (400, `ValidationError`).",
         "summary": "Answer a meeting invite",
         "requestBody": {
           "content": {
@@ -72550,7 +72550,7 @@
             }
           }
         },
-        "description": "Lists the current meeting invites in the mailbox's threads outside Spam and Trash for events that end after `from` (default now), soonest first. Each item has the message and its `invite`; an invite updated or cancelled by a later message is listed once, by its latest message.",
+        "description": "Lists the current meeting invites in the mailbox's threads outside Spam and Trash for events that end after `from` (default now), soonest first. Each item has the message and one of its invites: a message carrying a recurring series and changed occurrences of it lists the series and each occurrence as its own item, which `rsvp` answers by its `occurrence`. An invite updated or cancelled by a later message is listed once, by its latest message.",
         "summary": "List meeting invites",
         "x-samva-scope": "mailboxes:read"
       }
@@ -98158,6 +98158,17 @@
         "properties": {
           "response": {
             "$ref": "#/components/schemas/MailboxRsvpResponse"
+          },
+          "occurrence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which of the message's invites to answer, as an invite's `occurrence`: null answers the whole series (or a single event), a date-time answers the one occurrence whose RECURRENCE-ID is that instant. Omitted, the message's `invite` is answered. An occurrence the message carries no invite for is refused (400, `ValidationError`)."
           }
         },
         "required": [
