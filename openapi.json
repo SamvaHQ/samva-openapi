@@ -13115,11 +13115,11 @@
         ],
         "responses": {
           "200": {
-            "description": "SuccessResult",
+            "description": "SetDefaultSenderResult",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResult"
+                  "$ref": "#/components/schemas/SetDefaultSenderResult"
                 }
               }
             }
@@ -13214,16 +13214,6 @@
               }
             }
           },
-          "503": {
-            "description": "SenderNotReadyError",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SenderNotReadyError"
-                }
-              }
-            }
-          },
           "504": {
             "description": "GatewayTimeoutError",
             "content": {
@@ -13235,7 +13225,7 @@
             }
           }
         },
-        "description": "Sets a sendable sender (see `sendable` on the sender) as the default for the caller's namespace, the explicit namespaceId, or the sender's own scope. A namespace can select its own sender or a sender on a shared organization domain. Setting a namespace default affects only that namespace. If the shared sender is still being set up for the namespace, returns `SenderNotReadyError` with a retry hint. When neither the request nor the template specifies a `from`, sends use this default.",
+        "description": "Sets a verified sender whose sending identity the organization owns as the default for the caller's namespace, the explicit namespaceId, or the sender's own scope. A namespace can select its own sender or a sender on a shared organization domain. Setting a namespace default affects only that namespace. If a shared sender is still being set up for the namespace, the default is stored with `sendable: false`, and sends from it return the retryable `SenderNotReadyError` until setup completes. When neither the request nor the template specifies a `from`, sends use this default.",
         "summary": "Set the default sender",
         "requestBody": {
           "content": {
@@ -120846,6 +120836,27 @@
           "isActive",
           "expiresAt",
           "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "SetDefaultSenderResult": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "sendable": {
+            "type": "boolean",
+            "description": "Whether sends from the new default are admitted now. False while a shared sender is still being set up for the namespace; those sends return the retryable `SenderNotReadyError` until setup completes, with no further call needed."
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "sendable"
         ],
         "additionalProperties": false
       },

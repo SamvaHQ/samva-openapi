@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.129.0
+
+- 495 operations, 372 paths, 870 schemas, 44 webhook events.
+- Breaking against v0.128.0.
+- Changed operations:
+  - `POST /v1/email/senders/{id}/default`
+
+
 ## v0.128.0
 
 - 495 operations, 372 paths, 869 schemas, 44 webhook events.
