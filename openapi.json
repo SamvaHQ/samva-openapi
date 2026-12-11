@@ -13225,7 +13225,7 @@
             }
           }
         },
-        "description": "Sets a verified sender whose sending identity the organization owns as the default for the caller's namespace, the explicit namespaceId, or the sender's own scope. A namespace can select its own sender or a sender on a shared organization domain. Setting a namespace default affects only that namespace. If a shared sender is still being set up for the namespace, the default is stored with `sendable: false`, and sends from it return the retryable `SenderNotReadyError` until setup completes. When neither the request nor the template specifies a `from`, sends use this default.",
+        "description": "Sets a verified sender as the default for the caller's namespace, the explicit namespaceId, or the sender's own scope. The organization must own the sender's sending identity. A namespace can select its own sender or a sender on a shared organization domain. Setting a namespace default affects only that namespace. If a shared sender is still being set up for the namespace, the default is stored with `sendable: false`, and sends from it return the retryable `SenderNotReadyError` until setup completes. When neither the request nor the template specifies a `from`, sends use this default.",
         "summary": "Set the default sender",
         "requestBody": {
           "content": {
