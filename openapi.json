@@ -3288,7 +3288,8 @@
                         "type": "string",
                         "enum": [
                           "sms",
-                          "whatsapp"
+                          "whatsapp",
+                          "voice"
                         ]
                       }
                     },
@@ -3314,6 +3315,17 @@
                         "released"
                       ]
                     },
+                    "voiceAgentId": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/AgentId"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The agent that answers calls to this number, or null when no agent answers them. Set with `PUT /v1/phone-numbers/{id}/voice`."
+                    },
                     "createdAt": {
                       "type": "string"
                     }
@@ -3329,6 +3341,7 @@
                     "numberType",
                     "country",
                     "status",
+                    "voiceAgentId",
                     "createdAt"
                   ],
                   "additionalProperties": false
@@ -3488,7 +3501,8 @@
                           "type": "string",
                           "enum": [
                             "sms",
-                            "whatsapp"
+                            "whatsapp",
+                            "voice"
                           ]
                         }
                       },
@@ -3606,7 +3620,8 @@
                           "type": "string",
                           "enum": [
                             "sms",
-                            "whatsapp"
+                            "whatsapp",
+                            "voice"
                           ]
                         }
                       },
@@ -3632,6 +3647,17 @@
                           "released"
                         ]
                       },
+                      "voiceAgentId": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/AgentId"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "The agent that answers calls to this number, or null when no agent answers them. Set with `PUT /v1/phone-numbers/{id}/voice`."
+                      },
                       "createdAt": {
                         "type": "string"
                       }
@@ -3647,6 +3673,7 @@
                       "numberType",
                       "country",
                       "status",
+                      "voiceAgentId",
                       "createdAt"
                     ],
                     "additionalProperties": false
@@ -3814,7 +3841,8 @@
                         "type": "string",
                         "enum": [
                           "sms",
-                          "whatsapp"
+                          "whatsapp",
+                          "voice"
                         ]
                       }
                     },
@@ -3840,6 +3868,17 @@
                         "released"
                       ]
                     },
+                    "voiceAgentId": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/AgentId"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The agent that answers calls to this number, or null when no agent answers them. Set with `PUT /v1/phone-numbers/{id}/voice`."
+                    },
                     "createdAt": {
                       "type": "string"
                     }
@@ -3855,6 +3894,7 @@
                     "numberType",
                     "country",
                     "status",
+                    "voiceAgentId",
                     "createdAt"
                   ],
                   "additionalProperties": false
@@ -4089,6 +4129,920 @@
         "description": "Return a number to the provider. Pending orders must settle before the number can be released.",
         "summary": "Release a phone number",
         "x-samva-scope": "phoneNumbers:delete"
+      }
+    },
+    "/v1/phone-numbers/{id}/voice": {
+      "put": {
+        "tags": [
+          "Phone numbers"
+        ],
+        "operationId": "phoneNumbers.setPhoneNumberVoice",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/SmsPhoneNumberId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/components/schemas/SmsPhoneNumberId"
+                    },
+                    "namespaceId": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/NamespaceId"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "phoneNumber": {
+                      "type": "string",
+                      "pattern": "^\\+[1-9]\\d{1,14}$"
+                    },
+                    "phoneNumberDisplay": {
+                      "type": "string",
+                      "description": "The phone number formatted for display in international form."
+                    },
+                    "friendlyName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "capabilities": {
+                      "type": "object",
+                      "properties": {
+                        "voice": {
+                          "type": "boolean"
+                        },
+                        "sms": {
+                          "type": "boolean"
+                        },
+                        "mms": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "voice",
+                        "sms",
+                        "mms"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "uses": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "sms",
+                          "whatsapp",
+                          "voice"
+                        ]
+                      }
+                    },
+                    "numberType": {
+                      "type": "string",
+                      "enum": [
+                        "local",
+                        "tollfree",
+                        "mobile",
+                        "shortcode"
+                      ]
+                    },
+                    "country": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "active",
+                        "failed",
+                        "suspended",
+                        "released"
+                      ]
+                    },
+                    "voiceAgentId": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/AgentId"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The agent that answers calls to this number, or null when no agent answers them. Set with `PUT /v1/phone-numbers/{id}/voice`."
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "namespaceId",
+                    "phoneNumber",
+                    "phoneNumberDisplay",
+                    "friendlyName",
+                    "capabilities",
+                    "uses",
+                    "numberType",
+                    "country",
+                    "status",
+                    "voiceAgentId",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FlagDisabledError | ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FlagDisabledError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "PhoneNumberProvisioningError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneNumberProvisioningError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Let agents place calls from this number, and choose the agent that answers calls to it. Calling again changes the answering agent.",
+        "summary": "Turn on voice for a phone number",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneNumberVoicePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "phoneNumbers:update"
+      }
+    },
+    "/v1/calls": {
+      "post": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "calls.place",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 255
+                  }
+                }
+              ]
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Call",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Call"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FlagDisabledError | ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FlagDisabledError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Queue a phone call from one of your numbers, held by a published agent. The call rings inside its window, is redialled up to maxAttempts times when nobody answers, and ends with one outcome. Subscribe to call.completed or poll the call to read it.",
+        "summary": "Place a call",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceCallPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-idempotent": true,
+        "x-samva-scope": "calls:create"
+      },
+      "get": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "calls.list",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "exclusiveMinimum": 0,
+                  "description": "Items per page, at most 100."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "namespaceId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/NamespaceId"
+            },
+            "required": false
+          },
+          {
+            "name": "agentId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AgentId"
+            },
+            "required": false
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CallStatus"
+            },
+            "required": false
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CallDirection"
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CallList",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FlagDisabledError | ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FlagDisabledError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List calls newest first, optionally filtered by namespace, agent, status, or direction. Pass nextCursor as cursor with the same filters to continue.",
+        "summary": "List calls",
+        "x-samva-scope": "calls:read"
+      }
+    },
+    "/v1/calls/{id}": {
+      "get": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "calls.get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/CallId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Call",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Call"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FlagDisabledError | ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FlagDisabledError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Read a call's status, attempts, outcome, and transcript.",
+        "summary": "Get a call",
+        "x-samva-scope": "calls:read"
+      }
+    },
+    "/v1/calls/{id}/recording": {
+      "get": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "calls.getRecording",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/CallId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CallRecording",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallRecording"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FlagDisabledError | ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FlagDisabledError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Get a short-lived link to a call's recording. A call that was never answered has no recording, and one that just ended may not have it yet.",
+        "summary": "Get a call recording",
+        "x-samva-scope": "calls:read"
+      }
+    },
+    "/v1/calls/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "calls.cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/CallId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Call",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Call"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FlagDisabledError | ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FlagDisabledError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Stop a call that has not ended. A queued call never rings; a ringing or connected call is hung up. A call that already ended cannot be canceled.",
+        "summary": "Cancel a call",
+        "x-samva-scope": "calls:update"
       }
     },
     "/v1/logs": {
@@ -89511,6 +90465,14 @@
           },
           "totalMessages": {
             "type": "number"
+          },
+          "callCount": {
+            "type": "number",
+            "description": "Calls an agent answered in the window."
+          },
+          "voiceMinutes": {
+            "type": "number",
+            "description": "Connected call minutes in the window, each call rounded up to the whole minute."
           }
         },
         "required": [
@@ -89520,7 +90482,9 @@
           "emailCount",
           "smsCount",
           "whatsappCount",
-          "totalMessages"
+          "totalMessages",
+          "callCount",
+          "voiceMinutes"
         ],
         "additionalProperties": false
       },
@@ -104126,6 +105090,20 @@
               }
             ]
           },
+          "calls": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "write"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "contacts": {
             "anyOf": [
               {
@@ -105608,7 +106586,8 @@
                 "mailbox.message.delivered",
                 "mailbox.message.read",
                 "mailbox.message.failed",
-                "journey.webhook"
+                "journey.webhook",
+                "call.completed"
               ]
             }
           },
@@ -105790,7 +106769,8 @@
                     "mailbox.message.delivered",
                     "mailbox.message.read",
                     "mailbox.message.failed",
-                    "journey.webhook"
+                    "journey.webhook",
+                    "call.completed"
                   ]
                 },
                 "minItems": 1
@@ -105973,7 +106953,8 @@
                 "mailbox.message.delivered",
                 "mailbox.message.read",
                 "mailbox.message.failed",
-                "journey.webhook"
+                "journey.webhook",
+                "call.completed"
               ]
             }
           },
@@ -106181,7 +107162,8 @@
                 "mailbox.message.delivered",
                 "mailbox.message.read",
                 "mailbox.message.failed",
-                "journey.webhook"
+                "journey.webhook",
+                "call.completed"
               ]
             },
             "minItems": 1
@@ -113241,6 +114223,9 @@
               }
             ]
           },
+          "voice": {
+            "$ref": "#/components/schemas/AgentVoiceSettings"
+          },
           "tools": {
             "type": "object",
             "additionalProperties": {
@@ -113342,6 +114327,61 @@
           "description",
           "input",
           "replay"
+        ],
+        "additionalProperties": false
+      },
+      "VoiceLanguageHint": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}$"
+      },
+      "VoiceName": {
+        "type": "string",
+        "enum": [
+          "kiran",
+          "sage",
+          "river",
+          "harbor",
+          "ember"
+        ]
+      },
+      "WorkingHours": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "$ref": "#/components/schemas/TimeZone"
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkingHoursRange"
+            },
+            "minItems": 1,
+            "maxItems": 28
+          }
+        },
+        "required": [
+          "timeZone",
+          "ranges"
+        ],
+        "additionalProperties": false
+      },
+      "WorkingHoursRange": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "$ref": "#/components/schemas/Weekday"
+          },
+          "opens": {
+            "$ref": "#/components/schemas/ClockTime"
+          },
+          "closes": {
+            "$ref": "#/components/schemas/ClockTime"
+          }
+        },
+        "required": [
+          "day",
+          "opens",
+          "closes"
         ],
         "additionalProperties": false
       },
@@ -113665,44 +114705,24 @@
         ],
         "additionalProperties": false
       },
-      "WorkingHours": {
+      "AgentVoiceSettings": {
         "type": "object",
         "properties": {
-          "timeZone": {
-            "$ref": "#/components/schemas/TimeZone"
+          "voice": {
+            "$ref": "#/components/schemas/VoiceName"
           },
-          "ranges": {
+          "languageHints": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/WorkingHoursRange"
+              "$ref": "#/components/schemas/VoiceLanguageHint"
             },
             "minItems": 1,
-            "maxItems": 28
+            "maxItems": 4
           }
         },
         "required": [
-          "timeZone",
-          "ranges"
-        ],
-        "additionalProperties": false
-      },
-      "WorkingHoursRange": {
-        "type": "object",
-        "properties": {
-          "day": {
-            "$ref": "#/components/schemas/Weekday"
-          },
-          "opens": {
-            "$ref": "#/components/schemas/ClockTime"
-          },
-          "closes": {
-            "$ref": "#/components/schemas/ClockTime"
-          }
-        },
-        "required": [
-          "day",
-          "opens",
-          "closes"
+          "voice",
+          "languageHints"
         ],
         "additionalProperties": false
       },
@@ -114059,6 +115079,9 @@
                 "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
               }
             ]
+          },
+          "voice": {
+            "$ref": "#/components/schemas/AgentVoiceSettings"
           }
         },
         "required": [
@@ -115289,6 +116312,9 @@
             "$ref": "#/components/schemas/JourneyWaitForEventNode"
           },
           {
+            "$ref": "#/components/schemas/JourneyPlaceCallNode"
+          },
+          {
             "$ref": "#/components/schemas/JourneyBranchNode"
           },
           {
@@ -115782,6 +116808,138 @@
           "present"
         ],
         "additionalProperties": false
+      },
+      "JourneyPlaceCallNode": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "place_call"
+            ]
+          },
+          "config": {
+            "$ref": "#/components/schemas/JourneyPlaceCallConfig"
+          },
+          "next": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JourneyCallEdge"
+            },
+            "minItems": 2
+          }
+        },
+        "required": [
+          "type",
+          "config",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "JourneyCallEdge": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "$ref": "#/components/schemas/JourneyNodeId"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/CallOutcome"
+          }
+        },
+        "required": [
+          "nodeId",
+          "outcome"
+        ],
+        "additionalProperties": false
+      },
+      "CallOutcome": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      },
+      "JourneyPlaceCallConfig": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "$ref": "#/components/schemas/AgentId"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{1,14}$"
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallOutcomeDefinition"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "variables": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "eventBindings": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$"
+            }
+          },
+          "window": {
+            "$ref": "#/components/schemas/WorkingHours"
+          },
+          "maxAttempts": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "maximum": 7776000,
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "agentId",
+          "from",
+          "outcomes",
+          "timeoutSeconds"
+        ],
+        "additionalProperties": false
+      },
+      "CallOutcomeDefinition": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/CallOutcomeName"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 500
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "CallOutcomeName": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$"
       },
       "JourneyWaitForEventNode": {
         "type": "object",
@@ -130648,6 +131806,359 @@
         ],
         "additionalProperties": false
       },
+      "Call": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/CallId"
+          },
+          "namespaceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamespaceId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "agentId": {
+            "$ref": "#/components/schemas/AgentId"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "direction": {
+            "$ref": "#/components/schemas/CallDirection"
+          },
+          "phoneNumberId": {
+            "$ref": "#/components/schemas/SmsPhoneNumberId"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{1,14}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{1,14}$"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CallStatus"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "variables": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallOutcomeDefinition"
+            }
+          },
+          "window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkingHours"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxAttempts": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "nextAttemptAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answeredAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "transcript": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CallTranscriptEntry"
+                },
+                "maxItems": 2000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recorded": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "namespaceId",
+          "agentId",
+          "contactId",
+          "direction",
+          "phoneNumberId",
+          "from",
+          "to",
+          "status",
+          "outcome",
+          "summary",
+          "variables",
+          "outcomes",
+          "window",
+          "maxAttempts",
+          "attempts",
+          "nextAttemptAt",
+          "answeredAt",
+          "endedAt",
+          "durationSeconds",
+          "transcript",
+          "recorded",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "CallTranscriptEntry": {
+        "type": "object",
+        "properties": {
+          "speaker": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "contact"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 4000,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 4000
+                }
+              }
+            ]
+          },
+          "offsetMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "interrupted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "speaker",
+          "text",
+          "offsetMs"
+        ],
+        "additionalProperties": false
+      },
+      "CallStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "dialing",
+          "in_progress",
+          "completed",
+          "canceled"
+        ]
+      },
+      "CallDirection": {
+        "type": "string",
+        "enum": [
+          "outbound",
+          "inbound"
+        ]
+      },
+      "CallId": {
+        "type": "string",
+        "pattern": "^call_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "CallId"
+      },
+      "CallList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Call"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "CallRecording": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "A link that downloads the call's recording as MP3, with each party on its own channel."
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "PlaceCallPayload": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "$ref": "#/components/schemas/AgentId"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{1,14}$",
+            "description": "One of your phone numbers that has voice turned on, in E.164 format."
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{1,14}$",
+            "description": "The number to call, in E.164 format."
+          },
+          "variables": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Values the agent may use in the conversation, such as an order number or a delivery address."
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallOutcomeDefinition"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkingHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the call may ring, as weekday ranges in the contact's time zone. Omit to ring at once."
+          },
+          "maxAttempts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many times to dial when nobody answers, the line is busy, or voicemail picks up. Defaults to 1."
+          }
+        },
+        "required": [
+          "agentId",
+          "from",
+          "to",
+          "outcomes"
+        ],
+        "additionalProperties": false
+      },
       "PhoneNumberProvisioningError": {
         "type": "object",
         "properties": {
@@ -130694,6 +132205,26 @@
           "_tag",
           "reason",
           "message"
+        ],
+        "additionalProperties": false
+      },
+      "PhoneNumberVoicePayload": {
+        "type": "object",
+        "properties": {
+          "inboundAgentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The published agent that answers calls to this number, or null to place calls from it without answering any."
+          }
+        },
+        "required": [
+          "inboundAgentId"
         ],
         "additionalProperties": false
       },
@@ -132514,6 +134045,10 @@
     {
       "name": "Phone numbers",
       "description": "Search, order, and manage phone number inventory."
+    },
+    {
+      "name": "Calls",
+      "description": "Place phone calls held by your agents, and read how they ended."
     },
     {
       "name": "Logs",
@@ -142871,6 +144406,332 @@
                       "nodeId",
                       "contact",
                       "data"
+                    ],
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "type",
+                  "timestamp",
+                  "data"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx status acknowledges the event."
+          }
+        }
+      }
+    },
+    "call.completed": {
+      "post": {
+        "operationId": "webhooks.call.completed",
+        "summary": "Call completed",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "call.completed"
+                    ]
+                  },
+                  "timestamp": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^call_[0-9a-hjkmnp-tv-z]{16,24}$"
+                      },
+                      "namespaceId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^ns_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "agentId": {
+                        "type": "string",
+                        "pattern": "^agt_[0-9a-hjkmnp-tv-z]{16,24}$"
+                      },
+                      "contactId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^contact_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "outbound",
+                          "inbound"
+                        ]
+                      },
+                      "phoneNumberId": {
+                        "type": "string",
+                        "pattern": "^phone_[0-9a-hjkmnp-tv-z]{16,24}$"
+                      },
+                      "from": {
+                        "type": "string",
+                        "pattern": "^\\+[1-9]\\d{1,14}$"
+                      },
+                      "to": {
+                        "type": "string",
+                        "pattern": "^\\+[1-9]\\d{1,14}$"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "queued",
+                          "dialing",
+                          "in_progress",
+                          "completed",
+                          "canceled"
+                        ]
+                      },
+                      "outcome": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "summary": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "variables": {
+                        "type": "object"
+                      },
+                      "outcomes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                            },
+                            "description": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "description"
+                          ],
+                          "additionalProperties": true
+                        }
+                      },
+                      "window": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "timeZone": {
+                                "type": "string"
+                              },
+                              "ranges": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "day": {
+                                      "type": "string",
+                                      "enum": [
+                                        "monday",
+                                        "tuesday",
+                                        "wednesday",
+                                        "thursday",
+                                        "friday",
+                                        "saturday",
+                                        "sunday"
+                                      ]
+                                    },
+                                    "opens": {
+                                      "type": "string",
+                                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                                    },
+                                    "closes": {
+                                      "type": "string",
+                                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                                    }
+                                  },
+                                  "required": [
+                                    "day",
+                                    "opens",
+                                    "closes"
+                                  ],
+                                  "additionalProperties": true
+                                },
+                                "minItems": 1,
+                                "maxItems": 28
+                              }
+                            },
+                            "required": [
+                              "timeZone",
+                              "ranges"
+                            ],
+                            "additionalProperties": true
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "maxAttempts": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "attempts": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "nextAttemptAt": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "answeredAt": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "endedAt": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "durationSeconds": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "transcript": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "speaker": {
+                                  "type": "string",
+                                  "enum": [
+                                    "agent",
+                                    "contact"
+                                  ]
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "maxLength": 4000
+                                },
+                                "offsetMs": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "interrupted": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "speaker",
+                                "text",
+                                "offsetMs"
+                              ],
+                              "additionalProperties": true
+                            },
+                            "maxItems": 2000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "recorded": {
+                        "type": "boolean"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "updatedAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "namespaceId",
+                      "agentId",
+                      "contactId",
+                      "direction",
+                      "phoneNumberId",
+                      "from",
+                      "to",
+                      "status",
+                      "outcome",
+                      "summary",
+                      "variables",
+                      "outcomes",
+                      "window",
+                      "maxAttempts",
+                      "attempts",
+                      "nextAttemptAt",
+                      "answeredAt",
+                      "endedAt",
+                      "durationSeconds",
+                      "transcript",
+                      "recorded",
+                      "createdAt",
+                      "updatedAt"
                     ],
                     "additionalProperties": true
                   }

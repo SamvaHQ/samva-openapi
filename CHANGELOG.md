@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.130.0
+
+- 501 operations, 377 paths, 888 schemas, 45 webhook events.
+- Breaking against v0.129.1.
+- Added operations:
+  - `GET /v1/calls`
+  - `GET /v1/calls/{id}`
+  - `GET /v1/calls/{id}/recording`
+  - `POST /v1/calls`
+  - `POST /v1/calls/{id}/cancel`
+  - `PUT /v1/phone-numbers/{id}/voice`
+- Changed operations:
+  - `GET /v1/phone-numbers`
+  - `GET /v1/phone-numbers/{id}`
+  - `POST /v1/phone-numbers`
+- Changed schemas:
+  - `NamespaceUsage`
+- Added webhook events:
+  - `call.completed`
+
+
 ## v0.129.1
 
 - 495 operations, 372 paths, 870 schemas, 44 webhook events.
