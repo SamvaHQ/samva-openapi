@@ -97107,6 +97107,9 @@
       "MailboxEmailSendSnapshot": {
         "type": "object",
         "properties": {
+          "heldReplacement": {
+            "$ref": "#/components/schemas/MailboxHeldReplacement"
+          },
           "channel": {
             "type": "string",
             "enum": [
@@ -97374,6 +97377,22 @@
         "type": "string",
         "pattern": "^media_[0-9a-hjkmnp-tv-z]{16,24}$",
         "x-samva-brand": "MediaId"
+      },
+      "MailboxHeldReplacement": {
+        "type": "object",
+        "properties": {
+          "actionId": {
+            "$ref": "#/components/schemas/MailboxActionId"
+          },
+          "reviewRound": {
+            "$ref": "#/components/schemas/PolicyReviewRound"
+          }
+        },
+        "required": [
+          "actionId",
+          "reviewRound"
+        ],
+        "additionalProperties": false
       },
       "DenyMailboxActionPayload": {
         "type": "object",
@@ -98028,6 +98047,16 @@
           "updatedAt": {
             "type": "string"
           },
+          "heldReplacement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxHeldReplacement"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "revision": {
             "type": "integer",
             "minimum": 1,
@@ -98339,6 +98368,16 @@
       "CreateMailboxEmailDraftPayload": {
         "type": "object",
         "properties": {
+          "heldReplacement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxHeldReplacement"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "channel": {
             "anyOf": [
               {
@@ -98580,6 +98619,16 @@
           },
           "updatedAt": {
             "type": "string"
+          },
+          "heldReplacement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxHeldReplacement"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -102456,6 +102505,16 @@
           },
           "updatedAt": {
             "type": "string"
+          },
+          "heldReplacement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxHeldReplacement"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "mailbox": {
             "$ref": "#/components/schemas/MailboxThreadMailbox"
