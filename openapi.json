@@ -117129,6 +117129,15 @@
           "numberId": {
             "$ref": "#/components/schemas/WhatsAppNumberId"
           },
+          "expectedCategory": {
+            "type": "string",
+            "enum": [
+              "marketing",
+              "utility",
+              "authentication"
+            ],
+            "description": "Send only if the approved template matches this category at publication, step execution and delivery."
+          },
           "pinnedRegistration": {
             "type": "object",
             "properties": {

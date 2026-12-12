@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.130.1
+
+- 501 operations, 377 paths, 888 schemas, 45 webhook events.
+- Compatible against v0.130.0.
+
+
 ## v0.130.0
 
 - 501 operations, 377 paths, 888 schemas, 45 webhook events.
