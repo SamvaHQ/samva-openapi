@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.131.0
+
+- 501 operations, 377 paths, 909 schemas, 46 webhook events.
+- Breaking against v0.130.2.
+- Changed operations:
+  - `GET /v1/messages`
+  - `GET /v1/messages/{id}`
+  - `GET /v1/messages/{id}/content`
+  - `GET /v1/messages/{id}/deliveries`
+  - `GET /v1/messages/{id}/status`
+  - `POST /v1/messages`
+- Changed schemas:
+  - `SendMessagePayload`
+- Added webhook events:
+  - `message.outcome`
+
+
 ## v0.130.2
 
 - 501 operations, 377 paths, 889 schemas, 45 webhook events.

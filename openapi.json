@@ -854,7 +854,9 @@
                 "read",
                 "failed",
                 "bounced",
-                "complained"
+                "complained",
+                "undelivered",
+                "unconfirmed"
               ]
             },
             "required": false
@@ -920,11 +922,11 @@
         ],
         "responses": {
           "200": {
-            "description": "MessagePage",
+            "description": "UnifiedMessagePage",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessagePage"
+                  "$ref": "#/components/schemas/UnifiedMessagePage"
                 }
               }
             }
@@ -990,7 +992,7 @@
             }
           }
         },
-        "description": "Returns message summaries, newest first (oldest first when filtered by conversation), with optional filters for channel, direction, status, conversation, contact, sender address, and creation time. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+        "description": "Returns one summary per send, with ordered attempts grouped under their parent, newest first (oldest first when filtered by conversation), with optional filters for channel, direction, status, conversation, contact, sender address, and creation time. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
         "summary": "List messages",
         "x-samva-scope": "messages:read"
       },
@@ -1027,11 +1029,11 @@
         ],
         "responses": {
           "201": {
-            "description": "MessageReceipt",
+            "description": "UnifiedMessageReceipt",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageReceipt"
+                  "$ref": "#/components/schemas/UnifiedMessageReceipt"
                 }
               }
             }
@@ -1188,13 +1190,13 @@
             }
           }
         },
-        "description": "An email send whose namespace has no sending setup returns ValidationError: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError. Sends a message on the requested channel and returns its receipt (id, status, and why it waits when it does) with a 201 Created status. Requires `messages:create` or the send permission of the channel it sends on, such as `email:send`. `channel` selects the payload variant. Email and WhatsApp sends are available. Once a send succeeds, repeating the request with the same `Idempotency-Key` and body returns the original receipt. While it is still in progress, a 409 includes a `Retry-After` header. Reusing the key for different content returns a 409 without a retry hint.",
+        "description": "An email send whose namespace has no sending setup returns ValidationError: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError. Sends a message on the requested channel and returns its receipt (id, status, and why it waits when it does) with a 201 Created status. Requires `messages:create` or the send permission of the channel it sends on, such as `email:send`. Supply either `channel` for a single send or `delivery` for WhatsApp followed by email to one contact using a template family. Ordered delivery requires send access on both channels and an explicit `timeoutSeconds`. Only verified recipient unreachability can select email. An ordered receipt identifies the overall message and each attempt has its own message ID. Email and WhatsApp sends are available. Once a send succeeds, repeating the request with the same `Idempotency-Key` and body returns the original receipt. While it is still in progress, a 409 includes a `Retry-After` header. Reusing the key for different content returns a 409 without a retry hint.",
         "summary": "Send a message",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SendMessagePayload"
+                "$ref": "#/components/schemas/UnifiedSendMessagePayload"
               }
             }
           },
@@ -1227,11 +1229,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Message",
+            "description": "UnifiedMessage",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Message"
+                  "$ref": "#/components/schemas/UnifiedMessage"
                 }
               }
             }
@@ -1395,6 +1397,16 @@
               }
             }
           },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
           "422": {
             "description": "ValidationError",
             "content": {
@@ -1436,7 +1448,7 @@
             }
           }
         },
-        "description": "Permanently deletes a message by its ID.",
+        "description": "Ordered sends and their attempts return 409 to preserve delivery and accounting evidence.",
         "summary": "Delete a message",
         "x-samva-scope": "messages:delete"
       }
@@ -1464,11 +1476,11 @@
         ],
         "responses": {
           "200": {
-            "description": "MessageDeliveryList",
+            "description": "UnifiedMessageDeliveryList",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageDeliveryList"
+                  "$ref": "#/components/schemas/UnifiedMessageDeliveryList"
                 }
               }
             }
@@ -1572,11 +1584,11 @@
         ],
         "responses": {
           "200": {
-            "description": "MessageContent",
+            "description": "UnifiedMessageContent",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageContent"
+                  "$ref": "#/components/schemas/UnifiedMessageContent"
                 }
               }
             }
@@ -1652,7 +1664,7 @@
             }
           }
         },
-        "description": "Returns the content the message was sent or received with.",
+        "description": "Returns the content the message was sent or received with. Ordered messages group content by attempt.",
         "summary": "Get message content",
         "x-samva-scope": "messages:read"
       }
@@ -2711,40 +2723,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "UnifiedMessageStatus",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "$ref": "#/components/schemas/MessageId"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "pending",
-                        "scheduled",
-                        "queued",
-                        "processing",
-                        "sent",
-                        "delivered",
-                        "read",
-                        "failed",
-                        "bounced",
-                        "complained"
-                      ]
-                    },
-                    "updatedAt": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "status",
-                    "updatedAt"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/UnifiedMessageStatus"
                 }
               }
             }
@@ -2820,7 +2803,7 @@
             }
           }
         },
-        "description": "Returns the current delivery status of a message by its ID.",
+        "description": "Returns the current delivery status of a message by its ID. Ordered messages include the overall outcome and each channel attempt.",
         "summary": "Get message delivery status",
         "x-samva-scope": "messages:read"
       }
@@ -106611,6 +106594,7 @@
                 "message.received",
                 "message.opened",
                 "message.clicked",
+                "message.outcome",
                 "contact.created",
                 "contact.updated",
                 "contact.deleted",
@@ -106794,6 +106778,7 @@
                     "message.received",
                     "message.opened",
                     "message.clicked",
+                    "message.outcome",
                     "contact.created",
                     "contact.updated",
                     "contact.deleted",
@@ -106978,6 +106963,7 @@
                 "message.received",
                 "message.opened",
                 "message.clicked",
+                "message.outcome",
                 "contact.created",
                 "contact.updated",
                 "contact.deleted",
@@ -107187,6 +107173,7 @@
                 "message.received",
                 "message.opened",
                 "message.clicked",
+                "message.outcome",
                 "contact.created",
                 "contact.updated",
                 "contact.deleted",
@@ -115931,6 +115918,9 @@
       "JourneyRunStepOutcome": {
         "type": "string",
         "enum": [
+          "delivered",
+          "undelivered",
+          "unconfirmed",
           "completed",
           "matched",
           "timed_out",
@@ -116358,6 +116348,9 @@
       },
       "JourneyNode": {
         "anyOf": [
+          {
+            "$ref": "#/components/schemas/JourneySendNode"
+          },
           {
             "$ref": "#/components/schemas/JourneySendEmailNode"
           },
@@ -117330,6 +117323,123 @@
           "template"
         ],
         "additionalProperties": false
+      },
+      "JourneySendNode": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "send"
+            ]
+          },
+          "config": {
+            "$ref": "#/components/schemas/JourneySendConfig"
+          },
+          "next": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/JourneySendEdge"
+              },
+              {
+                "$ref": "#/components/schemas/JourneySendEdge"
+              },
+              {
+                "$ref": "#/components/schemas/JourneySendEdge"
+              }
+            ],
+            "maxItems": 3,
+            "minItems": 3
+          }
+        },
+        "required": [
+          "type",
+          "config",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "JourneySendEdge": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "$ref": "#/components/schemas/JourneyNodeId"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "delivered",
+              "undelivered",
+              "unconfirmed"
+            ]
+          }
+        },
+        "required": [
+          "nodeId",
+          "outcome"
+        ],
+        "additionalProperties": false
+      },
+      "JourneySendConfig": {
+        "type": "object",
+        "properties": {
+          "templateFamilyId": {
+            "$ref": "#/components/schemas/TemplateFamilyId"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/OrderedDelivery"
+          },
+          "timeoutSeconds": {
+            "$ref": "#/components/schemas/OrderedDeliveryTimeoutSeconds"
+          },
+          "publicationId": {
+            "$ref": "#/components/schemas/TemplatePublicationId"
+          },
+          "pinnedRegistration": {
+            "type": "object",
+            "properties": {
+              "registrationId": {
+                "$ref": "#/components/schemas/TemplateRegistrationId"
+              },
+              "templateChannelVariantId": {
+                "$ref": "#/components/schemas/TemplateChannelVariantId"
+              }
+            },
+            "required": [
+              "registrationId",
+              "templateChannelVariantId"
+            ],
+            "additionalProperties": false
+          },
+          "templateData": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "eventBindings": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$"
+            }
+          }
+        },
+        "required": [
+          "templateFamilyId",
+          "delivery",
+          "timeoutSeconds"
+        ],
+        "additionalProperties": false
+      },
+      "OrderedDeliveryTimeoutSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 86400,
+        "description": "Deadline in seconds for the whole send. Expiry never selects another channel."
       },
       "JourneyTrigger": {
         "anyOf": [
@@ -128955,8 +129065,236 @@
           },
           {
             "$ref": "#/components/schemas/RejectedLogDetail"
+          },
+          {
+            "$ref": "#/components/schemas/OrderedMessageResponse"
           }
         ]
+      },
+      "OrderedMessageResponse": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ordered"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "delivered",
+              "undelivered",
+              "unconfirmed"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "deliveredVia": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "whatsapp",
+                  "email"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderedMessageAttempt"
+            }
+          },
+          "confirmedCredits": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release."
+          },
+          "postedProviderCharges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyAmount"
+            },
+            "description": "Posted provider charges summed by currency, excluding estimates and pending debits."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "outbound"
+            ]
+          },
+          "deadline": {
+            "type": "string"
+          },
+          "contactId": {
+            "$ref": "#/components/schemas/ContactId"
+          },
+          "templateFamilyId": {
+            "$ref": "#/components/schemas/TemplateFamilyId"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "status",
+          "revision",
+          "deliveredVia",
+          "attempts",
+          "confirmedCredits",
+          "postedProviderCharges",
+          "createdAt",
+          "updatedAt",
+          "direction",
+          "deadline",
+          "contactId",
+          "templateFamilyId"
+        ],
+        "additionalProperties": false
+      },
+      "OrderedMessageAttempt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "email"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "scheduled",
+              "queued",
+              "processing",
+              "sent",
+              "delivered",
+              "read",
+              "failed",
+              "bounced",
+              "complained"
+            ]
+          },
+          "errorCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmedCredits": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release."
+          },
+          "estimatedProviderCost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EstimatedProviderCost"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "postedProviderCharge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A provider charge posted through Samva. Null if none is recorded, including when billed externally."
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "status",
+          "errorCode",
+          "confirmedCredits",
+          "estimatedProviderCost",
+          "postedProviderCharge"
+        ],
+        "additionalProperties": false
+      },
+      "EstimatedProviderCost": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+$"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "billingMode": {
+            "type": "string",
+            "enum": [
+              "pass_through",
+              "samva_pass_through"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "marketing",
+              "utility",
+              "authentication",
+              "service"
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "billingMode"
+        ],
+        "additionalProperties": false,
+        "description": "The amount calculated at send time from the provider's published rate card. In samva_pass_through mode, Samva charges this amount for a delivered WhatsApp message. In pass_through mode, the amount estimates the provider's charge."
       },
       "RejectedLogDetail": {
         "type": "object",
@@ -132365,6 +132703,132 @@
         "pattern": "^mevt_[0-9a-hjkmnp-tv-z]{16,24}$",
         "x-samva-brand": "MessageEventId"
       },
+      "UnifiedMessageStatus": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/OrderedMessageStatus"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/MessageId"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "scheduled",
+                  "queued",
+                  "processing",
+                  "sent",
+                  "delivered",
+                  "read",
+                  "failed",
+                  "bounced",
+                  "complained"
+                ]
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "updatedAt"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "OrderedMessageStatus": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ordered"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "delivered",
+              "undelivered",
+              "unconfirmed"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "deliveredVia": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "whatsapp",
+                  "email"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderedMessageAttempt"
+            }
+          },
+          "confirmedCredits": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release."
+          },
+          "postedProviderCharges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyAmount"
+            },
+            "description": "Posted provider charges summed by currency, excluding estimates and pending debits."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "status",
+          "revision",
+          "deliveredVia",
+          "attempts",
+          "confirmedCredits",
+          "postedProviderCharges",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
       "ValidateEmailResponse": {
         "type": "object",
         "properties": {
@@ -132605,6 +133069,16 @@
         },
         "additionalProperties": false
       },
+      "UnifiedMessageReceipt": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/OrderedMessageReceipt"
+          },
+          {
+            "$ref": "#/components/schemas/MessageReceipt"
+          }
+        ]
+      },
       "MessageReceipt": {
         "type": "object",
         "properties": {
@@ -132679,8 +133153,46 @@
         ],
         "additionalProperties": false
       },
-      "SendMessagePayload": {
+      "OrderedMessageReceipt": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ordered"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending"
+            ]
+          },
+          "attempts": {
+            "type": "array",
+            "items": false
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "status",
+          "attempts",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "UnifiedSendMessagePayload": {
         "anyOf": [
+          {
+            "$ref": "#/components/schemas/OrderedSendInput"
+          },
           {
             "$ref": "#/components/schemas/EmailSendMessagePayload"
           },
@@ -132777,6 +133289,163 @@
         "additionalProperties": false,
         "description": "The payload is accepted by the contract today and the endpoint answers 403 until the channel launches for your organization."
       },
+      "OrderedSendInput": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "object",
+                "properties": {
+                  "contactId": {
+                    "$ref": "#/components/schemas/ContactId"
+                  }
+                },
+                "required": [
+                  "contactId"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "maxItems": 1,
+            "minItems": 1
+          },
+          "templateFamilyId": {
+            "$ref": "#/components/schemas/TemplateFamilyId"
+          },
+          "templateData": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/OrderedDelivery"
+          },
+          "timeoutSeconds": {
+            "$ref": "#/components/schemas/OrderedDeliveryTimeoutSeconds"
+          }
+        },
+        "required": [
+          "to",
+          "templateFamilyId",
+          "templateData",
+          "delivery",
+          "timeoutSeconds"
+        ],
+        "additionalProperties": false
+      },
+      "OrderedDelivery": {
+        "anyOf": [
+          {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string",
+                "enum": [
+                  "whatsapp"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "email"
+                ]
+              }
+            ],
+            "maxItems": 2,
+            "minItems": 2
+          },
+          {
+            "$ref": "#/components/schemas/OrderedDeliveryPolicy"
+          }
+        ]
+      },
+      "OrderedDeliveryPolicy": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "whatsapp"
+                ]
+              },
+              "from": {
+                "type": "string",
+                "pattern": "^\\+[1-9]\\d{1,14}$"
+              },
+              "expectedCategory": {
+                "type": "string",
+                "enum": [
+                  "marketing",
+                  "utility",
+                  "authentication"
+                ]
+              }
+            },
+            "required": [
+              "channel"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "email"
+                ]
+              },
+              "from": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "x-samva-string-checks": [
+                      {
+                        "id": "effect/schema/isMaxLength",
+                        "payload": {
+                          "maxLength": 120
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false
+              },
+              "when": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "recipient-unreachable"
+                    ]
+                  }
+                ],
+                "maxItems": 1,
+                "minItems": 1
+              }
+            },
+            "required": [
+              "channel",
+              "when"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "maxItems": 2,
+        "minItems": 2
+      },
       "EmailAddress": {
         "type": "object",
         "properties": {
@@ -132799,6 +133468,137 @@
           "name"
         ],
         "additionalProperties": false
+      },
+      "UnifiedMessageContent": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/OrderedMessageContent"
+          },
+          {
+            "$ref": "#/components/schemas/MessageContent"
+          }
+        ]
+      },
+      "OrderedMessageContent": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ordered"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/MessageId"
+                },
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "whatsapp",
+                    "email"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "scheduled",
+                    "queued",
+                    "processing",
+                    "sent",
+                    "delivered",
+                    "read",
+                    "failed",
+                    "bounced",
+                    "complained"
+                  ]
+                },
+                "errorCode": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "confirmedCredits": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release."
+                },
+                "estimatedProviderCost": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/EstimatedProviderCost"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "postedProviderCharge": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/MoneyAmount"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "A provider charge posted through Samva. Null if none is recorded, including when billed externally."
+                },
+                "content": {
+                  "$ref": "#/components/schemas/MessageContent"
+                }
+              },
+              "required": [
+                "id",
+                "channel",
+                "status",
+                "errorCode",
+                "confirmedCredits",
+                "estimatedProviderCost",
+                "postedProviderCharge",
+                "content"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "attempts"
+        ],
+        "additionalProperties": false
+      },
+      "UnifiedMessageDeliveryList": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/OrderedMessageDeliveryList"
+          },
+          {
+            "$ref": "#/components/schemas/MessageDeliveryList"
+          }
+        ]
       },
       "MessageDeliveryList": {
         "type": "object",
@@ -133089,41 +133889,6 @@
         ],
         "additionalProperties": false
       },
-      "EstimatedProviderCost": {
-        "type": "object",
-        "properties": {
-          "amount": {
-            "type": "string",
-            "pattern": "^\\d+\\.\\d+$"
-          },
-          "currency": {
-            "type": "string"
-          },
-          "billingMode": {
-            "type": "string",
-            "enum": [
-              "pass_through",
-              "samva_pass_through"
-            ]
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "marketing",
-              "utility",
-              "authentication",
-              "service"
-            ]
-          }
-        },
-        "required": [
-          "amount",
-          "currency",
-          "billingMode"
-        ],
-        "additionalProperties": false,
-        "description": "The amount calculated at send time from the provider's published rate card. In samva_pass_through mode, Samva charges this amount for a delivered WhatsApp message. In pass_through mode, the amount estimates the provider's charge."
-      },
       "MessageDeliveryError": {
         "type": "object",
         "properties": {
@@ -133164,6 +133929,137 @@
           "retryable"
         ],
         "additionalProperties": false
+      },
+      "OrderedMessageDeliveryList": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ordered"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "delivered",
+              "undelivered",
+              "unconfirmed"
+            ]
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/MessageId"
+                },
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "whatsapp",
+                    "email"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "scheduled",
+                    "queued",
+                    "processing",
+                    "sent",
+                    "delivered",
+                    "read",
+                    "failed",
+                    "bounced",
+                    "complained"
+                  ]
+                },
+                "errorCode": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "confirmedCredits": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Confirmed sending credits, or null while the final debit is unknown. A zero records a confirmed release."
+                },
+                "estimatedProviderCost": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/EstimatedProviderCost"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "postedProviderCharge": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/MoneyAmount"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "A provider charge posted through Samva. Null if none is recorded, including when billed externally."
+                },
+                "deliveries": {
+                  "$ref": "#/components/schemas/MessageDeliveryList"
+                }
+              },
+              "required": [
+                "id",
+                "channel",
+                "status",
+                "errorCode",
+                "confirmedCredits",
+                "estimatedProviderCost",
+                "postedProviderCharge",
+                "deliveries"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "status",
+          "attempts"
+        ],
+        "additionalProperties": false
+      },
+      "UnifiedMessage": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/OrderedMessageResponse"
+          },
+          {
+            "$ref": "#/components/schemas/Message"
+          }
+        ]
       },
       "Message": {
         "type": "object",
@@ -133587,6 +134483,42 @@
           "name"
         ],
         "additionalProperties": false
+      },
+      "UnifiedMessagePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnifiedMessageSummary"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "UnifiedMessageSummary": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/OrderedMessageResponse"
+          },
+          {
+            "$ref": "#/components/schemas/MessageSummary"
+          }
+        ]
       },
       "ApprovalRequest": {
         "type": "object",
@@ -134108,7 +135040,7 @@
     },
     {
       "name": "Messages",
-      "description": "Send messages and read their delivery state and timeline."
+      "description": "Send messages and read their delivery state and timeline. Choose one channel or order WhatsApp then email for a single contact."
     },
     {
       "name": "Phone numbers",
@@ -134308,6 +135240,10 @@
                   "data": {
                     "type": "object",
                     "properties": {
+                      "orderedMessageId": {
+                        "type": "string",
+                        "pattern": "^msg_[0-9a-hjkmnp-tv-z]{16,24}$"
+                      },
                       "mailboxId": {
                         "anyOf": [
                           {
@@ -134704,6 +135640,10 @@
                   "data": {
                     "type": "object",
                     "properties": {
+                      "orderedMessageId": {
+                        "type": "string",
+                        "pattern": "^msg_[0-9a-hjkmnp-tv-z]{16,24}$"
+                      },
                       "mailboxId": {
                         "anyOf": [
                           {
@@ -135100,6 +136040,10 @@
                   "data": {
                     "type": "object",
                     "properties": {
+                      "orderedMessageId": {
+                        "type": "string",
+                        "pattern": "^msg_[0-9a-hjkmnp-tv-z]{16,24}$"
+                      },
                       "mailboxId": {
                         "anyOf": [
                           {
@@ -135498,6 +136442,10 @@
                       {
                         "type": "object",
                         "properties": {
+                          "orderedMessageId": {
+                            "type": "string",
+                            "pattern": "^msg_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
                           "mailboxId": {
                             "anyOf": [
                               {
@@ -135859,6 +136807,10 @@
                       {
                         "type": "object",
                         "properties": {
+                          "orderedMessageId": {
+                            "type": "string",
+                            "pattern": "^msg_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
                           "mailboxId": {
                             "anyOf": [
                               {
@@ -136256,6 +137208,10 @@
                   "data": {
                     "type": "object",
                     "properties": {
+                      "orderedMessageId": {
+                        "type": "string",
+                        "pattern": "^msg_[0-9a-hjkmnp-tv-z]{16,24}$"
+                      },
                       "mailboxId": {
                         "anyOf": [
                           {
@@ -136640,6 +137596,10 @@
                   "data": {
                     "type": "object",
                     "properties": {
+                      "orderedMessageId": {
+                        "type": "string",
+                        "pattern": "^msg_[0-9a-hjkmnp-tv-z]{16,24}$"
+                      },
                       "mailboxId": {
                         "anyOf": [
                           {
@@ -137024,6 +137984,10 @@
                   "data": {
                     "type": "object",
                     "properties": {
+                      "orderedMessageId": {
+                        "type": "string",
+                        "pattern": "^msg_[0-9a-hjkmnp-tv-z]{16,24}$"
+                      },
                       "mailboxId": {
                         "anyOf": [
                           {
@@ -139156,6 +140120,92 @@
                       "firstClick",
                       "machine",
                       "machineReason"
+                    ],
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "type",
+                  "timestamp",
+                  "data"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx status acknowledges the event."
+          }
+        }
+      }
+    },
+    "message.outcome": {
+      "post": {
+        "operationId": "webhooks.message.outcome",
+        "summary": "Ordered delivery outcome",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "message.outcome"
+                    ]
+                  },
+                  "timestamp": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "messageId": {
+                        "type": "string",
+                        "pattern": "^msg_[0-9a-hjkmnp-tv-z]{16,24}$"
+                      },
+                      "organizationId": {
+                        "type": "string",
+                        "pattern": "^org_[0-9a-hjkmnp-tv-z]{16,24}$"
+                      },
+                      "revision": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "delivered",
+                          "undelivered",
+                          "unconfirmed"
+                        ]
+                      },
+                      "deliveredVia": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "email"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "messageId",
+                      "organizationId",
+                      "revision",
+                      "status",
+                      "deliveredVia"
                     ],
                     "additionalProperties": true
                   }
