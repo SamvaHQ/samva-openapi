@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.135.0
+
+- 503 operations, 378 paths, 919 schemas, 46 webhook events.
+- Breaking against v0.134.0.
+- Added operations:
+  - `GET /v1/whatsapp/marketing-limit`
+  - `PUT /v1/whatsapp/marketing-limit`
+- Changed schemas:
+  - `EmailTrackingOverrideV1_1`
+  - `EmailTrackingOverrideV1_3`
+  - `JourneyDefinition_1`
+  - `JourneyNode_1`
+  - `JourneySendConfig`
+  - `JourneySendConfig_1`
+  - `JourneySendNode_1`
+  - `OrderedDeliveryPolicy`
+  - `ReplaceJourneyDraftPayload`
+
+
 ## v0.134.0
 
 - 501 operations, 377 paths, 919 schemas, 46 webhook events.

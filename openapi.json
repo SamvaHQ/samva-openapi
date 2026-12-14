@@ -86344,6 +86344,254 @@
         "x-samva-scope": "whatsappAccounts:update"
       }
     },
+    "/v1/whatsapp/marketing-limit": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "whatsapp.getMarketingLimit",
+        "parameters": [
+          {
+            "name": "namespaceId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/NamespaceId"
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WhatsAppMarketingLimit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppMarketingLimit"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns the marketing frequency limit of the organization or one namespace, how much of its rolling window the recorded history covers, and what it did or would have done since the current settings took effect. Omit namespaceId for the organization's own scope.",
+        "summary": "Get the WhatsApp marketing limit",
+        "x-samva-scope": "whatsappAccounts:read"
+      },
+      "put": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "whatsapp.updateMarketingLimit",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WhatsAppMarketingLimit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppMarketingLimit"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Sets how many marketing messages one person may receive in a rolling 24 hours, and how many of those may be promotional. Requested alerts may use any remaining total. Preview first: enforce is accepted only from preview. Any change restarts the preview summary; recorded history is kept. These are local limits, never an estimate of what Meta will deliver.",
+        "summary": "Set the WhatsApp marketing limit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "namespaceId": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/NamespaceId"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "mode": {
+                    "$ref": "#/components/schemas/WhatsAppMarketingLimitMode"
+                  },
+                  "totalLimit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647,
+                    "description": "Marketing messages one person may receive in a rolling 24 hours, promotional and requested together."
+                  },
+                  "promotionalLimit": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647,
+                    "description": "How many of those may be promotional. Must be lower than totalLimit, so requested alerts always keep room."
+                  }
+                },
+                "required": [
+                  "mode",
+                  "totalLimit",
+                  "promotionalLimit"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "whatsappAccounts:update"
+      }
+    },
     "/v1/whatsapp/numbers/{numberId}/sync": {
       "post": {
         "tags": [
@@ -90249,6 +90497,251 @@
           "categories"
         ],
         "additionalProperties": false
+      },
+      "WhatsAppMarketingLimit": {
+        "type": "object",
+        "properties": {
+          "namespaceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamespaceId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "$ref": "#/components/schemas/WhatsAppMarketingLimitMode"
+          },
+          "totalLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Marketing messages one person may receive in a rolling 24 hours, promotional and requested together."
+          },
+          "promotionalLimit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "How many of those may be promotional. Must be lower than totalLimit, so requested alerts always keep room."
+          },
+          "windowHours": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "enforcedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "history": {
+            "type": "object",
+            "properties": {
+              "since": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "When Samva started recording this scope's marketing attempts; null while off."
+              },
+              "coveredHours": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "How many hours of the rolling window the recorded history covers."
+              },
+              "complete": {
+                "type": "boolean",
+                "description": "Whether history covers the whole window. An enforced limit counts only recorded attempts, so earlier sends are missed until it does."
+              }
+            },
+            "required": [
+              "since",
+              "coveredHours",
+              "complete"
+            ],
+            "additionalProperties": false
+          },
+          "impact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatsAppMarketingLimitImpact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "namespaceId",
+          "mode",
+          "totalLimit",
+          "promotionalLimit",
+          "windowHours",
+          "enforcedAt",
+          "updatedAt",
+          "history",
+          "impact"
+        ],
+        "additionalProperties": false
+      },
+      "WhatsAppMarketingLimitImpact": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "wouldSend": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Marketing sends the preview would have let through."
+          },
+          "wouldSkip": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppMarketingSkipCount"
+            },
+            "description": "Sends the preview would have skipped, by refusing limit and counted class."
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppMarketingSkipCount"
+            },
+            "description": "Sends the enforced limit skipped. Each cost no credits and reached no provider."
+          },
+          "sent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Marketing sends that went to WhatsApp."
+          },
+          "delivered": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "verifiedRestrictions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Failed sends whose own WhatsApp report was a single error naming Meta's marketing limit for the person (reason `marketing-limit`). A report with other errors or a contradicting code, or a reason only a copy of the receipt supplied, does not count."
+          },
+          "credits": {
+            "type": "object",
+            "properties": {
+              "confirmed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Sending credits recorded as charged when a send's billing settled. Only sends with a recorded charge count."
+              },
+              "estimated": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Credits estimated at the marketing rate for sends WhatsApp accepted that have no recorded charge. An estimate, never verified billing."
+              },
+              "perDelivery": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Confirmed plus estimated credits per delivered marketing message; null before any delivery. Includes estimates whenever `estimated` is above zero."
+              }
+            },
+            "required": [
+              "confirmed",
+              "estimated",
+              "perDelivery"
+            ],
+            "additionalProperties": false
+          },
+          "unrecordedSends": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Marketing sends WhatsApp accepted that the summary is missing because Samva could not record them. A preview never holds a send back to record it, so these totals and the recorded history undercount by this many."
+          }
+        },
+        "required": [
+          "from",
+          "wouldSend",
+          "wouldSkip",
+          "skipped",
+          "sent",
+          "delivered",
+          "verifiedRestrictions",
+          "credits",
+          "unrecordedSends"
+        ],
+        "additionalProperties": false
+      },
+      "WhatsAppMarketingSkipCount": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "string",
+            "enum": [
+              "total",
+              "promotional"
+            ]
+          },
+          "countedClass": {
+            "type": "string",
+            "enum": [
+              "promotional",
+              "requested"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "limit",
+          "countedClass",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "WhatsAppMarketingLimitMode": {
+        "type": "string",
+        "enum": [
+          "off",
+          "preview",
+          "enforce"
+        ],
+        "description": "off records nothing. preview sends everything and records what the limit would have skipped. enforce skips marketing sends the limit refuses."
       },
       "MessageDeliveryId": {
         "type": "string",
@@ -117306,6 +117799,12 @@
             "minLength": 1,
             "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
             "description": "Entry-event property path to the JSON object that initializes a navigate Flow button."
+          },
+          "requestedAlertBinding": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
+            "description": "Entry-event property path to the person's own request reference, such as a back-in-stock subscription ID. The WhatsApp send then counts as a requested alert under the marketing frequency limit. The value must be a reference of up to 128 letters, digits, `.`, `_`, `:` or `-`; a missing or invalid one stops the step before it sends. Omit it and the send counts as a promotion."
           }
         },
         "required": [
@@ -117517,7 +118016,7 @@
             "description": "Entry-event property path to the JSON object that initializes the WhatsApp attempt's navigate Flow button. The email attempt never receives it."
           },
           "tracking": {
-            "$ref": "#/components/schemas/EmailTrackingOverrideV1_1"
+            "$ref": "#/components/schemas/EmailTrackingOverrideV1"
           },
           "topicName": {
             "type": "string",
@@ -117535,6 +118034,12 @@
           },
           "identityBindings": {
             "$ref": "#/components/schemas/JourneySendIdentityBindings"
+          },
+          "requestedAlertBinding": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
+            "description": "Entry-event property path to the person's own request reference, such as a back-in-stock subscription ID. The WhatsApp send then counts as a requested alert under the marketing frequency limit. The value must be a reference of up to 128 letters, digits, `.`, `_`, `:` or `-`; a missing or invalid one stops the step before it sends. Omit it and the send counts as a promotion."
           }
         },
         "required": [
@@ -117565,26 +118070,24 @@
         "additionalProperties": false,
         "description": "Entry-event property paths to the contact identity IDs the send must use. Both channels are bound together; an identity that is missing, belongs to another contact, or has the wrong type refuses the send."
       },
-      "EmailTrackingOverrideV1_1": {
-        "type": "object",
-        "properties": {
-          "opens": {
-            "type": "boolean",
-            "description": "Override open tracking for this send. Omit to inherit the organization default. A recipient tracking opt-out always disables tracking."
-          },
-          "clicks": {
-            "type": "boolean",
-            "description": "Override click tracking for this send. Omit to inherit the organization default. A recipient tracking opt-out always disables tracking."
-          }
-        },
-        "additionalProperties": false,
-        "description": "Tracking the email attempt requests. A recipient's tracking opt-out still wins."
-      },
       "OrderedDeliveryTimeoutSeconds": {
         "type": "integer",
         "minimum": 1,
         "maximum": 86400,
         "description": "Deadline in seconds for the whole send. Expiry never selects another channel."
+      },
+      "WhatsAppRequestedAlertReference": {
+        "type": "string",
+        "description": "Opaque, stable reference for the recipient's request, up to 128 letters, digits, '.', '_', ':' or '-'. Never put personal data in it.",
+        "x-samva-string-checks": [
+          {
+            "id": "effect/schema/isPattern",
+            "payload": {
+              "source": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "flags": ""
+            }
+          }
+        ]
       },
       "JourneyTrigger": {
         "anyOf": [
@@ -117778,7 +118281,7 @@
             "minLength": 1
           },
           "definition": {
-            "$ref": "#/components/schemas/JourneyDefinition_1"
+            "$ref": "#/components/schemas/JourneyDefinition"
           }
         },
         "required": [
@@ -117786,223 +118289,6 @@
           "definition"
         ],
         "additionalProperties": false
-      },
-      "JourneyDefinition_1": {
-        "type": "object",
-        "properties": {
-          "trigger": {
-            "$ref": "#/components/schemas/JourneyTrigger"
-          },
-          "rootNodeId": {
-            "$ref": "#/components/schemas/JourneyNodeId"
-          },
-          "nodes": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/JourneyNode_1"
-            },
-            "minProperties": 1,
-            "maxProperties": 200
-          },
-          "goal": {
-            "$ref": "#/components/schemas/JourneyGoal"
-          },
-          "reentry": {
-            "type": "boolean"
-          },
-          "enrollment": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": [
-                  "event_property"
-                ]
-              },
-              "property": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$"
-              }
-            },
-            "required": [
-              "type",
-              "property"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "trigger",
-          "rootNodeId",
-          "nodes"
-        ],
-        "additionalProperties": false
-      },
-      "JourneyNode_1": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/JourneySendNode_1"
-          },
-          {
-            "$ref": "#/components/schemas/JourneySendEmailNode"
-          },
-          {
-            "$ref": "#/components/schemas/WhatsAppJourneySendNode"
-          },
-          {
-            "$ref": "#/components/schemas/JourneyWaitNode"
-          },
-          {
-            "$ref": "#/components/schemas/JourneyWaitForEventNode"
-          },
-          {
-            "$ref": "#/components/schemas/JourneyPlaceCallNode"
-          },
-          {
-            "$ref": "#/components/schemas/JourneyBranchNode"
-          },
-          {
-            "$ref": "#/components/schemas/JourneyUpdateTagsNode"
-          },
-          {
-            "$ref": "#/components/schemas/JourneyWebhookNode"
-          },
-          {
-            "$ref": "#/components/schemas/JourneyExitNode"
-          }
-        ]
-      },
-      "JourneySendNode_1": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "send"
-            ]
-          },
-          "config": {
-            "$ref": "#/components/schemas/JourneySendConfig_1"
-          },
-          "next": {
-            "type": "array",
-            "prefixItems": [
-              {
-                "$ref": "#/components/schemas/JourneySendEdge"
-              },
-              {
-                "$ref": "#/components/schemas/JourneySendEdge"
-              },
-              {
-                "$ref": "#/components/schemas/JourneySendEdge"
-              }
-            ],
-            "maxItems": 3,
-            "minItems": 3
-          }
-        },
-        "required": [
-          "type",
-          "config",
-          "next"
-        ],
-        "additionalProperties": false
-      },
-      "JourneySendConfig_1": {
-        "type": "object",
-        "properties": {
-          "templateFamilyId": {
-            "$ref": "#/components/schemas/TemplateFamilyId"
-          },
-          "delivery": {
-            "$ref": "#/components/schemas/OrderedDelivery"
-          },
-          "timeoutSeconds": {
-            "$ref": "#/components/schemas/OrderedDeliveryTimeoutSeconds"
-          },
-          "publicationId": {
-            "$ref": "#/components/schemas/TemplatePublicationId"
-          },
-          "pinnedRegistration": {
-            "type": "object",
-            "properties": {
-              "registrationId": {
-                "$ref": "#/components/schemas/TemplateRegistrationId"
-              },
-              "templateChannelVariantId": {
-                "$ref": "#/components/schemas/TemplateChannelVariantId"
-              }
-            },
-            "required": [
-              "registrationId",
-              "templateChannelVariantId"
-            ],
-            "additionalProperties": false
-          },
-          "templateData": {
-            "$ref": "#/components/schemas/JsonObject"
-          },
-          "eventBindings": {
-            "type": "object",
-            "propertyNames": {
-              "type": "string",
-              "minLength": 1
-            },
-            "additionalProperties": {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$"
-            }
-          },
-          "flowActionDataBinding": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
-            "description": "Entry-event property path to the JSON object that initializes the WhatsApp attempt's navigate Flow button. The email attempt never receives it."
-          },
-          "tracking": {
-            "$ref": "#/components/schemas/EmailTrackingOverrideV1_3"
-          },
-          "topicName": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
-            "description": "Topic name in the run's namespace for the email attempt. Omit to use the email template's topic, or the namespace default when the family is shared into the namespace.",
-            "x-samva-string-checks": [
-              {
-                "id": "effect/schema/isMaxLength",
-                "payload": {
-                  "maxLength": 120
-                }
-              }
-            ]
-          },
-          "identityBindings": {
-            "$ref": "#/components/schemas/JourneySendIdentityBindings"
-          }
-        },
-        "required": [
-          "templateFamilyId",
-          "delivery",
-          "timeoutSeconds"
-        ],
-        "additionalProperties": false
-      },
-      "EmailTrackingOverrideV1_3": {
-        "type": "object",
-        "properties": {
-          "opens": {
-            "type": "boolean",
-            "description": "Override open tracking for this send. Omit to inherit the organization default. A recipient tracking opt-out always disables tracking."
-          },
-          "clicks": {
-            "type": "boolean",
-            "description": "Override click tracking for this send. Omit to inherit the organization default. A recipient tracking opt-out always disables tracking."
-          }
-        },
-        "additionalProperties": false,
-        "description": "Tracking the email attempt requests. A recipient's tracking opt-out still wins."
       },
       "DeleteJourneyResponse": {
         "type": "object",
@@ -127029,6 +127315,9 @@
             "minItems": 1,
             "maxItems": 1
           },
+          "requestedAlert": {
+            "$ref": "#/components/schemas/WhatsAppRequestedAlert"
+          },
           "whatsapp": {
             "$ref": "#/components/schemas/WhatsAppContent"
           }
@@ -128875,6 +129164,9 @@
           },
           "to": {
             "$ref": "#/components/schemas/WhatsAppRecipients"
+          },
+          "requestedAlert": {
+            "$ref": "#/components/schemas/WhatsAppRequestedAlert"
           },
           "whatsapp": {
             "$ref": "#/components/schemas/WhatsAppContent"
@@ -133662,6 +133954,9 @@
           "to": {
             "$ref": "#/components/schemas/WhatsAppRecipients"
           },
+          "requestedAlert": {
+            "$ref": "#/components/schemas/WhatsAppRequestedAlert"
+          },
           "whatsapp": {
             "$ref": "#/components/schemas/WhatsAppContent"
           }
@@ -133807,6 +134102,9 @@
                   "utility",
                   "authentication"
                 ]
+              },
+              "requestedAlert": {
+                "$ref": "#/components/schemas/WhatsAppRequestedAlert"
               }
             },
             "required": [
@@ -133870,6 +134168,19 @@
         ],
         "maxItems": 2,
         "minItems": 2
+      },
+      "WhatsAppRequestedAlert": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "$ref": "#/components/schemas/WhatsAppRequestedAlertReference"
+          }
+        },
+        "required": [
+          "reference"
+        ],
+        "additionalProperties": false,
+        "description": "Marks a marketing template the recipient explicitly requested, so it may use room the marketing limit keeps from promotions. It is still a marketing message: consent, opt-outs and price apply."
       },
       "EmailAddress": {
         "type": "object",
@@ -137044,7 +137355,9 @@
                               "customer-auth",
                               "partner-auth",
                               "transport",
-                              "rejected"
+                              "rejected",
+                              "marketing-frequency-total-limit",
+                              "marketing-frequency-promotional-limit"
                             ]
                           },
                           "conversationId": {
