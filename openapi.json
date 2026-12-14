@@ -100233,6 +100233,9 @@
               }
             ]
           },
+          "safety": {
+            "$ref": "#/components/schemas/MailboxMessageSafety"
+          },
           "attachments": {
             "type": "array",
             "items": {
@@ -100455,6 +100458,45 @@
           "organizer",
           "attendees",
           "reply"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxMessageSafety": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "warning",
+              "protected"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "phishing",
+                "fraud",
+                "malicious",
+                "suspicious",
+                "impersonation",
+                "credential_lure",
+                "payment_pressure",
+                "agent_instruction",
+                "deceptive_link",
+                "deceptive_sender",
+                "unverified_brand",
+                "offsite_sign_in",
+                "screening_unavailable"
+              ]
+            }
+          }
+        },
+        "required": [
+          "level",
+          "reasons"
         ],
         "additionalProperties": false
       },
@@ -101049,6 +101091,15 @@
           },
           "spam": {
             "$ref": "#/components/schemas/MailboxThreadSpam"
+          },
+          "safety": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "warning",
+              "protected"
+            ],
+            "description": "How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`."
           },
           "priority": {
             "$ref": "#/components/schemas/MailboxThreadPriority"
@@ -101993,6 +102044,15 @@
           "spam": {
             "$ref": "#/components/schemas/MailboxThreadSpam"
           },
+          "safety": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "warning",
+              "protected"
+            ],
+            "description": "How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`."
+          },
           "priority": {
             "$ref": "#/components/schemas/MailboxThreadPriority"
           },
@@ -102229,6 +102289,15 @@
           },
           "spam": {
             "$ref": "#/components/schemas/MailboxThreadSpam"
+          },
+          "safety": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "warning",
+              "protected"
+            ],
+            "description": "How carefully to treat the thread's latest inbound message: `warning` or `protected` when inbound screening found a lure or impersonation in it. Absent reads as `normal`."
           },
           "priority": {
             "$ref": "#/components/schemas/MailboxThreadPriority"
