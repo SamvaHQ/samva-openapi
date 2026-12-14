@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.136.0
+
+- 503 operations, 378 paths, 920 schemas, 46 webhook events.
+- Breaking against v0.135.0.
+- Changed schemas:
+  - `ContactEvent`
+  - `JourneyRunTrigger`
+
+
 ## v0.135.0
 
 - 503 operations, 378 paths, 919 schemas, 46 webhook events.

@@ -26344,7 +26344,7 @@
             }
           }
         },
-        "description": "Records a custom contact event. Identify the contact by exactly one ID, external ID, email, or E.164 phone number. An unmatched external ID, email, or phone number creates a contact; an unknown contact ID returns 404. An idempotency key replays the original event in the credential’s scope. Event names use letters, digits, underscores, hyphens, and dots, up to 255 characters; contact. and samva. prefixes are reserved. Properties allow at most 50 keys and 32 KiB of UTF-8 JSON. Events are retained for 90 days.",
+        "description": "Records a custom contact event. Identify the contact by exactly one ID, external ID, email, or E.164 phone number. An unmatched external ID, email, or phone number creates a contact; an unknown contact ID returns 404. An idempotency key replays the original event in the credential’s scope. Event names use letters, digits, underscores, hyphens, and dots, up to 255 characters; contact. and samva. prefixes are reserved. Properties allow at most 50 keys and 32 KiB of UTF-8 JSON. An optional correlationRef is an opaque reference you choose, such as an alert or request ID; a Journey run the event starts reports it on its message webhooks. It never identifies the contact or deduplicates events, and it must not contain personal data. Events are retained for 90 days.",
         "summary": "Record a contact event",
         "requestBody": {
           "content": {
@@ -116517,14 +116517,39 @@
           },
           "properties": {
             "$ref": "#/components/schemas/JsonObject"
+          },
+          "correlationRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CorrelationRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "eventId",
           "eventName",
-          "properties"
+          "properties",
+          "correlationRef"
         ],
         "additionalProperties": false
+      },
+      "CorrelationRef": {
+        "type": "string",
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+        "description": "An opaque reference you choose for the record behind this event, 1 to 128 characters: a letter or digit, then letters, digits, `.`, `_`, `:` or `-`. Samva echoes it on the Journey run it starts and on that run's message webhooks. It does not identify the contact, deduplicate events or affect enrollment. Never put personal data in it.",
+        "x-samva-string-checks": [
+          {
+            "id": "effect/schema/isMaxLength",
+            "payload": {
+              "maxLength": 128
+            }
+          }
+        ]
       },
       "JourneyRunExitReason": {
         "type": "string",
@@ -118493,6 +118518,16 @@
           "properties": {
             "$ref": "#/components/schemas/JsonObject"
           },
+          "correlationRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CorrelationRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "occurredAt": {
             "type": "string"
           },
@@ -118506,6 +118541,7 @@
           "name",
           "source",
           "properties",
+          "correlationRef",
           "occurredAt",
           "recordedAt"
         ],
@@ -118653,6 +118689,16 @@
             "anyOf": [
               {
                 "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlationRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CorrelationRef"
               },
               {
                 "type": "null"
@@ -136353,6 +136399,52 @@
                       },
                       "organizationId": {
                         "type": "string"
+                      },
+                      "journey": {
+                        "type": "object",
+                        "properties": {
+                          "journeyId": {
+                            "type": "string",
+                            "pattern": "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
+                          "runId": {
+                            "type": "string",
+                            "pattern": "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
+                          "nodeId": {
+                            "type": "string"
+                          },
+                          "triggerEventId": {
+                            "type": "string",
+                            "description": "The ID of the contact event that started the run."
+                          },
+                          "enrollmentKey": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values."
+                          },
+                          "correlationRef": {
+                            "type": "string",
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                            "description": "The `correlationRef` recorded with the event that started the run. Omitted when that event had none."
+                          }
+                        },
+                        "required": [
+                          "journeyId",
+                          "runId",
+                          "nodeId",
+                          "triggerEventId",
+                          "enrollmentKey"
+                        ],
+                        "additionalProperties": true,
+                        "description": "The Journey step that made this send. Omitted for a direct send."
                       }
                     },
                     "required": [
@@ -136753,6 +136845,52 @@
                       },
                       "organizationId": {
                         "type": "string"
+                      },
+                      "journey": {
+                        "type": "object",
+                        "properties": {
+                          "journeyId": {
+                            "type": "string",
+                            "pattern": "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
+                          "runId": {
+                            "type": "string",
+                            "pattern": "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
+                          "nodeId": {
+                            "type": "string"
+                          },
+                          "triggerEventId": {
+                            "type": "string",
+                            "description": "The ID of the contact event that started the run."
+                          },
+                          "enrollmentKey": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values."
+                          },
+                          "correlationRef": {
+                            "type": "string",
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                            "description": "The `correlationRef` recorded with the event that started the run. Omitted when that event had none."
+                          }
+                        },
+                        "required": [
+                          "journeyId",
+                          "runId",
+                          "nodeId",
+                          "triggerEventId",
+                          "enrollmentKey"
+                        ],
+                        "additionalProperties": true,
+                        "description": "The Journey step that made this send. Omitted for a direct send."
                       }
                     },
                     "required": [
@@ -137153,6 +137291,52 @@
                       },
                       "organizationId": {
                         "type": "string"
+                      },
+                      "journey": {
+                        "type": "object",
+                        "properties": {
+                          "journeyId": {
+                            "type": "string",
+                            "pattern": "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
+                          "runId": {
+                            "type": "string",
+                            "pattern": "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
+                          "nodeId": {
+                            "type": "string"
+                          },
+                          "triggerEventId": {
+                            "type": "string",
+                            "description": "The ID of the contact event that started the run."
+                          },
+                          "enrollmentKey": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values."
+                          },
+                          "correlationRef": {
+                            "type": "string",
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                            "description": "The `correlationRef` recorded with the event that started the run. Omitted when that event had none."
+                          }
+                        },
+                        "required": [
+                          "journeyId",
+                          "runId",
+                          "nodeId",
+                          "triggerEventId",
+                          "enrollmentKey"
+                        ],
+                        "additionalProperties": true,
+                        "description": "The Journey step that made this send. Omitted for a direct send."
                       }
                     },
                     "required": [
@@ -137560,6 +137744,52 @@
                           "organizationId": {
                             "type": "string"
                           },
+                          "journey": {
+                            "type": "object",
+                            "properties": {
+                              "journeyId": {
+                                "type": "string",
+                                "pattern": "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$"
+                              },
+                              "runId": {
+                                "type": "string",
+                                "pattern": "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$"
+                              },
+                              "nodeId": {
+                                "type": "string"
+                              },
+                              "triggerEventId": {
+                                "type": "string",
+                                "description": "The ID of the contact event that started the run."
+                              },
+                              "enrollmentKey": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values."
+                              },
+                              "correlationRef": {
+                                "type": "string",
+                                "maxLength": 128,
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                                "description": "The `correlationRef` recorded with the event that started the run. Omitted when that event had none."
+                              }
+                            },
+                            "required": [
+                              "journeyId",
+                              "runId",
+                              "nodeId",
+                              "triggerEventId",
+                              "enrollmentKey"
+                            ],
+                            "additionalProperties": true,
+                            "description": "The Journey step that made this send. Omitted for a direct send."
+                          },
                           "reason": {
                             "anyOf": [
                               {
@@ -137956,6 +138186,52 @@
                           },
                           "organizationId": {
                             "type": "string"
+                          },
+                          "journey": {
+                            "type": "object",
+                            "properties": {
+                              "journeyId": {
+                                "type": "string",
+                                "pattern": "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$"
+                              },
+                              "runId": {
+                                "type": "string",
+                                "pattern": "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$"
+                              },
+                              "nodeId": {
+                                "type": "string"
+                              },
+                              "triggerEventId": {
+                                "type": "string",
+                                "description": "The ID of the contact event that started the run."
+                              },
+                              "enrollmentKey": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values."
+                              },
+                              "correlationRef": {
+                                "type": "string",
+                                "maxLength": 128,
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                                "description": "The `correlationRef` recorded with the event that started the run. Omitted when that event had none."
+                              }
+                            },
+                            "required": [
+                              "journeyId",
+                              "runId",
+                              "nodeId",
+                              "triggerEventId",
+                              "enrollmentKey"
+                            ],
+                            "additionalProperties": true,
+                            "description": "The Journey step that made this send. Omitted for a direct send."
                           }
                         },
                         "required": [
@@ -138344,6 +138620,52 @@
                       },
                       "organizationId": {
                         "type": "string"
+                      },
+                      "journey": {
+                        "type": "object",
+                        "properties": {
+                          "journeyId": {
+                            "type": "string",
+                            "pattern": "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
+                          "runId": {
+                            "type": "string",
+                            "pattern": "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
+                          "nodeId": {
+                            "type": "string"
+                          },
+                          "triggerEventId": {
+                            "type": "string",
+                            "description": "The ID of the contact event that started the run."
+                          },
+                          "enrollmentKey": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values."
+                          },
+                          "correlationRef": {
+                            "type": "string",
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                            "description": "The `correlationRef` recorded with the event that started the run. Omitted when that event had none."
+                          }
+                        },
+                        "required": [
+                          "journeyId",
+                          "runId",
+                          "nodeId",
+                          "triggerEventId",
+                          "enrollmentKey"
+                        ],
+                        "additionalProperties": true,
+                        "description": "The Journey step that made this send. Omitted for a direct send."
                       }
                     },
                     "required": [
@@ -138732,6 +139054,52 @@
                       },
                       "organizationId": {
                         "type": "string"
+                      },
+                      "journey": {
+                        "type": "object",
+                        "properties": {
+                          "journeyId": {
+                            "type": "string",
+                            "pattern": "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
+                          "runId": {
+                            "type": "string",
+                            "pattern": "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
+                          "nodeId": {
+                            "type": "string"
+                          },
+                          "triggerEventId": {
+                            "type": "string",
+                            "description": "The ID of the contact event that started the run."
+                          },
+                          "enrollmentKey": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values."
+                          },
+                          "correlationRef": {
+                            "type": "string",
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                            "description": "The `correlationRef` recorded with the event that started the run. Omitted when that event had none."
+                          }
+                        },
+                        "required": [
+                          "journeyId",
+                          "runId",
+                          "nodeId",
+                          "triggerEventId",
+                          "enrollmentKey"
+                        ],
+                        "additionalProperties": true,
+                        "description": "The Journey step that made this send. Omitted for a direct send."
                       }
                     },
                     "required": [
@@ -141002,12 +141370,21 @@
                       "journey": {
                         "type": "object",
                         "properties": {
+                          "journeyId": {
+                            "type": "string",
+                            "pattern": "^jrny_[0-9a-hjkmnp-tv-z]{16,24}$",
+                            "description": "Omitted only on outcomes published before Journey attribution existed."
+                          },
                           "runId": {
                             "type": "string",
                             "pattern": "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$"
                           },
                           "nodeId": {
                             "type": "string"
+                          },
+                          "triggerEventId": {
+                            "type": "string",
+                            "description": "The ID of the contact event that started the run. Omitted only on outcomes published before Journey attribution existed."
                           },
                           "enrollmentKey": {
                             "anyOf": [
@@ -141019,6 +141396,12 @@
                               }
                             ],
                             "description": "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values."
+                          },
+                          "correlationRef": {
+                            "type": "string",
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                            "description": "The `correlationRef` recorded with the event that started the run. Omitted when that event had none."
                           }
                         },
                         "required": [
