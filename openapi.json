@@ -1958,6 +1958,9 @@
                               }
                             ]
                           },
+                          "diagnosis": {
+                            "$ref": "#/components/schemas/WhatsAppFailureDiagnosis"
+                          },
                           "cost": {
                             "type": "string"
                           },
@@ -129574,6 +129577,17 @@
               }
             ]
           },
+          "diagnosis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatsAppFailureDiagnosis"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a failed WhatsApp attempt was not delivered and what to do next; null otherwise. It can become more specific after the attempt's failure event."
+          },
           "confirmedCredits": {
             "anyOf": [
               {
@@ -129614,6 +129628,7 @@
           "channel",
           "status",
           "errorCode",
+          "diagnosis",
           "confirmedCredits",
           "estimatedProviderCost",
           "postedProviderCharge"
@@ -129654,6 +129669,54 @@
         ],
         "additionalProperties": false,
         "description": "The amount calculated at send time from the provider's published rate card. In samva_pass_through mode, Samva charges this amount for a delivered WhatsApp message. In pass_through mode, the amount estimates the provider's charge."
+      },
+      "WhatsAppFailureDiagnosis": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/WhatsAppFailureReason"
+          },
+          "message": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "message",
+          "action"
+        ],
+        "additionalProperties": false,
+        "description": "Why WhatsApp did not deliver this message and what to do next. It can become more specific after the failure event; read the message again for the current reason."
+      },
+      "WhatsAppFailureReason": {
+        "type": "string",
+        "enum": [
+          "marketing-limit",
+          "marketing-quality",
+          "marketing-opted-out",
+          "marketing-disabled",
+          "marketing-experiment",
+          "recipient-unreachable",
+          "recipient-blocked",
+          "recipient-flood-limit",
+          "sender-spam-restricted",
+          "account-restricted",
+          "account-billing",
+          "sender-not-ready",
+          "service-window-closed",
+          "template-invalid",
+          "template-paused",
+          "flow-unavailable",
+          "message-unsupported",
+          "credentials",
+          "rate-limited",
+          "provider-unavailable",
+          "unknown"
+        ],
+        "description": "Why WhatsApp did not deliver the message, from its documented error code. unknown covers undocumented, missing and contradictory codes."
       },
       "RejectedLogDetail": {
         "type": "object",
@@ -130460,6 +130523,9 @@
                       "type": "null"
                     }
                   ]
+                },
+                "diagnosis": {
+                  "$ref": "#/components/schemas/WhatsAppFailureDiagnosis"
                 },
                 "cost": {
                   "type": "string"
@@ -133890,6 +133956,17 @@
                     }
                   ]
                 },
+                "diagnosis": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WhatsAppFailureDiagnosis"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Why a failed WhatsApp attempt was not delivered and what to do next; null otherwise. It can become more specific after the attempt's failure event."
+                },
                 "confirmedCredits": {
                   "anyOf": [
                     {
@@ -133933,6 +134010,7 @@
                 "channel",
                 "status",
                 "errorCode",
+                "diagnosis",
                 "confirmedCredits",
                 "estimatedProviderCost",
                 "postedProviderCharge",
@@ -134280,6 +134358,9 @@
                 "type": "null"
               }
             ]
+          },
+          "diagnosis": {
+            "$ref": "#/components/schemas/WhatsAppFailureDiagnosis"
           }
         },
         "required": [
@@ -134350,6 +134431,17 @@
                     }
                   ]
                 },
+                "diagnosis": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WhatsAppFailureDiagnosis"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Why a failed WhatsApp attempt was not delivered and what to do next; null otherwise. It can become more specific after the attempt's failure event."
+                },
                 "confirmedCredits": {
                   "anyOf": [
                     {
@@ -134393,6 +134485,7 @@
                 "channel",
                 "status",
                 "errorCode",
+                "diagnosis",
                 "confirmedCredits",
                 "estimatedProviderCost",
                 "postedProviderCharge",
@@ -137153,6 +137246,41 @@
                           },
                           "organizationId": {
                             "type": "string"
+                          },
+                          "reason": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "marketing-limit",
+                                  "marketing-quality",
+                                  "marketing-opted-out",
+                                  "marketing-disabled",
+                                  "marketing-experiment",
+                                  "recipient-unreachable",
+                                  "recipient-blocked",
+                                  "recipient-flood-limit",
+                                  "sender-spam-restricted",
+                                  "account-restricted",
+                                  "account-billing",
+                                  "sender-not-ready",
+                                  "service-window-closed",
+                                  "template-invalid",
+                                  "template-paused",
+                                  "flow-unavailable",
+                                  "message-unsupported",
+                                  "credentials",
+                                  "rate-limited",
+                                  "provider-unavailable",
+                                  "unknown"
+                                ],
+                                "description": "Why WhatsApp did not deliver the message, from its documented error code. unknown covers undocumented, missing and contradictory codes."
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Why WhatsApp refused, when the failure was diagnosed as it was published. Later evidence can make it more specific; read the message for the current reason."
                           }
                         },
                         "required": [

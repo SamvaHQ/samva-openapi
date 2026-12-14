@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.134.0
+
+- 501 operations, 377 paths, 919 schemas, 46 webhook events.
+- Breaking against v0.133.0.
+- Changed schemas:
+  - `OrderedMessageAttempt`
+  - `OrderedMessageContent`
+  - `OrderedMessageDeliveryList`
+
+
 ## v0.133.0
 
 - 501 operations, 377 paths, 917 schemas, 46 webhook events.
