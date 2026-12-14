@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.133.0
+
+- 501 operations, 377 paths, 917 schemas, 46 webhook events.
+- Breaking against v0.132.0.
+- Changed schemas:
+  - `ReplaceJourneyDraftPayload`
+
+
 ## v0.132.0
 
 - 501 operations, 377 paths, 910 schemas, 46 webhook events.

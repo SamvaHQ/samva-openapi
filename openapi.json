@@ -117506,6 +117506,32 @@
               "minLength": 1,
               "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$"
             }
+          },
+          "flowActionDataBinding": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
+            "description": "Entry-event property path to the JSON object that initializes the WhatsApp attempt's navigate Flow button. The email attempt never receives it."
+          },
+          "tracking": {
+            "$ref": "#/components/schemas/EmailTrackingOverrideV1_1"
+          },
+          "topicName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "description": "Topic name in the run's namespace for the email attempt. Omit to use the email template's topic, or the namespace default when the family is shared into the namespace.",
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 120
+                }
+              }
+            ]
+          },
+          "identityBindings": {
+            "$ref": "#/components/schemas/JourneySendIdentityBindings"
           }
         },
         "required": [
@@ -117514,6 +117540,42 @@
           "timeoutSeconds"
         ],
         "additionalProperties": false
+      },
+      "JourneySendIdentityBindings": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$"
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$"
+          }
+        },
+        "required": [
+          "email",
+          "phone"
+        ],
+        "additionalProperties": false,
+        "description": "Entry-event property paths to the contact identity IDs the send must use. Both channels are bound together; an identity that is missing, belongs to another contact, or has the wrong type refuses the send."
+      },
+      "EmailTrackingOverrideV1_1": {
+        "type": "object",
+        "properties": {
+          "opens": {
+            "type": "boolean",
+            "description": "Override open tracking for this send. Omit to inherit the organization default. A recipient tracking opt-out always disables tracking."
+          },
+          "clicks": {
+            "type": "boolean",
+            "description": "Override click tracking for this send. Omit to inherit the organization default. A recipient tracking opt-out always disables tracking."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Tracking the email attempt requests. A recipient's tracking opt-out still wins."
       },
       "OrderedDeliveryTimeoutSeconds": {
         "type": "integer",
@@ -117713,7 +117775,7 @@
             "minLength": 1
           },
           "definition": {
-            "$ref": "#/components/schemas/JourneyDefinition"
+            "$ref": "#/components/schemas/JourneyDefinition_1"
           }
         },
         "required": [
@@ -117721,6 +117783,223 @@
           "definition"
         ],
         "additionalProperties": false
+      },
+      "JourneyDefinition_1": {
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "$ref": "#/components/schemas/JourneyTrigger"
+          },
+          "rootNodeId": {
+            "$ref": "#/components/schemas/JourneyNodeId"
+          },
+          "nodes": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JourneyNode_1"
+            },
+            "minProperties": 1,
+            "maxProperties": 200
+          },
+          "goal": {
+            "$ref": "#/components/schemas/JourneyGoal"
+          },
+          "reentry": {
+            "type": "boolean"
+          },
+          "enrollment": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "event_property"
+                ]
+              },
+              "property": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "property"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "trigger",
+          "rootNodeId",
+          "nodes"
+        ],
+        "additionalProperties": false
+      },
+      "JourneyNode_1": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/JourneySendNode_1"
+          },
+          {
+            "$ref": "#/components/schemas/JourneySendEmailNode"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsAppJourneySendNode"
+          },
+          {
+            "$ref": "#/components/schemas/JourneyWaitNode"
+          },
+          {
+            "$ref": "#/components/schemas/JourneyWaitForEventNode"
+          },
+          {
+            "$ref": "#/components/schemas/JourneyPlaceCallNode"
+          },
+          {
+            "$ref": "#/components/schemas/JourneyBranchNode"
+          },
+          {
+            "$ref": "#/components/schemas/JourneyUpdateTagsNode"
+          },
+          {
+            "$ref": "#/components/schemas/JourneyWebhookNode"
+          },
+          {
+            "$ref": "#/components/schemas/JourneyExitNode"
+          }
+        ]
+      },
+      "JourneySendNode_1": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "send"
+            ]
+          },
+          "config": {
+            "$ref": "#/components/schemas/JourneySendConfig_1"
+          },
+          "next": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/JourneySendEdge"
+              },
+              {
+                "$ref": "#/components/schemas/JourneySendEdge"
+              },
+              {
+                "$ref": "#/components/schemas/JourneySendEdge"
+              }
+            ],
+            "maxItems": 3,
+            "minItems": 3
+          }
+        },
+        "required": [
+          "type",
+          "config",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "JourneySendConfig_1": {
+        "type": "object",
+        "properties": {
+          "templateFamilyId": {
+            "$ref": "#/components/schemas/TemplateFamilyId"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/OrderedDelivery"
+          },
+          "timeoutSeconds": {
+            "$ref": "#/components/schemas/OrderedDeliveryTimeoutSeconds"
+          },
+          "publicationId": {
+            "$ref": "#/components/schemas/TemplatePublicationId"
+          },
+          "pinnedRegistration": {
+            "type": "object",
+            "properties": {
+              "registrationId": {
+                "$ref": "#/components/schemas/TemplateRegistrationId"
+              },
+              "templateChannelVariantId": {
+                "$ref": "#/components/schemas/TemplateChannelVariantId"
+              }
+            },
+            "required": [
+              "registrationId",
+              "templateChannelVariantId"
+            ],
+            "additionalProperties": false
+          },
+          "templateData": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "eventBindings": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$"
+            }
+          },
+          "flowActionDataBinding": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_]+(?:\\.[a-zA-Z0-9_]+)*$",
+            "description": "Entry-event property path to the JSON object that initializes the WhatsApp attempt's navigate Flow button. The email attempt never receives it."
+          },
+          "tracking": {
+            "$ref": "#/components/schemas/EmailTrackingOverrideV1_3"
+          },
+          "topicName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "description": "Topic name in the run's namespace for the email attempt. Omit to use the email template's topic, or the namespace default when the family is shared into the namespace.",
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 120
+                }
+              }
+            ]
+          },
+          "identityBindings": {
+            "$ref": "#/components/schemas/JourneySendIdentityBindings"
+          }
+        },
+        "required": [
+          "templateFamilyId",
+          "delivery",
+          "timeoutSeconds"
+        ],
+        "additionalProperties": false
+      },
+      "EmailTrackingOverrideV1_3": {
+        "type": "object",
+        "properties": {
+          "opens": {
+            "type": "boolean",
+            "description": "Override open tracking for this send. Omit to inherit the organization default. A recipient tracking opt-out always disables tracking."
+          },
+          "clicks": {
+            "type": "boolean",
+            "description": "Override click tracking for this send. Omit to inherit the organization default. A recipient tracking opt-out always disables tracking."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Tracking the email attempt requests. A recipient's tracking opt-out still wins."
       },
       "DeleteJourneyResponse": {
         "type": "object",
@@ -140278,6 +140557,36 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "journey": {
+                        "type": "object",
+                        "properties": {
+                          "runId": {
+                            "type": "string",
+                            "pattern": "^jrun_[0-9a-hjkmnp-tv-z]{16,24}$"
+                          },
+                          "nodeId": {
+                            "type": "string"
+                          },
+                          "enrollmentKey": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The run's opaque enrollment key, or null when the journey enrolls by contact. Compare it for equality only; it never carries the entry event's values."
+                          }
+                        },
+                        "required": [
+                          "runId",
+                          "nodeId",
+                          "enrollmentKey"
+                        ],
+                        "additionalProperties": true,
+                        "description": "The Journey step that made this send. Omitted for a direct send."
                       }
                     },
                     "required": [
