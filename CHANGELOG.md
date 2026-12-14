@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.132.0
+
+- 501 operations, 377 paths, 910 schemas, 46 webhook events.
+- Breaking against v0.131.1.
+- Removed operations:
+  - `POST /v1/whatsapp/signup-sessions/status`
+- Added operations:
+  - `GET /v1/whatsapp/signup-sessions/{sessionId}`
+- Changed operations:
+  - `POST /v1/whatsapp/signup-sessions/{sessionId}/complete`
+
+
 ## v0.131.1
 
 - 501 operations, 377 paths, 910 schemas, 46 webhook events.
