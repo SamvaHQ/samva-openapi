@@ -100147,6 +100147,16 @@
                 "type": "null"
               }
             ]
+          },
+          "templateChannelVariantId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateChannelVariantId"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -101161,6 +101171,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "templateChannelVariantId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateChannelVariantId"
               },
               {
                 "type": "null"
