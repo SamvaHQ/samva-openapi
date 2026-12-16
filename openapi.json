@@ -11787,6 +11787,17 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "mailboxHistory": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/MailboxHistorySetting"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Which mailbox keeps the history of direct sends from this domain's senders, and when its readers see it. Null is unconfigured, which keeps no history. A sender's own choice wins."
                     }
                   },
                   "required": [
@@ -11797,7 +11808,8 @@
                     "replyTo",
                     "topicId",
                     "footerEnabled",
-                    "brandSlug"
+                    "brandSlug",
+                    "mailboxHistory"
                   ],
                   "additionalProperties": false
                 }
@@ -11905,7 +11917,7 @@
             }
           }
         },
-        "description": "Overrides the domain's open/click tracking, reply-to, topic defaults, and the brand its mail uses for the settings cascade. An omitted field is left unchanged; null clears it back to the organization default. Returns the saved config.",
+        "description": "Overrides the domain's open/click tracking, reply-to, topic defaults, mailbox history, and the brand its mail uses for the settings cascade. An omitted field is left unchanged; null clears it back to the organization default. Returns the saved config.",
         "summary": "Update a domain's send-settings config",
         "requestBody": {
           "content": {
@@ -12004,6 +12016,20 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "mailboxHistory": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/MailboxHistoryChoice"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Keep the history of direct sends from this domain in one shared mailbox: `full_history` shows each send there when it is accepted, `on_reply` only once its recipient replies into that mailbox, `off` keeps none. Null clears it. Choosing a mailbox requires permission to configure that mailbox, which must be a shared mailbox available to every namespace the domain sends from. Reply-To is unchanged: replies reach the mailbox only through an address it receives."
                   }
                 },
                 "additionalProperties": false
@@ -13651,6 +13677,17 @@
                         }
                       ]
                     },
+                    "mailboxHistory": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/SenderMailboxHistorySetting"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "This sender's mailbox history choice. Null inherits its domain's. `excluded` keeps every send from this sender out of mailbox history, and a send cannot override it."
+                    },
                     "deliverability": {
                       "$ref": "#/components/schemas/DeliverabilityFacts"
                     },
@@ -13682,6 +13719,7 @@
                     "providerFailureCode",
                     "isDefault",
                     "replyToEmails",
+                    "mailboxHistory",
                     "deliverability",
                     "series",
                     "isActive",
@@ -13870,7 +13908,7 @@
             }
           }
         },
-        "description": "Updates a sender's display name and reply-to addresses without re-verification. Omit a field to leave it unchanged. Set it to null to clear it. Set replyToEmails to an empty array to suppress inherited reply-to addresses.",
+        "description": "Updates a sender's display name, reply-to addresses, and mailbox history without re-verification. Omit a field to leave it unchanged. Set it to null to clear it. Set replyToEmails to an empty array to suppress inherited reply-to addresses.",
         "summary": "Update a sender",
         "requestBody": {
           "content": {
@@ -13915,6 +13953,20 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "mailboxHistory": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/SenderMailboxHistoryChoice"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "This sender's mailbox history, which wins over its domain's: `full_history`, `on_reply` or `off` with the same meaning as on a domain, or `excluded`, which no send can override. Null inherits the domain. Choosing a mailbox requires permission to configure that mailbox, which must be a shared mailbox available to every namespace the sender sends from."
                   }
                 },
                 "additionalProperties": false
@@ -69740,7 +69792,7 @@
             }
           }
         },
-        "description": "Returns thread summaries. With `q`, semantic and keyword search returns up to 100 best-matching threads in relevance order across cursor pages. It searches subjects, participants, message text including quoted history, and attachment filenames, not attachment contents. New mail can take a few seconds to become searchable. Other filters narrow the searchable set. Without `q`, threads use most recent activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. The `after` and `before` filters always use last activity. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. In an activity-ordered list, a thread that gains activity while you page moves ahead of the cursor, so a walk lists each thread at most once. Omit `folder` to list every folder except Spam; Spam is listed only when `folder` is `spam` and the caller can read it. A thread's folder is set when it is created and does not move on later replies: a thread a send started stays in `sent`, so find replies with `unread: true` and no `folder`.",
+        "description": "Returns thread summaries. With `q`, semantic and keyword search returns up to 100 best-matching threads in relevance order across cursor pages. It searches subjects, participants, message text including quoted history, and attachment filenames, not attachment contents. New mail can take a few seconds to become searchable. Other filters narrow the searchable set. Without `q`, threads use most recent activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. The `after` and `before` filters always use last activity. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. In an activity-ordered list, a thread that gains activity while you page moves ahead of the cursor, so a walk lists each thread at most once. Omit `folder` to list every folder except Spam; Spam is listed only when `folder` is `spam` and the caller can read it. A thread's folder is set when it is created and does not move on later replies: a thread a send started stays in `sent`, so find replies with `unread: true` and no `folder`. `folder=sent` also lists any thread outside Trash and Spam where the mailbox sent a message (`hasSentMessage`), such as a reply in an inbox thread, without moving it.",
         "summary": "List threads in a mailbox",
         "x-samva-scope": "mailboxes:read"
       }
@@ -70107,6 +70159,358 @@
         "description": "Deletes a thread from Trash or Spam. Requires thread:write. Returns 409 if the thread is outside those folders. Publishes mailbox.thread.deleted. Cleanup of stored files runs after the deletion commits.",
         "summary": "Permanently delete a mailbox thread",
         "x-samva-scope": "mailboxes:update"
+      }
+    },
+    "/v1/mailboxes/{id}/automated": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.listAutomatedSends",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "exclusiveMinimum": 0,
+                  "description": "Items per page, at most 100."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Match words or word prefixes in the subject, the recipient address, and the sender address. Every word must match.",
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 200
+                  }
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "threadId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxThreadId"
+            },
+            "required": false
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320,
+              "description": "Only entries sent from this exact address, compared case-insensitively.",
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 320
+                  }
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320,
+              "description": "Only entries delivered to this exact recipient, compared case-insensitively.",
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 320
+                  }
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "scheduled",
+                "queued",
+                "processing",
+                "sent",
+                "delivered",
+                "read",
+                "failed",
+                "bounced",
+                "complained"
+              ],
+              "description": "Only entries whose delivery has this status."
+            },
+            "required": false
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxAutomatedSendPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxAutomatedSendPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the direct transactional sends this mailbox keeps in its Automated history, one entry per recipient, newest first. A domain, sender, or send chooses the mailbox: `full_history` entries appear when the send is accepted, and `on_reply` entries appear only once that recipient's reply reaches this mailbox. Entries are not threads: they carry no unread state, raise no notification, and wake no agent. `q` matches every word as a prefix of the subject, recipient, or sender. `threadId` lists the entries a reply in that thread answers. Requires thread read access on the mailbox. Pass `nextCursor` back as `cursor` for the next page.",
+        "summary": "List a mailbox's automated sends",
+        "x-samva-scope": "mailboxes:read"
+      }
+    },
+    "/v1/mailboxes/{id}/automated/{automatedSendId}": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.getAutomatedSend",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true
+          },
+          {
+            "name": "automatedSendId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxAutomatedSendId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxAutomatedSendContent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxAutomatedSendContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns one Automated history entry with the content its recipient was sent: the send's shared HTML and text, before per-recipient tracking and unsubscribe links, and its attachments' names, types, and sizes. Attachment contents are not served here. A hidden `on_reply` entry, and one in another mailbox, is not found. Requires thread read access on the mailbox.",
+        "summary": "Get an automated send",
+        "x-samva-scope": "mailboxes:read"
       }
     },
     "/v1/mailboxes/{id}/threads/{threadId}/unsubscribe": {
@@ -101609,6 +102013,10 @@
           "folder": {
             "$ref": "#/components/schemas/MailboxThreadFolder"
           },
+          "hasSentMessage": {
+            "type": "boolean",
+            "description": "Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`."
+          },
           "spam": {
             "$ref": "#/components/schemas/MailboxThreadSpam"
           },
@@ -101786,6 +102194,12 @@
               }
             ]
           },
+          "automatedOrigins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxAutomatedOrigin"
+            }
+          },
           "createdAt": {
             "type": "string"
           }
@@ -101817,6 +102231,42 @@
           "createdAt"
         ],
         "additionalProperties": false
+      },
+      "MailboxAutomatedOrigin": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MailboxAutomatedSendId"
+          },
+          "messageId": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "acceptedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "messageId",
+          "subject",
+          "acceptedAt"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxAutomatedSendId": {
+        "type": "string",
+        "pattern": "^mbxauto_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "MailboxAutomatedSendId"
       },
       "MailboxCurrentFiling": {
         "type": "object",
@@ -102461,6 +102911,347 @@
         },
         "additionalProperties": false
       },
+      "MailboxAutomatedSendContent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MailboxAutomatedSendId"
+          },
+          "messageId": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "recipient": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "to",
+                  "cc"
+                ]
+              }
+            },
+            "required": [
+              "email",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "from": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "email",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "replyTo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/MailboxHistoryRecording"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "scheduled",
+              "queued",
+              "processing",
+              "sent",
+              "delivered",
+              "read",
+              "failed",
+              "bounced",
+              "complained"
+            ]
+          },
+          "acceptedAt": {
+            "type": "string"
+          },
+          "visibleAt": {
+            "type": "string"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxAutomatedSendReply"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxAutomatedSendAttachment"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "messageId",
+          "recipient",
+          "from",
+          "replyTo",
+          "subject",
+          "visibility",
+          "status",
+          "acceptedAt",
+          "visibleAt",
+          "reply",
+          "html",
+          "text",
+          "attachments"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxAutomatedSendAttachment": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "filename",
+          "contentType",
+          "size"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxAutomatedSendReply": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "$ref": "#/components/schemas/MailboxThreadId"
+          },
+          "messageId": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "receivedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "threadId",
+          "messageId",
+          "receivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxHistoryRecording": {
+        "type": "string",
+        "enum": [
+          "full_history",
+          "on_reply"
+        ],
+        "description": "`full_history` shows every send in the mailbox's Automated history at acceptance. `on_reply` keeps a send hidden until its own recipient answers it into the same mailbox."
+      },
+      "MailboxAutomatedSendPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxAutomatedSend"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxAutomatedSend": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MailboxAutomatedSendId"
+          },
+          "messageId": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "recipient": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "to",
+                  "cc"
+                ]
+              }
+            },
+            "required": [
+              "email",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "from": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "email",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "replyTo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/MailboxHistoryRecording"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "scheduled",
+              "queued",
+              "processing",
+              "sent",
+              "delivered",
+              "read",
+              "failed",
+              "bounced",
+              "complained"
+            ]
+          },
+          "acceptedAt": {
+            "type": "string"
+          },
+          "visibleAt": {
+            "type": "string"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxAutomatedSendReply"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "messageId",
+          "recipient",
+          "from",
+          "replyTo",
+          "subject",
+          "visibility",
+          "status",
+          "acceptedAt",
+          "visibleAt",
+          "reply"
+        ],
+        "additionalProperties": false
+      },
       "MailboxThreadPage": {
         "type": "object",
         "properties": {
@@ -102560,6 +103351,10 @@
           },
           "folder": {
             "$ref": "#/components/schemas/MailboxThreadFolder"
+          },
+          "hasSentMessage": {
+            "type": "boolean",
+            "description": "Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`."
           },
           "spam": {
             "$ref": "#/components/schemas/MailboxThreadSpam"
@@ -102806,6 +103601,10 @@
           },
           "folder": {
             "$ref": "#/components/schemas/MailboxThreadFolder"
+          },
+          "hasSentMessage": {
+            "type": "boolean",
+            "description": "Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`."
           },
           "spam": {
             "$ref": "#/components/schemas/MailboxThreadSpam"
@@ -108981,6 +109780,17 @@
               }
             ]
           },
+          "mailboxHistory": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateMailboxHistory"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`{ visibility: \"excluded\" }` keeps every send of this template out of mailbox history, whatever its domain, sender, or send chooses. Null inherits them. Verification templates are always excluded."
+          },
           "email": {
             "anyOf": [
               {
@@ -109179,6 +109989,7 @@
           "category",
           "replyToDefault",
           "trackingDefault",
+          "mailboxHistory",
           "email",
           "sms",
           "whatsapp",
@@ -109439,6 +110250,21 @@
           }
         ]
       },
+      "TemplateMailboxHistory": {
+        "type": "object",
+        "properties": {
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "excluded"
+            ]
+          }
+        },
+        "required": [
+          "visibility"
+        ],
+        "additionalProperties": false
+      },
       "TemplateTrackingDefault": {
         "type": "object",
         "properties": {
@@ -109652,6 +110478,20 @@
                   }
                 ],
                 "description": "Share the template's project with every namespace, or stop sharing it. Applies to every entry in the project. Only an organization-level project is shared."
+              },
+              "mailboxHistory": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/TemplateMailboxHistory"
+                  },
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "`{ visibility: \"excluded\" }` keeps every send of this template out of mailbox history, whatever its domain, sender, or send chooses. Null clears it to inherit; omit to leave it unchanged. A template has no recording choice. Verification templates are always excluded."
               }
             },
             "additionalProperties": false
@@ -123018,6 +123858,17 @@
                     }
                   ]
                 },
+                "mailboxHistory": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SenderMailboxHistorySetting"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "This sender's mailbox history choice. Null inherits its domain's. `excluded` keeps every send from this sender out of mailbox history, and a send cannot override it."
+                },
                 "deliverability": {
                   "$ref": "#/components/schemas/DeliverabilityFacts"
                 },
@@ -123049,6 +123900,7 @@
                 "providerFailureCode",
                 "isDefault",
                 "replyToEmails",
+                "mailboxHistory",
                 "deliverability",
                 "series",
                 "isActive",
@@ -123120,6 +123972,114 @@
         ],
         "additionalProperties": false,
         "description": "Bounce and complaint rates over the last 24 hours, as fractions between 0 and 1, with `windowSends`, the deliveries they were divided by, plus `sendingStatus`, which says whether the organization can currently send. The window matches the one the sending-pause rule reads. Below 200 sends that rule ignores the window entirely, so a rate over a smaller `windowSends` is a quotient rather than a reading. These are not a lifetime record; an identity with no traffic in the window reports zeroes."
+      },
+      "SenderMailboxHistorySetting": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "visibility": {
+                "$ref": "#/components/schemas/MailboxHistoryRecording"
+              },
+              "mailboxId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MailboxId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The mailbox that keeps the history; null once that mailbox was deleted."
+              }
+            },
+            "required": [
+              "visibility",
+              "mailboxId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "visibility": {
+                "type": "string",
+                "enum": [
+                  "off"
+                ]
+              }
+            },
+            "required": [
+              "visibility"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "visibility": {
+                "type": "string",
+                "enum": [
+                  "excluded"
+                ]
+              }
+            },
+            "required": [
+              "visibility"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "SenderMailboxHistoryChoice": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "visibility": {
+                "$ref": "#/components/schemas/MailboxHistoryRecording"
+              },
+              "mailboxId": {
+                "$ref": "#/components/schemas/MailboxId"
+              }
+            },
+            "required": [
+              "visibility",
+              "mailboxId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "visibility": {
+                "type": "string",
+                "enum": [
+                  "off"
+                ]
+              }
+            },
+            "required": [
+              "visibility"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "visibility": {
+                "type": "string",
+                "enum": [
+                  "excluded"
+                ]
+              }
+            },
+            "required": [
+              "visibility"
+            ],
+            "additionalProperties": false
+          }
+        ]
       },
       "CustomTrackingDomainConnectCompleteResult": {
         "type": "object",
@@ -123434,6 +124394,84 @@
           "nextCheckAt"
         ],
         "additionalProperties": false
+      },
+      "MailboxHistorySetting": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "visibility": {
+                "$ref": "#/components/schemas/MailboxHistoryRecording"
+              },
+              "mailboxId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MailboxId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The mailbox that keeps the history; null once that mailbox was deleted."
+              }
+            },
+            "required": [
+              "visibility",
+              "mailboxId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "visibility": {
+                "type": "string",
+                "enum": [
+                  "off"
+                ]
+              }
+            },
+            "required": [
+              "visibility"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "MailboxHistoryChoice": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "visibility": {
+                "$ref": "#/components/schemas/MailboxHistoryRecording"
+              },
+              "mailboxId": {
+                "$ref": "#/components/schemas/MailboxId"
+              }
+            },
+            "required": [
+              "visibility",
+              "mailboxId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "visibility": {
+                "type": "string",
+                "enum": [
+                  "off"
+                ]
+              }
+            },
+            "required": [
+              "visibility"
+            ],
+            "additionalProperties": false
+          }
+        ]
       },
       "ReceivingStatus": {
         "type": "object",
@@ -133718,6 +134756,20 @@
           },
           "email": {
             "$ref": "#/components/schemas/EmailContent"
+          },
+          "mailboxHistory": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxHistoryChoice"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Keep this send's history in one shared mailbox, overriding the sender and domain: `full_history` shows it there when accepted, `on_reply` only once a recipient replies into that mailbox, `off` keeps none. Choosing a mailbox requires permission to send from it. A verification template, a template or sender excluded from mailbox history, and any send that is not a direct email refuse a mailbox. Null or omitted inherits. Each recipient's entry names only that recipient."
           }
         },
         "required": [

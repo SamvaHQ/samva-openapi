@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.138.0
+
+- 505 operations, 380 paths, 933 schemas, 46 webhook events.
+- Breaking against v0.137.1.
+- Added operations:
+  - `GET /v1/mailboxes/{id}/automated`
+  - `GET /v1/mailboxes/{id}/automated/{automatedSendId}`
+- Changed operations:
+  - `GET /v1/email/senders/{id}`
+  - `PATCH /v1/email/domains/{id}/config`
+- Changed schemas:
+  - `EmailSenderPage`
+  - `Template`
+
+
 ## v0.137.1
 
 - 503 operations, 378 paths, 920 schemas, 46 webhook events.
