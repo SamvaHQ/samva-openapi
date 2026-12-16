@@ -101219,6 +101219,12 @@
           "safety": {
             "$ref": "#/components/schemas/MailboxMessageSafety"
           },
+          "warningReportedAsMistaken": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
           "attachments": {
             "type": "array",
             "items": {
