@@ -75367,7 +75367,7 @@
             }
           }
         },
-        "description": "Updates the fields you name and keeps the rest; `null` clears an optional field. A draft whose send waits for approval cannot change and conflicts.",
+        "description": "Updates the fields you name and keeps the rest; `null` clears an optional field. `quoteOriginal` adds or removes the quote of the message a reply draft answers. A draft whose send waits for approval cannot change and conflicts.",
         "summary": "Update a draft",
         "requestBody": {
           "content": {
@@ -99013,6 +99013,16 @@
                 "type": "null"
               }
             ]
+          },
+          "quotedMessage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxDraftQuote"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -99034,7 +99044,46 @@
           "html",
           "text",
           "attachments",
-          "forwarded"
+          "forwarded",
+          "quotedMessage"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxDraftQuote": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "fromName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fromAddress": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string"
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "messageId",
+          "fromName",
+          "fromAddress",
+          "occurredAt",
+          "participants"
         ],
         "additionalProperties": false
       },
@@ -99187,6 +99236,16 @@
               },
               {
                 "type": "null"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quoteOriginal": {
+            "anyOf": [
+              {
+                "type": "boolean"
               },
               {
                 "type": "null"
@@ -99408,6 +99467,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/MessageId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quoteOriginal": {
+            "anyOf": [
+              {
+                "type": "boolean"
               },
               {
                 "type": "null"
