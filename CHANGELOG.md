@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.140.0
+
+- 505 operations, 380 paths, 935 schemas, 46 webhook events.
+- Breaking against v0.139.1.
+- Changed operations:
+  - `POST /v1/mailboxes/{id}/drafts/{draftId}/send`
+  - `POST /v1/mailboxes/{id}/messages`
+  - `POST /v1/mailboxes/{id}/messages/{messageId}/forward`
+  - `POST /v1/mailboxes/{id}/messages/{messageId}/reply`
+  - `POST /v1/mailboxes/{id}/messages/{messageId}/reply-all`
+  - `POST /v1/mailboxes/{id}/messages/{messageId}/rsvp`
+
+
 ## v0.139.1
 
 - 505 operations, 380 paths, 934 schemas, 46 webhook events.

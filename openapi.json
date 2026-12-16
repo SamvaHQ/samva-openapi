@@ -69187,6 +69187,21 @@
         "operationId": "mailboxes.listOrganizationThreads",
         "parameters": [
           {
+            "name": "includeReplyEvidence",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
             "name": "limit",
             "in": "query",
             "schema": {
@@ -69498,7 +69513,7 @@
             }
           }
         },
-        "description": "Lists only threads in mailboxes the caller can read. With `q`, semantic and keyword search returns the best-matching threads in relevance order, capped across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.",
+        "description": "Lists only threads in mailboxes the caller can read. Set `includeReplyEvidence=true` for email turn, authorship, message IDs and a version for a guarded follow-up. Review ambiguous and automatic mail before acting. With `q`, semantic and keyword search returns the best-matching threads in relevance order, capped across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.",
         "summary": "List threads across your mailboxes",
         "x-samva-scope": "mailboxes:read"
       }
@@ -72128,7 +72143,7 @@
             "schema": {
               "type": "string",
               "pattern": "^[\\s\\S]{1,255}$",
-              "description": "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.",
+              "description": "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.",
               "x-samva-string-checks": [
                 {
                   "id": "effect/schema/isPattern",
@@ -72851,7 +72866,7 @@
             "schema": {
               "type": "string",
               "pattern": "^[\\s\\S]{1,255}$",
-              "description": "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.",
+              "description": "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.",
               "x-samva-string-checks": [
                 {
                   "id": "effect/schema/isPattern",
@@ -73084,7 +73099,7 @@
             "schema": {
               "type": "string",
               "pattern": "^[\\s\\S]{1,255}$",
-              "description": "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.",
+              "description": "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.",
               "x-samva-string-checks": [
                 {
                   "id": "effect/schema/isPattern",
@@ -73317,7 +73332,7 @@
             "schema": {
               "type": "string",
               "pattern": "^[\\s\\S]{1,255}$",
-              "description": "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.",
+              "description": "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.",
               "x-samva-string-checks": [
                 {
                   "id": "effect/schema/isPattern",
@@ -73547,7 +73562,7 @@
             "schema": {
               "type": "string",
               "pattern": "^[\\s\\S]{1,255}$",
-              "description": "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.",
+              "description": "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.",
               "x-samva-string-checks": [
                 {
                   "id": "effect/schema/isPattern",
@@ -75086,6 +75101,16 @@
               }
             }
           },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
           "422": {
             "description": "ValidationError",
             "content": {
@@ -75117,7 +75142,7 @@
             }
           }
         },
-        "description": "Saves a draft of a new message, or of a reply when `inReplyToMessageId` names a message in the mailbox, and returns it with status 201. An email reply draft defaults missing To and Subject to the reply headers. With `replyAll: true`, missing To and Cc include the other original recipients, excluding the mailbox’s own addresses. Explicit headers take precedence. With `forwardedMessageId`, the draft forwards that message: its `html` and `text` are your note, and the send appends the original's HTML and text, unchanged, below a forwarded-message header. A phone channel's draft holds a recipient number and text. Send it with `POST /v1/mailboxes/{id}/drafts/{draftId}/send`.",
+        "description": "Saves a draft of a new message, or of a reply when `inReplyToMessageId` names a message in the mailbox, and returns it with status 201. For an unanswered outbound email, pass `followUp` with the reply evidence version and a stable request key, the original message ID and plain text only. Samva verifies authorship and resolves one external recipient. An email reply draft defaults missing To and Subject to the reply headers. With `replyAll: true`, missing To and Cc include the other original recipients, excluding the mailbox’s own addresses. Explicit headers take precedence. With `forwardedMessageId`, the draft forwards that message: its `html` and `text` are your note, and the send appends the original's HTML and text, unchanged, below a forwarded-message header. A phone channel's draft holds a recipient number and text. Send it with `POST /v1/mailboxes/{id}/drafts/{draftId}/send`.",
         "summary": "Create a draft",
         "requestBody": {
           "content": {
@@ -75525,7 +75550,7 @@
             "schema": {
               "type": "string",
               "pattern": "^[\\s\\S]{1,255}$",
-              "description": "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key; terminal receipts remain replayable for 24 hours.",
+              "description": "Optional key that makes a mailbox send idempotent for the calling key or member. Repeating the request with the same key and body returns the original action in its current state. Keep the key after a lost response. Reusing it with different content returns 409. Active actions retain their key. Ordinary terminal receipts remain replayable for 24 hours. Guarded follow-up keys stay bound to the original action.",
               "x-samva-string-checks": [
                 {
                   "id": "effect/schema/isPattern",
@@ -75533,6 +75558,24 @@
                     "source": "^[\\s\\S]{1,255}$",
                     "flags": ""
                   }
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "draftRevision",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 9007199254740991,
+                  "exclusiveMinimum": 0,
+                  "description": "Reviewed draft revision. Required with Idempotency-Key for guarded follow-ups."
+                },
+                {
+                  "type": "null"
                 }
               ]
             },
@@ -75713,7 +75756,7 @@
             }
           }
         },
-        "description": "Sends one of the caller's drafts: a reply draft in its thread, any other draft as a new conversation. A draft needs recipients, a subject, and a body.",
+        "description": "Sends one of the caller's drafts: a reply draft in its thread, any other draft as a new conversation. A draft needs recipients, a subject, and a body. A guarded follow-up requires separate send authorization, the reviewed `draftRevision` and an `Idempotency-Key`. Reuse that key and revision after a lost response.",
         "summary": "Send a draft",
         "x-idempotent": true,
         "x-samva-scope": "mailboxes:send"
@@ -97994,6 +98037,9 @@
       "MailboxEmailSendSnapshot": {
         "type": "object",
         "properties": {
+          "followUpVersion": {
+            "type": "string"
+          },
           "heldReplacement": {
             "$ref": "#/components/schemas/MailboxHeldReplacement"
           },
@@ -99314,6 +99360,40 @@
       "CreateMailboxEmailDraftPayload": {
         "type": "object",
         "properties": {
+          "followUp": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "requestKey": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "maxLength": 255,
+                    "x-samva-string-checks": [
+                      {
+                        "id": "effect/schema/isMaxLength",
+                        "payload": {
+                          "maxLength": 255
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "version",
+                  "requestKey"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "heldReplacement": {
             "anyOf": [
               {
@@ -103606,6 +103686,9 @@
       "OrganizationMailboxThreadSummary": {
         "type": "object",
         "properties": {
+          "replyEvidence": {
+            "$ref": "#/components/schemas/MailboxReplyEvidence"
+          },
           "id": {
             "$ref": "#/components/schemas/MailboxThreadId"
           },
@@ -103859,6 +103942,70 @@
           "id",
           "address",
           "kind"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxReplyEvidence": {
+        "type": "object",
+        "properties": {
+          "waitingOn": {
+            "type": "string",
+            "enum": [
+              "them",
+              "us",
+              "review"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "outbound",
+              "inbound",
+              "automatic",
+              "unknown"
+            ]
+          },
+          "outboundMessageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latestMessageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authoredByCaller": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "waitingOn",
+          "reason",
+          "outboundMessageId",
+          "latestMessageId",
+          "authoredByCaller",
+          "version"
         ],
         "additionalProperties": false
       },
