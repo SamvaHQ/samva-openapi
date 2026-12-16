@@ -44626,6 +44626,12 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "emailDelivered": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991,
+                            "description": "Emails in this bucket that reached the recipient's server, including ones later reported as spam. A subset of `email`; `email - emailDelivered - emailFailed` is still in flight."
+                          },
                           "emailFailed": {
                             "type": "integer",
                             "minimum": 0,
@@ -44638,6 +44644,7 @@
                           "email",
                           "whatsapp",
                           "sms",
+                          "emailDelivered",
                           "emailFailed"
                         ],
                         "additionalProperties": false

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.141.0
+
+- 505 operations, 380 paths, 935 schemas, 46 webhook events.
+- Breaking against v0.140.0.
+- Changed operations:
+  - `GET /v1/analytics/stats`
+
+
 ## v0.140.0
 
 - 505 operations, 380 paths, 935 schemas, 46 webhook events.
