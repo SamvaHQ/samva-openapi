@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.142.0
+
+- 505 operations, 380 paths, 936 schemas, 46 webhook events.
+- Breaking against v0.141.1.
+- Changed schemas:
+  - `ContactGroupMemberPage`
+  - `ContactReferenceSummary`
+  - `TopicSubscription`
+
+
 ## v0.141.1
 
 - 505 operations, 380 paths, 935 schemas, 46 webhook events.
