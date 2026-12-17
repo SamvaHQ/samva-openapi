@@ -2993,6 +2993,68 @@
             "required": false
           },
           {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AL",
+                "AK",
+                "AZ",
+                "AR",
+                "CA",
+                "CO",
+                "CT",
+                "DE",
+                "DC",
+                "FL",
+                "GA",
+                "HI",
+                "ID",
+                "IL",
+                "IN",
+                "IA",
+                "KS",
+                "KY",
+                "LA",
+                "ME",
+                "MD",
+                "MA",
+                "MI",
+                "MN",
+                "MS",
+                "MO",
+                "MT",
+                "NE",
+                "NV",
+                "NH",
+                "NJ",
+                "NM",
+                "NY",
+                "NC",
+                "ND",
+                "OH",
+                "OK",
+                "OR",
+                "PA",
+                "RI",
+                "SC",
+                "SD",
+                "TN",
+                "TX",
+                "UT",
+                "VT",
+                "VA",
+                "WA",
+                "WV",
+                "WI",
+                "WY"
+              ],
+              "description": "Two-letter US state code, such as `CA`. `DC` names the District of Columbia."
+            },
+            "required": false
+          },
+          {
             "name": "limit",
             "in": "query",
             "schema": {
@@ -3064,7 +3126,8 @@
                           {
                             "type": "null"
                           }
-                        ]
+                        ],
+                        "description": "The number's US state code, such as `CA`, when the provider reports one"
                       },
                       "locality": {
                         "anyOf": [
@@ -3074,7 +3137,8 @@
                           {
                             "type": "null"
                           }
-                        ]
+                        ],
+                        "description": "The number's city or rate center, when the provider reports one"
                       },
                       "monthlyPrice": {
                         "anyOf": [
@@ -3192,7 +3256,7 @@
             }
           }
         },
-        "description": "Find US phone numbers by type and location. Each result identifies the channels the number supports.",
+        "description": "Find US phone numbers by type and location: an area code, a city (`locality`) or a state (`region`). Each result identifies the channels the number supports.",
         "summary": "Search available phone numbers",
         "x-samva-scope": "phoneNumbers:read"
       }
