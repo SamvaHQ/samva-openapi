@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.144.0
+
+- 505 operations, 380 paths, 937 schemas, 46 webhook events.
+- Breaking against v0.143.1.
+- Changed operations:
+  - `DELETE /v1/phone-numbers/{id}`
+  - `GET /v1/phone-numbers`
+  - `GET /v1/phone-numbers/available`
+  - `GET /v1/phone-numbers/{id}`
+  - `PUT /v1/phone-numbers/{id}/voice`
+
+
 ## v0.143.1
 
 - 505 operations, 380 paths, 937 schemas, 46 webhook events.

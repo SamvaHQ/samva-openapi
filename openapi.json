@@ -3199,18 +3199,11 @@
             }
           },
           "403": {
-            "description": "FlagDisabledError | ForbiddenError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -3753,18 +3746,11 @@
             }
           },
           "403": {
-            "description": "FlagDisabledError | ForbiddenError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -3973,18 +3959,11 @@
             }
           },
           "403": {
-            "description": "FlagDisabledError | ForbiddenError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -4095,18 +4074,11 @@
             }
           },
           "403": {
-            "description": "FlagDisabledError | ForbiddenError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -4349,18 +4321,11 @@
             }
           },
           "403": {
-            "description": "FlagDisabledError | ForbiddenError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -4503,6 +4468,16 @@
               }
             }
           },
+          "402": {
+            "description": "PaymentRequiredError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequiredError"
+                }
+              }
+            }
+          },
           "403": {
             "description": "ForbiddenError",
             "content": {
@@ -4564,7 +4539,7 @@
             }
           }
         },
-        "description": "Queue a phone call from one of your numbers, held by a published agent. The call rings inside its window, is redialled up to maxAttempts times when nobody answers, and ends with one outcome. Subscribe to call.completed or poll the call to read it.",
+        "description": "Queue a phone call from one of your numbers, held by a published agent. The call rings inside its window, is redialled up to maxAttempts times when nobody answers, and ends with one outcome. Subscribe to call.completed or poll the call to read it. Voice agents need a paid plan: on Free this answers 402 with resource `voice`.",
         "summary": "Place a call",
         "requestBody": {
           "content": {
