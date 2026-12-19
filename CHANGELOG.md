@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.145.0
+
+- 505 operations, 380 paths, 937 schemas, 46 webhook events.
+- Breaking against v0.144.0.
+- Changed operations:
+  - `POST /v1/whatsapp/signup-sessions/{sessionId}/complete`
+
+
 ## v0.144.0
 
 - 505 operations, 380 paths, 937 schemas, 46 webhook events.

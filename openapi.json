@@ -85780,42 +85780,89 @@
             }
           }
         },
-        "description": "Starts provisioning the selected WhatsApp number. Check the session's signup status before using the number. A session completes once; a second completion answers 409.",
+        "description": "Starts provisioning the selected WhatsApp number. Only Business app signup can omit phoneNumberId, and only when the account has exactly one number. Check the session status before using the number. A second completion returns 409.",
         "summary": "Complete a WhatsApp signup session",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "code": {
-                    "type": "string",
-                    "minLength": 1,
-                    "x-sensitive": true
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "prepareInbox": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ],
+                        "description": "Prepare a shared mailbox when connecting from Today. Requires an organization-wide dashboard session with permission to manage mailboxes. Omit for API keys."
+                      },
+                      "code": {
+                        "type": "string",
+                        "minLength": 1,
+                        "x-sensitive": true
+                      },
+                      "wabaId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "event": {
+                        "type": "string",
+                        "enum": [
+                          "FINISH"
+                        ]
+                      },
+                      "phoneNumberId": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "wabaId",
+                      "event",
+                      "phoneNumberId"
+                    ],
+                    "additionalProperties": false
                   },
-                  "wabaId": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "phoneNumberId": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "event": {
-                    "type": "string",
-                    "enum": [
-                      "FINISH",
-                      "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING"
-                    ]
+                  {
+                    "type": "object",
+                    "properties": {
+                      "prepareInbox": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ],
+                        "description": "Prepare a shared mailbox when connecting from Today. Requires an organization-wide dashboard session with permission to manage mailboxes. Omit for API keys."
+                      },
+                      "code": {
+                        "type": "string",
+                        "minLength": 1,
+                        "x-sensitive": true
+                      },
+                      "wabaId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "event": {
+                        "type": "string",
+                        "enum": [
+                          "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING"
+                        ]
+                      },
+                      "phoneNumberId": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "wabaId",
+                      "event"
+                    ],
+                    "additionalProperties": false
                   }
-                },
-                "required": [
-                  "code",
-                  "wabaId",
-                  "phoneNumberId",
-                  "event"
-                ],
-                "additionalProperties": false
+                ]
               }
             }
           },
