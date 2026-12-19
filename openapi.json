@@ -4504,18 +4504,11 @@
             }
           },
           "403": {
-            "description": "FlagDisabledError | ForbiddenError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -4688,18 +4681,11 @@
             }
           },
           "403": {
-            "description": "FlagDisabledError | ForbiddenError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -4793,18 +4779,11 @@
             }
           },
           "403": {
-            "description": "FlagDisabledError | ForbiddenError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -4908,18 +4887,11 @@
             }
           },
           "403": {
-            "description": "FlagDisabledError | ForbiddenError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -5023,18 +4995,11 @@
             }
           },
           "403": {
-            "description": "FlagDisabledError | ForbiddenError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -116053,6 +116018,9 @@
           "voice": {
             "$ref": "#/components/schemas/AgentVoiceSettings"
           },
+          "flow": {
+            "$ref": "#/components/schemas/AgentFlow"
+          },
           "tools": {
             "type": "object",
             "additionalProperties": {
@@ -116168,7 +116136,9 @@
           "sage",
           "river",
           "harbor",
-          "ember"
+          "ember",
+          "fola",
+          "marin"
         ]
       },
       "WorkingHours": {
@@ -116529,6 +116499,195 @@
         "required": [
           "source",
           "manifest"
+        ],
+        "additionalProperties": false
+      },
+      "AgentFlow": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "entry": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 40
+                }
+              }
+            ]
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "pattern": "^[a-z][a-z0-9_-]*$",
+                  "x-samva-string-checks": [
+                    {
+                      "id": "effect/schema/isMaxLength",
+                      "payload": {
+                        "maxLength": 40
+                      }
+                    }
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "trigger",
+                    "tool",
+                    "conversation",
+                    "booking",
+                    "handoff",
+                    "exit"
+                  ]
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "x-samva-string-checks": [
+                    {
+                      "id": "effect/schema/isMaxLength",
+                      "payload": {
+                        "maxLength": 60
+                      }
+                    }
+                  ]
+                },
+                "summary": {
+                  "type": "string",
+                  "maxLength": 120,
+                  "x-samva-string-checks": [
+                    {
+                      "id": "effect/schema/isMaxLength",
+                      "payload": {
+                        "maxLength": 120
+                      }
+                    }
+                  ]
+                },
+                "instructions": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "x-samva-string-checks": [
+                    {
+                      "id": "effect/schema/isMaxLength",
+                      "payload": {
+                        "maxLength": 1000
+                      }
+                    }
+                  ]
+                },
+                "capability": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "availability",
+                        "booking",
+                        "callback",
+                        "end_call"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "summary",
+                "instructions"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 24
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "pattern": "^[a-z][a-z0-9_-]*$",
+                  "x-samva-string-checks": [
+                    {
+                      "id": "effect/schema/isMaxLength",
+                      "payload": {
+                        "maxLength": 40
+                      }
+                    }
+                  ]
+                },
+                "to": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "pattern": "^[a-z][a-z0-9_-]*$",
+                  "x-samva-string-checks": [
+                    {
+                      "id": "effect/schema/isMaxLength",
+                      "payload": {
+                        "maxLength": 40
+                      }
+                    }
+                  ]
+                },
+                "label": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 32,
+                      "x-samva-string-checks": [
+                        {
+                          "id": "effect/schema/isMaxLength",
+                          "payload": {
+                            "maxLength": 32
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 48
+          }
+        },
+        "required": [
+          "version",
+          "entry",
+          "nodes",
+          "edges"
         ],
         "additionalProperties": false
       },
@@ -116909,6 +117068,9 @@
           },
           "voice": {
             "$ref": "#/components/schemas/AgentVoiceSettings"
+          },
+          "flow": {
+            "$ref": "#/components/schemas/AgentFlow"
           }
         },
         "required": [
