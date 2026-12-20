@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.145.2
+
+- 506 operations, 381 paths, 938 schemas, 46 webhook events.
+- Compatible against v0.145.1.
+- Added operations:
+  - `POST /v1/mailboxes/{id}/drafts/{draftId}/sender`
+
+
 ## v0.145.1
 
 - 505 operations, 380 paths, 937 schemas, 46 webhook events.

@@ -75532,6 +75532,142 @@
         "x-samva-scope": "mailboxes:update"
       }
     },
+    "/v1/mailboxes/{id}/drafts/{draftId}/sender": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.changeDraftSender",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxDraftId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxEmailDraft",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxEmailDraft"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Changes the sender of a saved new email. The same draft ID moves to the target mailbox and its revision advances. Requires draft write access in both mailboxes and permission to send from the target. Replies, forwards, and drafts locked by a send keep their sender. Cancel a queued or held Outbox item before changing its sender. The draft stays unsent.",
+        "summary": "Change a draft's sender",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeMailboxDraftSenderPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "mailboxes:update mailboxes:send"
+      }
+    },
     "/v1/mailboxes/{id}/drafts/{draftId}/send": {
       "post": {
         "tags": [
@@ -98853,124 +98989,6 @@
         ],
         "additionalProperties": false
       },
-      "MailboxDraft": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/MailboxEmailDraft"
-          },
-          {
-            "$ref": "#/components/schemas/MailboxChatDraft"
-          }
-        ]
-      },
-      "MailboxChatDraft": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/MailboxDraftId"
-          },
-          "channel": {
-            "type": "string",
-            "enum": [
-              "whatsapp",
-              "sms"
-            ]
-          },
-          "threadId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MailboxThreadId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "inReplyToMessageId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MessageId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "state": {
-            "$ref": "#/components/schemas/MailboxDraftState"
-          },
-          "lockedByActionId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MailboxActionId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "to": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "subject": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "createdAt": {
-            "type": "string"
-          },
-          "updatedAt": {
-            "type": "string"
-          },
-          "revision": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991
-          },
-          "text": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "channel",
-          "threadId",
-          "inReplyToMessageId",
-          "state",
-          "lockedByActionId",
-          "to",
-          "subject",
-          "createdAt",
-          "updatedAt",
-          "revision",
-          "text"
-        ],
-        "additionalProperties": false
-      },
-      "MailboxDraftState": {
-        "type": "string",
-        "enum": [
-          "saved",
-          "locked",
-          "sent"
-        ]
-      },
       "MailboxEmailDraft": {
         "type": "object",
         "properties": {
@@ -99223,6 +99241,146 @@
           "fromAddress",
           "subject",
           "occurredAt"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxDraftState": {
+        "type": "string",
+        "enum": [
+          "saved",
+          "locked",
+          "sent"
+        ]
+      },
+      "ChangeMailboxDraftSenderPayload": {
+        "type": "object",
+        "properties": {
+          "targetMailboxId": {
+            "$ref": "#/components/schemas/MailboxId"
+          },
+          "endpointId": {
+            "$ref": "#/components/schemas/MailboxEndpointId"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "targetMailboxId",
+          "endpointId",
+          "expectedRevision"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxDraft": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/MailboxEmailDraft"
+          },
+          {
+            "$ref": "#/components/schemas/MailboxChatDraft"
+          }
+        ]
+      },
+      "MailboxChatDraft": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MailboxDraftId"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "sms"
+            ]
+          },
+          "threadId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxThreadId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inReplyToMessageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/MailboxDraftState"
+          },
+          "lockedByActionId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxActionId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "threadId",
+          "inReplyToMessageId",
+          "state",
+          "lockedByActionId",
+          "to",
+          "subject",
+          "createdAt",
+          "updatedAt",
+          "revision",
+          "text"
         ],
         "additionalProperties": false
       },
