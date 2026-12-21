@@ -116305,6 +116305,26 @@
         ],
         "additionalProperties": false
       },
+      "VoiceActionEffort": {
+        "type": "string",
+        "enum": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      "VoiceActionModelId": {
+        "type": "string",
+        "enum": [
+          "gpt-6.3-astra",
+          "gpt-6.2-sol",
+          "gpt-6.1-terra",
+          "gpt-6-luna"
+        ]
+      },
       "VoiceLanguageHint": {
         "type": "string",
         "pattern": "^[a-z]{2,3}$"
@@ -117000,6 +117020,9 @@
             },
             "minItems": 1,
             "maxItems": 4
+          },
+          "actionModel": {
+            "$ref": "#/components/schemas/VoiceActionModel"
           }
         },
         "required": [
@@ -117007,6 +117030,23 @@
           "languageHints"
         ],
         "additionalProperties": false
+      },
+      "VoiceActionModel": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "$ref": "#/components/schemas/VoiceActionModelId"
+          },
+          "effort": {
+            "$ref": "#/components/schemas/VoiceActionEffort"
+          }
+        },
+        "required": [
+          "model",
+          "effort"
+        ],
+        "additionalProperties": false,
+        "description": "GPT-Live voices only: the model that runs the agent's actions during a call while the voice keeps talking, and how hard it reasons. Every model takes low, medium, high, xhigh and max; only gpt-6.1-terra and gpt-6-luna also take none, which turns reasoning off. Defaults to gpt-6.3-astra at low."
       },
       "PolicyConfiguration": {
         "type": "object",
