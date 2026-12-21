@@ -116305,6 +116305,19 @@
         ],
         "additionalProperties": false
       },
+      "VoiceGreeting": {
+        "type": "string",
+        "description": "What a GPT-Live voice says, word for word, when it answers an inbound call: one line of plain text, up to 200 characters. Omit it, or leave it blank, for \"Hello, thanks for calling. How can I help you today?\" Other voices refuse a greeting.",
+        "maxLength": 200,
+        "x-samva-string-checks": [
+          {
+            "id": "effect/schema/isMaxLength",
+            "payload": {
+              "maxLength": 200
+            }
+          }
+        ]
+      },
       "VoiceActionEffort": {
         "type": "string",
         "enum": [
@@ -117023,6 +117036,9 @@
           },
           "actionModel": {
             "$ref": "#/components/schemas/VoiceActionModel"
+          },
+          "greeting": {
+            "$ref": "#/components/schemas/VoiceGreeting"
           }
         },
         "required": [
