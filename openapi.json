@@ -29680,18 +29680,11 @@
             }
           },
           "403": {
-            "description": "ForbiddenError | FlagDisabledError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -29754,7 +29747,7 @@
             }
           }
         },
-        "description": "Publishes the draft as the next immutable version. A draft whose enabled procedures cannot run as drawn returns 422 with each blocker and where to fix it; `GET /v1/agents/{id}/publish-review` lists them first. API keys need organization-wide reach to publish a policy change. Each conversation moves to it from its next agent reply; a reply already running finishes on the version it started on. The request names the revision it read; a stale revision returns 409. Publishing a draft identical to the newest version changes nothing and answers published false. An endpoint answers for one agent at a time: publishing a draft whose endpoint another agent answers on returns 409. The published policy governs review of each proposed action. Publishing enabled procedures returns 403 while procedures are not available to your organization; a draft may still hold them.",
+        "description": "Publishes the draft as the next immutable version. A draft whose enabled procedures cannot run as drawn returns 422 with each blocker and where to fix it; `GET /v1/agents/{id}/publish-review` lists them first. API keys need organization-wide reach to publish a policy change. Each conversation moves to it from its next agent reply; a reply already running finishes on the version it started on. The request names the revision it read; a stale revision returns 409. Publishing a draft identical to the newest version changes nothing and answers published false. An endpoint answers for one agent at a time: publishing a draft whose endpoint another agent answers on returns 409. The published policy governs review of each proposed action.",
         "summary": "Publish an agent",
         "requestBody": {
           "content": {
@@ -29832,18 +29825,11 @@
             }
           },
           "403": {
-            "description": "ForbiddenError | FlagDisabledError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -29906,7 +29892,7 @@
             }
           }
         },
-        "description": "Publishes a self-contained JavaScript module and its manifest as the next immutable version. API keys need organization-wide reach to publish a policy change. Source is stored by its SHA-256 digest without execution. The revision protects the draft read by the publisher; a stale revision returns 409. Publishing the same manifest, source, and definition again returns published false. The manifest controls the model, endpoints, integration grants, and action policy. Draft instructions and knowledge remain editable builder data; the hosted runtime reads instructions and tools from the published module. A manifest with procedures returns 403 while procedures are not available to your organization.",
+        "description": "Publishes a self-contained JavaScript module and its manifest as the next immutable version. API keys need organization-wide reach to publish a policy change. Source is stored by its SHA-256 digest without execution. The revision protects the draft read by the publisher; a stale revision returns 409. Publishing the same manifest, source, and definition again returns published false. The manifest controls the model, endpoints, integration grants, and action policy. Draft instructions and knowledge remain editable builder data; the hosted runtime reads instructions and tools from the published module.",
         "summary": "Publish an agent module",
         "requestBody": {
           "content": {
@@ -30224,18 +30210,11 @@
             }
           },
           "403": {
-            "description": "FlagDisabledError | ForbiddenError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -30347,18 +30326,11 @@
             }
           },
           "403": {
-            "description": "FlagDisabledError | ForbiddenError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -30489,18 +30461,11 @@
             }
           },
           "403": {
-            "description": "FlagDisabledError | ForbiddenError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -30633,18 +30598,11 @@
             }
           },
           "403": {
-            "description": "FlagDisabledError | ForbiddenError",
+            "description": "ForbiddenError",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/FlagDisabledError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ForbiddenError"
                 }
               }
             }
@@ -118148,7 +118106,6 @@
               "handoff_unavailable",
               "procedure_disabled",
               "procedure_problem",
-              "procedures_unavailable",
               "source_pending",
               "source_failed",
               "source_stale",
