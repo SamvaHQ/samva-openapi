@@ -992,8 +992,8 @@
             }
           }
         },
-        "description": "Returns one summary per send, with ordered attempts grouped under their parent, newest first (oldest first when filtered by conversation), with optional filters for channel, direction, status, conversation, contact, sender address, and creation time. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
-        "summary": "List messages",
+        "description": "The organization message log excludes personal mailbox messages and most imported history. An empty result does not rule out a match in a mailbox. Use `GET /v1/mailboxes/threads` with `q` to search readable mailboxes, including imported history. Returns one summary per send, with ordered attempts grouped under their parent, newest first (oldest first when filtered by conversation), with optional filters for channel, direction, status, conversation, contact, sender address, and creation time. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+        "summary": "List organization-visible messages",
         "x-samva-scope": "messages:read"
       },
       "post": {
@@ -1309,7 +1309,7 @@
             }
           }
         },
-        "description": "Returns a message by its ID: addresses, subject, status, and why it is waiting when it is. Per-recipient delivery state and the body are their own reads.",
+        "description": "Returns a message by its ID: addresses, subject, status, and why it is waiting when it is. Per-recipient delivery state and the body are their own reads. For a mailbox message, use `GET /v1/mailboxes/{id}/messages/{messageId}`.",
         "summary": "Get a message",
         "x-samva-scope": "messages:read"
       },
@@ -70270,7 +70270,7 @@
             }
           }
         },
-        "description": "Lists only threads in mailboxes the caller can read. Set `includeReplyEvidence=true` for email turn, authorship, message IDs and a version for a guarded follow-up. Review ambiguous and automatic mail before acting. With `q`, semantic and keyword search returns the best-matching threads in relevance order, capped across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.",
+        "description": "Find email and receipts across readable mailboxes with `q`, including imported history. Lists only threads in mailboxes the caller can read. Search ranks up to 100 threads and skips attachment contents. Spam requires an explicit folder filter. Set `includeReplyEvidence=true` for email turn, authorship, message IDs and a version for a guarded follow-up. Review ambiguous and automatic mail before acting. With `q`, semantic and keyword search returns the best-matching threads in relevance order across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.",
         "summary": "List threads across your mailboxes",
         "x-samva-scope": "mailboxes:read"
       }
