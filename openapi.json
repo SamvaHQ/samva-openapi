@@ -29381,6 +29381,242 @@
         "x-samva-scope": "agents:update"
       }
     },
+    "/v1/agents/{id}/readiness": {
+      "get": {
+        "tags": [
+          "Agents"
+        ],
+        "operationId": "agents.readiness",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/AgentId"
+            },
+            "required": true
+          },
+          {
+            "name": "of",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "published"
+              ]
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AgentReadiness",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentReadiness"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Explains what the agent can run and where: each email address, WhatsApp number and phone number it answers on, each procedure and step on each channel, and each knowledge source, with a reason and the place to fix it. `of` reads the draft (default) or the published version. Calls answer from knowledge and record callbacks; they never check or book a calendar. Readiness explains; every action still rechecks access when it runs. Nothing is changed.",
+        "summary": "Check agent readiness",
+        "x-samva-scope": "agents:read"
+      }
+    },
+    "/v1/agents/{id}/publish-review": {
+      "get": {
+        "tags": [
+          "Agents"
+        ],
+        "operationId": "agents.publishReview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/AgentId"
+            },
+            "required": true
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AgentPublishReview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentPublishReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Compares the draft with the newest published version: procedures, routes, tools, policy, sources, channels, model and voice. Returns where each enabled procedure runs, the newest private test evidence, the blockers publishing refuses and the warnings it shows. `stale` is true when the draft moved past `revision`; review the new revision before publishing it. Nothing is changed.",
+        "summary": "Review an agent draft before publishing",
+        "x-samva-scope": "agents:read"
+      }
+    },
     "/v1/agents/{id}/publish": {
       "post": {
         "tags": [
@@ -29444,11 +29680,18 @@
             }
           },
           "403": {
-            "description": "ForbiddenError",
+            "description": "ForbiddenError | FlagDisabledError",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ForbiddenError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FlagDisabledError"
+                    }
+                  ]
                 }
               }
             }
@@ -29474,11 +29717,18 @@
             }
           },
           "422": {
-            "description": "ValidationError",
+            "description": "ValidationError | AgentPublishBlocked",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AgentPublishBlocked"
+                    }
+                  ]
                 }
               }
             }
@@ -29504,7 +29754,7 @@
             }
           }
         },
-        "description": "Publishes the draft as the next immutable version. API keys need organization-wide reach to publish a policy change. Each conversation moves to it from its next agent reply; a reply already running finishes on the version it started on. The request names the revision it read; a stale revision returns 409. Publishing a draft identical to the newest version changes nothing and answers published false. An endpoint answers for one agent at a time: publishing a draft whose endpoint another agent answers on returns 409. The published policy governs review of each proposed action.",
+        "description": "Publishes the draft as the next immutable version. A draft whose enabled procedures cannot run as drawn returns 422 with each blocker and where to fix it; `GET /v1/agents/{id}/publish-review` lists them first. API keys need organization-wide reach to publish a policy change. Each conversation moves to it from its next agent reply; a reply already running finishes on the version it started on. The request names the revision it read; a stale revision returns 409. Publishing a draft identical to the newest version changes nothing and answers published false. An endpoint answers for one agent at a time: publishing a draft whose endpoint another agent answers on returns 409. The published policy governs review of each proposed action. Publishing enabled procedures returns 403 while procedures are not available to your organization; a draft may still hold them.",
         "summary": "Publish an agent",
         "requestBody": {
           "content": {
@@ -29582,11 +29832,18 @@
             }
           },
           "403": {
-            "description": "ForbiddenError",
+            "description": "ForbiddenError | FlagDisabledError",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ForbiddenError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FlagDisabledError"
+                    }
+                  ]
                 }
               }
             }
@@ -29612,11 +29869,18 @@
             }
           },
           "422": {
-            "description": "ValidationError",
+            "description": "ValidationError | AgentPublishBlocked",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AgentPublishBlocked"
+                    }
+                  ]
                 }
               }
             }
@@ -29642,7 +29906,7 @@
             }
           }
         },
-        "description": "Publishes a self-contained JavaScript module and its manifest as the next immutable version. API keys need organization-wide reach to publish a policy change. Source is stored by its SHA-256 digest without execution. The revision protects the draft read by the publisher; a stale revision returns 409. Publishing the same manifest, source, and definition again returns published false. The manifest controls the model, endpoints, integration grants, and action policy. Draft instructions and knowledge remain editable builder data; the hosted runtime reads instructions and tools from the published module.",
+        "description": "Publishes a self-contained JavaScript module and its manifest as the next immutable version. API keys need organization-wide reach to publish a policy change. Source is stored by its SHA-256 digest without execution. The revision protects the draft read by the publisher; a stale revision returns 409. Publishing the same manifest, source, and definition again returns published false. The manifest controls the model, endpoints, integration grants, and action policy. Draft instructions and knowledge remain editable builder data; the hosted runtime reads instructions and tools from the published module. A manifest with procedures returns 403 while procedures are not available to your organization.",
         "summary": "Publish an agent module",
         "requestBody": {
           "content": {
@@ -29905,6 +30169,530 @@
         "description": "Publishes the live version again with its model set to standard, as the next immutable version, then removes the monthly spend cap. Use it when the agent pauses at its cap on a pinned model and should keep answering on Standard. The draft is left as it is, so its unpublished changes stay unpublished. The live version's reasoning level is kept when Standard supports it, and is auto otherwise. A live version already on standard publishes nothing and answers published false; the cap is still removed. An agent with no published version returns 422; a version published while the request runs returns 409.",
         "summary": "Continue an agent on Standard",
         "x-samva-scope": "agents:update"
+      }
+    },
+    "/v1/agents/{id}/procedures": {
+      "get": {
+        "tags": [
+          "Agents"
+        ],
+        "operationId": "agents.listProcedures",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/AgentId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AgentProcedureList",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentProcedureList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FlagDisabledError | ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FlagDisabledError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns the procedures the agent's live version publishes: each one's purpose, the channels it runs on, the inputs a start may supply and the outputs it returns. An unpublished agent has none. Drafts and disabled procedures are never listed.",
+        "summary": "List agent procedures",
+        "x-samva-scope": "agents:read"
+      }
+    },
+    "/v1/agents/{id}/procedures/{procedureId}": {
+      "get": {
+        "tags": [
+          "Agents"
+        ],
+        "operationId": "agents.getProcedure",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/AgentId"
+            },
+            "required": true
+          },
+          {
+            "name": "procedureId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/ProcedureId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AgentProcedureDetail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentProcedureDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FlagDisabledError | ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FlagDisabledError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns one procedure of the agent's live version, with its fields, steps and outcomes, and the version it belongs to.",
+        "summary": "Get an agent procedure",
+        "x-samva-scope": "agents:read"
+      }
+    },
+    "/v1/agents/{id}/procedures/{procedureId}/runs": {
+      "post": {
+        "tags": [
+          "Agents"
+        ],
+        "operationId": "agents.startProcedureRun",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/AgentId"
+            },
+            "required": true
+          },
+          {
+            "name": "procedureId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/ProcedureId"
+            },
+            "required": true
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\s\\S]{1,255}$",
+              "description": "Required key that makes the start idempotent within your organization and agent. Repeating the request with the same key and body returns the same run. Reusing the key with a different procedure, conversation or inputs returns 409.",
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isPattern",
+                  "payload": {
+                    "source": "^[\\s\\S]{1,255}$",
+                    "flags": ""
+                  }
+                }
+              ]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "StartAgentProcedureRunResponse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartAgentProcedureRunResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FlagDisabledError | ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FlagDisabledError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Starts a procedure of the agent's live version on an existing conversation, and the agent speaks to the customer next. The caller needs `agents:update` and write access to the conversation's mailbox; a conversation the caller cannot reach returns 404. The agent must be published, not paused, and answer the endpoint of the conversation's newest customer message, and the procedure must run on that channel. Inputs are checked against the procedure's fields and a failure returns 422 naming each input. One run is active per conversation: when another is in progress the response is `started: false` with that run. A conversation a person has taken over returns 409. The `idempotency-key` header is required: repeating a start with the same key and body returns the same run, and reusing the key with a different body returns 409. A start never supplies a customer's answer, confirmation or a person's approval; the customer still confirms every booking.",
+        "summary": "Start an agent procedure",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartAgentProcedureRunPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-idempotent": true,
+        "x-samva-scope": "agents:update"
+      }
+    },
+    "/v1/agents/{id}/procedure-runs/{runId}": {
+      "get": {
+        "tags": [
+          "Agents"
+        ],
+        "operationId": "agents.getProcedureRun",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/AgentId"
+            },
+            "required": true
+          },
+          {
+            "name": "runId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/AgentProcedureRunId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AgentProcedureRun",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentProcedureRun"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FlagDisabledError | ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FlagDisabledError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns where a procedure run stands: its status, the step it is on, what it waits for, its result and outputs once it ends, and the calendar event it booked. A run on a conversation the caller cannot read returns 404.",
+        "summary": "Get an agent procedure run",
+        "x-samva-scope": "agents:read"
       }
     },
     "/v1/agents/{id}/versions/{version}": {
@@ -116201,6 +116989,9 @@
           "flow": {
             "$ref": "#/components/schemas/AgentFlow"
           },
+          "procedures": {
+            "$ref": "#/components/schemas/PublishedProcedureSet"
+          },
           "tools": {
             "type": "object",
             "additionalProperties": {
@@ -116304,6 +117095,63 @@
           "replay"
         ],
         "additionalProperties": false
+      },
+      "PublishedProcedureSet": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "procedures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentProcedure"
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "version",
+          "procedures"
+        ],
+        "additionalProperties": false
+      },
+      "ProcedureStepId": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+      },
+      "ProcedureLabel": {
+        "type": "string",
+        "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+        "maxLength": 60,
+        "x-samva-string-checks": [
+          {
+            "id": "effect/schema/isMaxLength",
+            "payload": {
+              "maxLength": 60
+            }
+          }
+        ]
+      },
+      "ProcedureFieldId": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+      },
+      "KnowledgeSourceId": {
+        "type": "string",
+        "pattern": "^ksrc_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "KnowledgeSourceId"
+      },
+      "ProcedureBranchId": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+      },
+      "ProcedureId": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,47}$"
       },
       "VoiceGreeting": {
         "type": "string",
@@ -116549,11 +117397,6 @@
           }
         ]
       },
-      "KnowledgeSourceId": {
-        "type": "string",
-        "pattern": "^ksrc_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "KnowledgeSourceId"
-      },
       "AgentName": {
         "type": "string",
         "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
@@ -116625,6 +117468,454 @@
           "bundle",
           "authoring",
           "publishedAt"
+        ],
+        "additionalProperties": false
+      },
+      "AgentProcedureRun": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AgentProcedureRunId"
+          },
+          "agentId": {
+            "$ref": "#/components/schemas/AgentId"
+          },
+          "procedureId": {
+            "$ref": "#/components/schemas/ProcedureId"
+          },
+          "versionId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentVersionId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conversationId": {
+            "$ref": "#/components/schemas/ContactConversationId"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "completed",
+              "handed_off",
+              "stopped",
+              "failed"
+            ]
+          },
+          "step": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProcedureStepId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "waitingFor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "answer",
+                  "choice",
+                  "slot",
+                  "confirmation",
+                  "effect",
+                  "review"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProcedureResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "booking": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentProcedureBooking"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notification": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "sent"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "conversation",
+              "developer",
+              "test"
+            ]
+          },
+          "startedAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "agentId",
+          "procedureId",
+          "versionId",
+          "conversationId",
+          "status",
+          "step",
+          "waitingFor",
+          "result",
+          "booking",
+          "notification",
+          "origin",
+          "startedAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "AgentProcedureBooking": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "ProcedureResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "handed_off",
+              "stopped",
+              "failed"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "outputs": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ProcedureValue"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "outputs"
+        ],
+        "additionalProperties": false
+      },
+      "ProcedureValue": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureSlot"
+          }
+        ]
+      },
+      "ProcedureSlot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^s\\d{1,2}$"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "integrationId": {
+            "$ref": "#/components/schemas/IntegrationId"
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "end",
+          "timeZone",
+          "integrationId"
+        ],
+        "additionalProperties": false
+      },
+      "ContactConversationId": {
+        "type": "string",
+        "pattern": "^cconv_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "ContactConversationId"
+      },
+      "AgentVersionId": {
+        "type": "string",
+        "pattern": "^agtv_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "AgentVersionId"
+      },
+      "AgentProcedureRunId": {
+        "type": "string",
+        "pattern": "^aprun_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "AgentProcedureRunId"
+      },
+      "StartAgentProcedureRunResponse": {
+        "type": "object",
+        "properties": {
+          "started": {
+            "type": "boolean"
+          },
+          "run": {
+            "$ref": "#/components/schemas/AgentProcedureRun"
+          }
+        },
+        "required": [
+          "started",
+          "run"
+        ],
+        "additionalProperties": false
+      },
+      "StartAgentProcedureRunPayload": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "$ref": "#/components/schemas/ContactConversationId"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 1000,
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 1000
+                  }
+                }
+              ]
+            },
+            "maxProperties": 20
+          }
+        },
+        "required": [
+          "conversationId",
+          "inputs"
+        ],
+        "additionalProperties": false
+      },
+      "AgentProcedureDetail": {
+        "type": "object",
+        "properties": {
+          "procedure": {
+            "$ref": "#/components/schemas/AgentProcedure"
+          },
+          "versionId": {
+            "$ref": "#/components/schemas/AgentVersionId"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "procedure",
+          "versionId",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "AgentProcedureList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentProcedureSummary"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "AgentProcedureSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ProcedureId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "email",
+                "whatsapp",
+                "voice"
+              ]
+            }
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentProcedureInput"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentProcedureOutput"
+            }
+          },
+          "versionId": {
+            "$ref": "#/components/schemas/AgentVersionId"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "purpose",
+          "channels",
+          "inputs",
+          "outputs",
+          "versionId",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "AgentProcedureOutput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ProcedureFieldId"
+          },
+          "label": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "choice",
+              "date",
+              "time",
+              "number",
+              "boolean",
+              "email",
+              "phone",
+              "slot"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "AgentProcedureInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ProcedureFieldId"
+          },
+          "label": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "choice",
+              "date",
+              "time",
+              "number",
+              "boolean",
+              "email",
+              "phone",
+              "slot"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcedureChoice"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "type",
+          "required"
         ],
         "additionalProperties": false
       },
@@ -116798,6 +118089,164 @@
         ],
         "additionalProperties": false
       },
+      "AgentPublishBlocked": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "AgentPublishBlocked"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadinessReason"
+            }
+          }
+        },
+        "required": [
+          "_tag",
+          "message",
+          "blockers"
+        ],
+        "additionalProperties": false
+      },
+      "ReadinessReason": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "endpoint_preview_only",
+              "endpoint_disabled",
+              "endpoint_pending_verification",
+              "endpoint_answered_by_other_agent",
+              "endpoint_unavailable",
+              "email_sender_pending",
+              "email_sender_failed",
+              "whatsapp_number_inactive",
+              "whatsapp_number_disconnected",
+              "whatsapp_window_required",
+              "whatsapp_follow_up_template_missing",
+              "voice_number_inactive",
+              "voice_plan_excluded",
+              "agent_paused",
+              "agent_not_published",
+              "no_endpoint",
+              "calendar_not_granted",
+              "calendar_not_connected",
+              "calendar_needs_reconnect",
+              "tool_scope_not_granted",
+              "integration_removed",
+              "channel_not_eligible",
+              "voice_procedures_unsupported",
+              "voice_callback_only",
+              "handoff_unavailable",
+              "procedure_disabled",
+              "procedure_problem",
+              "procedures_unavailable",
+              "source_pending",
+              "source_failed",
+              "source_stale",
+              "source_access_lost",
+              "source_removed",
+              "source_unknown",
+              "test_missing",
+              "test_stale",
+              "test_failed"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "blocker",
+              "warning",
+              "info"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "$ref": "#/components/schemas/AgentFix"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "message",
+          "fix"
+        ],
+        "additionalProperties": false
+      },
+      "AgentFix": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "type": "string",
+            "enum": [
+              "overview",
+              "instructions",
+              "knowledge",
+              "tools",
+              "flows",
+              "channels",
+              "tests"
+            ]
+          },
+          "procedureId": {
+            "type": "string"
+          },
+          "stepId": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "fieldId": {
+            "type": "string"
+          },
+          "endpointId": {
+            "$ref": "#/components/schemas/MailboxEndpointId"
+          },
+          "numberId": {
+            "$ref": "#/components/schemas/SmsPhoneNumberId"
+          },
+          "sourceId": {
+            "$ref": "#/components/schemas/KnowledgeSourceId"
+          },
+          "integrationId": {
+            "$ref": "#/components/schemas/IntegrationId"
+          },
+          "testId": {
+            "$ref": "#/components/schemas/AgentTestId"
+          },
+          "settings": {
+            "type": "string",
+            "enum": [
+              "domains",
+              "senders",
+              "whatsapp",
+              "phone_numbers",
+              "integrations",
+              "billing"
+            ]
+          }
+        },
+        "required": [
+          "area"
+        ],
+        "additionalProperties": false
+      },
+      "AgentTestId": {
+        "type": "string",
+        "pattern": "^agttest_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "AgentTestId"
+      },
       "PublishAgentVersionPayload": {
         "type": "object",
         "properties": {
@@ -116828,6 +118277,875 @@
         "required": [
           "source",
           "manifest"
+        ],
+        "additionalProperties": false
+      },
+      "AgentProcedure": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ProcedureId"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+            "maxLength": 60,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 60
+                }
+              }
+            ]
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 600,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 600
+                }
+              }
+            ]
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+              "maxLength": 200,
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 200
+                  }
+                }
+              ]
+            },
+            "maxItems": 12
+          },
+          "exclusions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+              "maxLength": 200,
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 200
+                  }
+                }
+              ]
+            },
+            "maxItems": 12
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "email",
+                "whatsapp",
+                "voice"
+              ]
+            }
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcedureField"
+            },
+            "maxItems": 40
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "$ref": "#/components/schemas/ProcedureFieldId"
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "field",
+                "required"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcedureFieldId"
+            },
+            "maxItems": 20
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProcedureStepId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcedureStep"
+            },
+            "maxItems": 40
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "purpose",
+          "examples",
+          "exclusions",
+          "channels",
+          "enabled",
+          "fields",
+          "inputs",
+          "outputs",
+          "entry",
+          "steps"
+        ],
+        "additionalProperties": false
+      },
+      "ProcedureStep": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ProcedureStepId"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "message"
+                ]
+              },
+              "label": {
+                "$ref": "#/components/schemas/ProcedureLabel"
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 1000,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 1000
+                    }
+                  }
+                ]
+              },
+              "next": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ProcedureStepId"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "label",
+              "text",
+              "next"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ProcedureStepId"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "ask"
+                ]
+              },
+              "label": {
+                "$ref": "#/components/schemas/ProcedureLabel"
+              },
+              "field": {
+                "$ref": "#/components/schemas/ProcedureFieldId"
+              },
+              "prompt": {
+                "type": "string",
+                "maxLength": 1000,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 1000
+                    }
+                  }
+                ]
+              },
+              "attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "next": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ProcedureStepId"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "label",
+              "field",
+              "prompt",
+              "attempts",
+              "next"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ProcedureStepId"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "condition"
+                ]
+              },
+              "label": {
+                "$ref": "#/components/schemas/ProcedureLabel"
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProcedureRule"
+                },
+                "maxItems": 12
+              },
+              "next": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ProcedureStepId"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "label",
+              "rules",
+              "next"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ProcedureStepId"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "intent"
+                ]
+              },
+              "label": {
+                "$ref": "#/components/schemas/ProcedureLabel"
+              },
+              "prompt": {
+                "type": "string",
+                "maxLength": 1000,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 1000
+                    }
+                  }
+                ]
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProcedureIntentChoice"
+                },
+                "maxItems": 12
+              },
+              "next": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ProcedureStepId"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "label",
+              "prompt",
+              "choices",
+              "next"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ProcedureStepId"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "knowledge"
+                ]
+              },
+              "label": {
+                "$ref": "#/components/schemas/ProcedureLabel"
+              },
+              "query": {
+                "type": "string",
+                "maxLength": 1000,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 1000
+                    }
+                  }
+                ]
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/KnowledgeSourceId"
+                },
+                "maxItems": 20
+              },
+              "next": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ProcedureStepId"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "label",
+              "query",
+              "sources",
+              "next"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ProcedureStepId"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "availability"
+                ]
+              },
+              "label": {
+                "$ref": "#/components/schemas/ProcedureLabel"
+              },
+              "integrationId": {
+                "$ref": "#/components/schemas/IntegrationId"
+              },
+              "durationMinutes": {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 480
+              },
+              "dateField": {
+                "$ref": "#/components/schemas/ProcedureFieldId"
+              },
+              "horizonDays": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31
+              },
+              "choices": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8
+              },
+              "slotField": {
+                "$ref": "#/components/schemas/ProcedureFieldId"
+              },
+              "next": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ProcedureStepId"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "label",
+              "integrationId",
+              "durationMinutes",
+              "horizonDays",
+              "choices",
+              "slotField",
+              "next"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ProcedureStepId"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "confirm"
+                ]
+              },
+              "label": {
+                "$ref": "#/components/schemas/ProcedureLabel"
+              },
+              "prompt": {
+                "type": "string",
+                "maxLength": 1000,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 1000
+                    }
+                  }
+                ]
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProcedureFieldId"
+                },
+                "maxItems": 12
+              },
+              "next": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ProcedureStepId"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "label",
+              "prompt",
+              "fields",
+              "next"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ProcedureStepId"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "book"
+                ]
+              },
+              "label": {
+                "$ref": "#/components/schemas/ProcedureLabel"
+              },
+              "integrationId": {
+                "$ref": "#/components/schemas/IntegrationId"
+              },
+              "slotField": {
+                "$ref": "#/components/schemas/ProcedureFieldId"
+              },
+              "approval": {
+                "type": "string",
+                "enum": [
+                  "policy",
+                  "staff"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                "maxLength": 200,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 200
+                    }
+                  }
+                ]
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProcedureFieldId"
+                },
+                "maxItems": 12
+              },
+              "next": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ProcedureStepId"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "label",
+              "integrationId",
+              "slotField",
+              "approval",
+              "title",
+              "notes",
+              "next"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ProcedureStepId"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "handoff"
+                ]
+              },
+              "label": {
+                "$ref": "#/components/schemas/ProcedureLabel"
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 1000,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 1000
+                    }
+                  }
+                ]
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProcedureFieldId"
+                },
+                "maxItems": 12
+              },
+              "next": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ProcedureStepId"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "label",
+              "note",
+              "fields",
+              "next"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ProcedureStepId"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "end"
+                ]
+              },
+              "label": {
+                "$ref": "#/components/schemas/ProcedureLabel"
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 1000,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 1000
+                    }
+                  }
+                ]
+              },
+              "next": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ProcedureStepId"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "label",
+              "text",
+              "next"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ProcedureIntentChoice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ProcedureBranchId"
+          },
+          "label": {
+            "$ref": "#/components/schemas/ProcedureLabel"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 1000
+                }
+              }
+            ]
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+              "maxLength": 200,
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 200
+                  }
+                }
+              ]
+            },
+            "maxItems": 12
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "description",
+          "examples"
+        ],
+        "additionalProperties": false
+      },
+      "ProcedureRule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ProcedureBranchId"
+          },
+          "label": {
+            "$ref": "#/components/schemas/ProcedureLabel"
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "all",
+              "any"
+            ]
+          },
+          "comparisons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcedureComparison"
+            },
+            "maxItems": 6
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "match",
+          "comparisons"
+        ],
+        "additionalProperties": false
+      },
+      "ProcedureComparison": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/ProcedureFieldId"
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "equals",
+              "not_equals",
+              "less_than",
+              "at_most",
+              "greater_than",
+              "at_least",
+              "one_of",
+              "is_set",
+              "is_not_set"
+            ]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 60
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "x-samva-string-checks": [
+                    {
+                      "id": "effect/schema/isMaxLength",
+                      "payload": {
+                        "maxLength": 60
+                      }
+                    }
+                  ]
+                },
+                "maxItems": 12
+              }
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "operator"
+        ],
+        "additionalProperties": false
+      },
+      "ProcedureField": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ProcedureFieldId"
+          },
+          "label": {
+            "$ref": "#/components/schemas/ProcedureLabel"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "choice",
+              "date",
+              "time",
+              "number",
+              "boolean",
+              "email",
+              "phone",
+              "slot"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 1000
+                }
+              }
+            ]
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcedureChoice"
+            },
+            "maxItems": 12
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "ProcedureChoice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ProcedureBranchId"
+          },
+          "label": {
+            "$ref": "#/components/schemas/ProcedureLabel"
+          }
+        },
+        "required": [
+          "id",
+          "label"
         ],
         "additionalProperties": false
       },
@@ -117301,6 +119619,479 @@
         ],
         "additionalProperties": false
       },
+      "AgentPublishReview": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "publishedVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishChange"
+            }
+          },
+          "coverage": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "email",
+                    "whatsapp",
+                    "voice"
+                  ]
+                },
+                "procedureId": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "runnable",
+                    "blocked",
+                    "not_eligible"
+                  ]
+                }
+              },
+              "required": [
+                "channel",
+                "procedureId",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "tests": {
+            "$ref": "#/components/schemas/PublishTestEvidence"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadinessReason"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadinessReason"
+            }
+          },
+          "canPublish": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "agentId",
+          "revision",
+          "publishedVersion",
+          "stale",
+          "changes",
+          "coverage",
+          "tests",
+          "blockers",
+          "warnings",
+          "canPublish"
+        ],
+        "additionalProperties": false
+      },
+      "PublishTestEvidence": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "passed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "untestedProcedures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "runId",
+          "stale",
+          "passed",
+          "failed",
+          "untestedProcedures"
+        ],
+        "additionalProperties": false
+      },
+      "PublishChange": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "type": "string",
+            "enum": [
+              "instructions",
+              "procedures",
+              "routes",
+              "capabilities",
+              "policy",
+              "sources",
+              "channels",
+              "model",
+              "voice",
+              "hours",
+              "triggers"
+            ]
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "added",
+              "removed",
+              "changed"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "fix": {
+            "$ref": "#/components/schemas/AgentFix"
+          }
+        },
+        "required": [
+          "area",
+          "change",
+          "key",
+          "summary",
+          "fix"
+        ],
+        "additionalProperties": false
+      },
+      "AgentReadiness": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "of": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "revision": {
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evaluatedAt": {
+            "type": "string"
+          },
+          "endpoints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EndpointReadiness"
+            }
+          },
+          "procedures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcedureReadiness"
+            }
+          },
+          "knowledge": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeReadiness"
+            }
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadinessReason"
+            }
+          }
+        },
+        "required": [
+          "agentId",
+          "of",
+          "revision",
+          "version",
+          "evaluatedAt",
+          "endpoints",
+          "procedures",
+          "knowledge",
+          "blockers"
+        ],
+        "additionalProperties": false
+      },
+      "KnowledgeReadiness": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "$ref": "#/components/schemas/KnowledgeSourceId"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "limited",
+              "blocked"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadinessReason"
+            }
+          }
+        },
+        "required": [
+          "sourceId",
+          "status",
+          "reasons"
+        ],
+        "additionalProperties": false
+      },
+      "ProcedureReadiness": {
+        "type": "object",
+        "properties": {
+          "procedureId": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "email",
+                    "whatsapp",
+                    "voice"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "runnable",
+                    "blocked",
+                    "not_eligible"
+                  ]
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReadinessReason"
+                  }
+                }
+              },
+              "required": [
+                "channel",
+                "status",
+                "reasons"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StepReadiness"
+            }
+          }
+        },
+        "required": [
+          "procedureId",
+          "enabled",
+          "channels",
+          "steps"
+        ],
+        "additionalProperties": false
+      },
+      "StepReadiness": {
+        "type": "object",
+        "properties": {
+          "stepId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "email",
+                    "whatsapp",
+                    "voice"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "runnable",
+                    "blocked"
+                  ]
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReadinessReason"
+                  }
+                }
+              },
+              "required": [
+                "channel",
+                "status",
+                "reasons"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "stepId",
+          "type",
+          "channels"
+        ],
+        "additionalProperties": false
+      },
+      "EndpointReadiness": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "email",
+              "whatsapp",
+              "voice"
+            ]
+          },
+          "endpointId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxEndpointId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "numberId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SmsPhoneNumberId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "address": {
+            "type": "string"
+          },
+          "connection": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "preview_only"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "limited",
+              "blocked"
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "answer",
+                "handoff",
+                "callback",
+                "procedures"
+              ]
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadinessReason"
+            }
+          }
+        },
+        "required": [
+          "channel",
+          "endpointId",
+          "numberId",
+          "address",
+          "connection",
+          "status",
+          "capabilities",
+          "reasons"
+        ],
+        "additionalProperties": false
+      },
       "ReplaceAgentDraftPayload": {
         "type": "object",
         "properties": {
@@ -117423,6 +120214,9 @@
           },
           "flow": {
             "$ref": "#/components/schemas/AgentFlow"
+          },
+          "procedures": {
+            "$ref": "#/components/schemas/AgentProcedureSet"
           }
         },
         "required": [
@@ -117435,6 +120229,29 @@
           "reasoning",
           "workingHours",
           "takeoverTimeoutMinutes"
+        ],
+        "additionalProperties": false
+      },
+      "AgentProcedureSet": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "procedures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentProcedure"
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "version",
+          "procedures"
         ],
         "additionalProperties": false
       },
@@ -117984,11 +120801,6 @@
           "outcome"
         ],
         "additionalProperties": false
-      },
-      "AgentTestId": {
-        "type": "string",
-        "pattern": "^agttest_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "AgentTestId"
       },
       "RunAgentTestPayload": {
         "type": "object",

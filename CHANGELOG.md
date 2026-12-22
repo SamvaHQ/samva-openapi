@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.146.0
+
+- 512 operations, 387 paths, 982 schemas, 46 webhook events.
+- Breaking against v0.145.4.
+- Added operations:
+  - `GET /v1/agents/{id}/procedure-runs/{runId}`
+  - `GET /v1/agents/{id}/procedures`
+  - `GET /v1/agents/{id}/procedures/{procedureId}`
+  - `GET /v1/agents/{id}/publish-review`
+  - `GET /v1/agents/{id}/readiness`
+  - `POST /v1/agents/{id}/procedures/{procedureId}/runs`
+- Changed operations:
+  - `POST /v1/agents/{id}/publish`
+  - `POST /v1/agents/{id}/versions`
+
+
 ## v0.145.4
 
 - 506 operations, 381 paths, 942 schemas, 46 webhook events.
