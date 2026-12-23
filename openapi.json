@@ -4153,6 +4153,114 @@
         "x-samva-scope": "phoneNumbers:delete"
       }
     },
+    "/v1/phone-numbers/{id}/answering": {
+      "get": {
+        "tags": [
+          "Phone numbers"
+        ],
+        "operationId": "phoneNumbers.getPhoneNumberAnswering",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/SmsPhoneNumberId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "NumberAnswering",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberAnswering"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns who answers calls to this number, anything stopping them, and whether a real call has confirmed it. It places no call and includes no caller details.",
+        "summary": "Check who answers a phone number",
+        "x-samva-scope": "phoneNumbers:read"
+      }
+    },
     "/v1/phone-numbers/{id}/voice": {
       "put": {
         "tags": [
@@ -4404,6 +4512,853 @@
           "required": true
         },
         "x-samva-scope": "phoneNumbers:update"
+      }
+    },
+    "/v1/answering/hours": {
+      "get": {
+        "tags": [
+          "Answering"
+        ],
+        "operationId": "answering.getHours",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AnsweringSchedule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnsweringSchedule"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns the weekly hours that decide who answers calls and WhatsApp messages, and the numbers that follow them. These hours never change when an agent may offer appointments.",
+        "summary": "Get answering hours",
+        "x-samva-scope": "phoneNumbers:read or agents:read"
+      },
+      "put": {
+        "tags": [
+          "Answering"
+        ],
+        "operationId": "answering.replaceHours",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "Required key that makes the change once. Repeating the request with the same key and body returns the change already made. Reusing the key with another body returns 409.",
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 255
+                  }
+                }
+              ]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AnsweringHoursChange",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnsweringHoursChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Replaces the weekly hours for every number whose rules follow them. The opening minute counts as open and the closing minute as closed. Split overnight hours at midnight with a closing time of `24:00`. Calls and messages that already arrived keep the choice made for them.",
+        "summary": "Replace answering hours",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceAnsweringHoursPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-idempotent": true,
+        "x-samva-scope": "phoneNumbers:update agents:update"
+      }
+    },
+    "/v1/answering/routes": {
+      "get": {
+        "tags": [
+          "Answering"
+        ],
+        "operationId": "answering.listRoutes",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AnsweringRoute"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns every phone number with calling turned on and every WhatsApp number in a mailbox, with who answers it now and in each part of the week.",
+        "summary": "List who answers each number",
+        "x-samva-scope": "phoneNumbers:read or agents:read"
+      }
+    },
+    "/v1/answering/routes/{channel}/{destinationId}": {
+      "get": {
+        "tags": [
+          "Answering"
+        ],
+        "operationId": "answering.getRoute",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/AnsweringChannel"
+            },
+            "required": true
+          },
+          {
+            "name": "destinationId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The phone number's ID for `voice`, or the mailbox endpoint's ID for `whatsapp`."
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AnsweringRoute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnsweringRoute"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns who answers one number now, the choice for each part of the week, and why a choice cannot answer.",
+        "summary": "Get who answers a number",
+        "x-samva-scope": "phoneNumbers:read or agents:read"
+      },
+      "put": {
+        "tags": [
+          "Answering"
+        ],
+        "operationId": "answering.replaceRoute",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/AnsweringChannel"
+            },
+            "required": true
+          },
+          {
+            "name": "destinationId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The phone number's ID for `voice`, or the mailbox endpoint's ID for `whatsapp`."
+            },
+            "required": true
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "Required key that makes the change once. Repeating the request with the same key and body returns the change already made. Reusing the key with another body returns 409.",
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 255
+                  }
+                }
+              ]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AnsweringRouteChange",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnsweringRouteChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Sets who answers one number at every hour, or in open hours and after hours. Agents must be published. Rules take the number from the agent assigned to it, so name that agent in `transferFrom` when it no longer answers. When a chosen agent cannot answer, no other agent takes its place.",
+        "summary": "Replace who answers a number",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceAnsweringRoutePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-idempotent": true,
+        "x-samva-scope": "phoneNumbers:update or agents:update"
+      }
+    },
+    "/v1/answering/routes/{channel}/{destinationId}/single": {
+      "post": {
+        "tags": [
+          "Answering"
+        ],
+        "operationId": "answering.returnToSingle",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/AnsweringChannel"
+            },
+            "required": true
+          },
+          {
+            "name": "destinationId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The phone number's ID for `voice`, or the mailbox endpoint's ID for `whatsapp`."
+            },
+            "required": true
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "Required key that makes the change once. Repeating the request with the same key and body returns the change already made. Reusing the key with another body returns 409.",
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 255
+                  }
+                }
+              ]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AnsweringRouteChange",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnsweringRouteChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Removes the rules and gives the number to one agent, or to nobody. The weekly hours stay.",
+        "summary": "Remove a number's answering rules",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnAnsweringRoutePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-idempotent": true,
+        "x-samva-scope": "phoneNumbers:update or agents:update"
+      }
+    },
+    "/v1/answering/preview": {
+      "post": {
+        "tags": [
+          "Answering"
+        ],
+        "operationId": "answering.preview",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AnsweringPreview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnsweringPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns who would answer at the moment in `at`. Send `policy` or `hours` to try choices you have not saved, or omit them to use the saved ones. Nothing is called, sent or recorded.",
+        "summary": "Preview who would answer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewAnsweringPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "phoneNumbers:read or agents:read"
       }
     },
     "/v1/calls": {
@@ -4914,6 +5869,329 @@
         },
         "description": "Get a short-lived link to a call's recording. A call that was never answered has no recording, and one that just ended may not have it yet.",
         "summary": "Get a call recording",
+        "x-samva-scope": "calls:read"
+      }
+    },
+    "/v1/calls/history": {
+      "get": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "calls.listHistory",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "exclusiveMinimum": 0,
+                  "description": "Items per page, at most 100."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CallHistoryView"
+                }
+              ],
+              "description": "`follow_up` keeps calls with a follow-up nobody has marked handled. `missed` keeps inbound calls that ended before anyone answered. Defaults to `all`."
+            },
+            "required": false
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100,
+                  "x-samva-string-checks": [
+                    {
+                      "id": "effect/schema/isMaxLength",
+                      "payload": {
+                        "maxLength": 100
+                      }
+                    }
+                  ]
+                }
+              ],
+              "description": "Text from the contact's name, either phone number, your number's name, what the caller asked for, or the call's summary."
+            },
+            "required": false
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CallDirection"
+            },
+            "required": false
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CallStatus"
+            },
+            "required": false
+          },
+          {
+            "name": "agentId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AgentId"
+            },
+            "required": false
+          },
+          {
+            "name": "phoneNumberId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SmsPhoneNumberId"
+            },
+            "required": false
+          },
+          {
+            "name": "contactId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ContactId"
+            },
+            "required": false
+          },
+          {
+            "name": "namespaceId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/NamespaceId"
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CallHistoryPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallHistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List calls newest first without their transcripts, with who called, how each ended, and any follow-up it left. Includes inbound calls no agent could take, which have no call to read. Filters combine, and nextCursor continues with the same filters.",
+        "summary": "List call history",
+        "x-samva-scope": "calls:read"
+      }
+    },
+    "/v1/calls/history/{id}": {
+      "get": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "calls.getHistory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/CallHistoryId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CallHistoryItem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallHistoryItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Read one entry of the call history by its call or missed attempt id. Read the call itself for its transcript.",
+        "summary": "Get a call history entry",
         "x-samva-scope": "calls:read"
       }
     },
@@ -86351,6 +87629,114 @@
         "x-samva-scope": "whatsappAccounts:delete"
       }
     },
+    "/v1/whatsapp/numbers/{numberId}/answering": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "whatsapp.getNumberAnswering",
+        "parameters": [
+          {
+            "name": "numberId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/WhatsAppNumberId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "NumberAnswering",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberAnswering"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns who replies to customers on this number, anything stopping them, and whether a real conversation has confirmed it. It sends nothing and includes no message or customer details.",
+        "summary": "Check who answers a WhatsApp number",
+        "x-samva-scope": "whatsappAccounts:read"
+      }
+    },
     "/v1/whatsapp/signup-sessions": {
       "post": {
         "tags": [
@@ -90829,7 +92215,11 @@
             "enum": [
               "stale_revision",
               "forward_not_editable",
-              "forward_withdrawn"
+              "forward_withdrawn",
+              "transfer_unconfirmed",
+              "publication_changed",
+              "request_reused",
+              "answering_rules"
             ]
           }
         },
@@ -92123,6 +93513,160 @@
         ],
         "description": "off records nothing. preview sends everything and records what the limit would have skipped. enforce skips marketing sends the limit refuses."
       },
+      "NumberAnswering": {
+        "type": "object",
+        "properties": {
+          "observedAt": {
+            "type": "string"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "period": {
+                  "$ref": "#/components/schemas/AnsweringPeriod"
+                },
+                "responder": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "agent",
+                            "takeMessage"
+                          ]
+                        },
+                        "agentId": {
+                          "$ref": "#/components/schemas/AgentId"
+                        },
+                        "version": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The published agent version that answers now, or null when none is published"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "agentId",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "reception",
+                            "outgoingOnly"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Who answers now, or null when nobody is set up to"
+                },
+                "blocker": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AnsweringBlocker"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Why the responder cannot answer the next customer, or null. Independent of `state`, which reports what already happened"
+                },
+                "state": {
+                  "$ref": "#/components/schemas/ReceiptState"
+                },
+                "verifiedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "When this setup was first confirmed. It stays set while `state` is `failing`, and clears when the responder, its version, the connection or the schedule changes"
+                }
+              },
+              "required": [
+                "period",
+                "responder",
+                "blocker",
+                "state",
+                "verifiedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "observedAt",
+          "periods"
+        ],
+        "additionalProperties": false
+      },
+      "ReceiptState": {
+        "type": "string",
+        "enum": [
+          "not_assigned",
+          "outgoing_only",
+          "waiting",
+          "verified",
+          "failing"
+        ],
+        "description": "`verified` once this responder has answered a real customer and the answer was confirmed, `waiting` until then, and `failing` when the latest attempt failed"
+      },
+      "AnsweringBlocker": {
+        "type": "string",
+        "enum": [
+          "not_assigned",
+          "agent_missing",
+          "agent_unpublished",
+          "agent_unreachable",
+          "agent_paused",
+          "organization_paused",
+          "spend_cap",
+          "credits",
+          "plan",
+          "channel_unavailable"
+        ]
+      },
+      "AgentId": {
+        "type": "string",
+        "pattern": "^agt_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "AgentId"
+      },
+      "AnsweringPeriod": {
+        "type": "string",
+        "enum": [
+          "open",
+          "closed",
+          "allHours"
+        ]
+      },
       "MessageDeliveryId": {
         "type": "string",
         "pattern": "^mdel_[0-9a-hjkmnp-tv-z]{16,24}$",
@@ -93092,11 +94636,6 @@
         "type": "string",
         "pattern": "^key_[0-9a-hjkmnp-tv-z]{16,24}$",
         "x-samva-brand": "ApiKeyId"
-      },
-      "AgentId": {
-        "type": "string",
-        "pattern": "^agt_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "AgentId"
       },
       "PolicyEffect": {
         "type": "string",
@@ -118088,6 +119627,8 @@
               "endpoint_disabled",
               "endpoint_pending_verification",
               "endpoint_answered_by_other_agent",
+              "endpoint_reserved_by_rules",
+              "endpoint_follows_rules",
               "endpoint_unavailable",
               "email_sender_pending",
               "email_sender_failed",
@@ -137918,6 +139459,411 @@
         "pattern": "^call_[0-9a-hjkmnp-tv-z]{16,24}$",
         "x-samva-brand": "CallId"
       },
+      "CallHistoryItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/CallHistoryId"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "call",
+              "missed_attempt"
+            ],
+            "description": "`missed_attempt` is an inbound call no agent could take, so it has no call to read, cancel or play."
+          },
+          "namespaceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamespaceId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "direction": {
+            "$ref": "#/components/schemas/CallDirection"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{1,14}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{1,14}$"
+          },
+          "phoneNumberId": {
+            "$ref": "#/components/schemas/SmsPhoneNumberId"
+          },
+          "agentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "agentName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactReferenceSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/CallStatus"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missed": {
+            "type": "boolean",
+            "description": "An inbound call that ended before anyone answered."
+          },
+          "missedReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MissedCallReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why no agent answered, when Samva declined the call. Null when the caller hung up."
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "request": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the caller asked the team to act on, as the agent wrote it down. Null when the call recorded no request."
+          },
+          "startedAt": {
+            "type": "string"
+          },
+          "answeredAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "recorded": {
+            "type": "boolean"
+          },
+          "followUp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallFollowUp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "namespaceId",
+          "direction",
+          "from",
+          "to",
+          "phoneNumberId",
+          "agentId",
+          "agentName",
+          "contactId",
+          "contact",
+          "status",
+          "outcome",
+          "missed",
+          "missedReason",
+          "summary",
+          "request",
+          "startedAt",
+          "answeredAt",
+          "endedAt",
+          "durationSeconds",
+          "recorded",
+          "followUp"
+        ],
+        "additionalProperties": false
+      },
+      "CallFollowUp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/CallFollowUpId"
+          },
+          "sourceId": {
+            "$ref": "#/components/schemas/CallHistoryId"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/CallFollowUpReason"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CallFollowUpStatus"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Changes with every transition. A change names the revision it was decided on."
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallFollowUpMember"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who took the request. Only signed-in members see it; it is null for other callers."
+          },
+          "handledBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallFollowUpMember"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who marked the request handled. Only signed-in members see it; it is null for other callers."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "handledAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "sourceId",
+          "reason",
+          "status",
+          "revision",
+          "assignee",
+          "handledBy",
+          "createdAt",
+          "updatedAt",
+          "handledAt"
+        ],
+        "additionalProperties": false
+      },
+      "CallFollowUpMember": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "$ref": "#/components/schemas/UserId"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "CallFollowUpStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "claimed",
+          "handled"
+        ]
+      },
+      "CallFollowUpReason": {
+        "type": "string",
+        "enum": [
+          "callback_requested",
+          "message_taken",
+          "added"
+        ]
+      },
+      "CallHistoryId": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CallId"
+          },
+          {
+            "$ref": "#/components/schemas/MissedCallAttemptId"
+          }
+        ]
+      },
+      "MissedCallAttemptId": {
+        "type": "string",
+        "pattern": "^cmiss_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "MissedCallAttemptId"
+      },
+      "CallFollowUpId": {
+        "type": "string",
+        "pattern": "^cfup_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "CallFollowUpId"
+      },
+      "MissedCallReason": {
+        "type": "string",
+        "enum": [
+          "agent_missing",
+          "agent_unavailable",
+          "agent_paused",
+          "usage_limit",
+          "lines_busy"
+        ]
+      },
+      "CallHistoryPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallHistoryItem"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallHistoryCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many calls each view holds. Only the first page carries it."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "counts"
+        ],
+        "additionalProperties": false
+      },
+      "CallHistoryCounts": {
+        "type": "object",
+        "properties": {
+          "all": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "followUp": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "missed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "all",
+          "followUp",
+          "missed"
+        ],
+        "additionalProperties": false,
+        "description": "How many calls each view holds under the same filters, counted up to 1000."
+      },
+      "CallHistoryView": {
+        "type": "string",
+        "enum": [
+          "all",
+          "follow_up",
+          "missed"
+        ]
+      },
       "CallList": {
         "type": "object",
         "properties": {
@@ -138026,6 +139972,833 @@
           "from",
           "to",
           "outcomes"
+        ],
+        "additionalProperties": false
+      },
+      "AnsweringPreview": {
+        "type": "object",
+        "properties": {
+          "simulation": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Nothing was called, sent or recorded, and the live number was not checked."
+          },
+          "destination": {
+            "$ref": "#/components/schemas/AnsweringDestination"
+          },
+          "period": {
+            "$ref": "#/components/schemas/AnsweringPeriod"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnsweringTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnsweringAgent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "$ref": "#/components/schemas/AnsweringReason"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnsweringBlocker"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the hours next change who answers. Null when they never do."
+          }
+        },
+        "required": [
+          "simulation",
+          "destination",
+          "period",
+          "target",
+          "agent",
+          "reason",
+          "blocker",
+          "until"
+        ],
+        "additionalProperties": false
+      },
+      "AnsweringReason": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "all_hours",
+          "single_responder",
+          "outgoing_only",
+          "reception",
+          "not_assigned",
+          "agent_missing",
+          "agent_unpublished",
+          "agent_unreachable",
+          "channel_unavailable"
+        ]
+      },
+      "AnsweringAgent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AgentId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "versionId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentVersionId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The published version that would answer, or null when none is published."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "versionId",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "AnsweringTarget": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "agent"
+                ]
+              },
+              "agentId": {
+                "$ref": "#/components/schemas/AgentId"
+              }
+            },
+            "required": [
+              "kind",
+              "agentId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "reception"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "outgoingOnly"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "takeMessage"
+                ]
+              },
+              "agentId": {
+                "$ref": "#/components/schemas/AgentId"
+              }
+            },
+            "required": [
+              "kind",
+              "agentId"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "AnsweringDestination": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "voice"
+                ]
+              },
+              "phoneNumberId": {
+                "$ref": "#/components/schemas/SmsPhoneNumberId"
+              }
+            },
+            "required": [
+              "channel",
+              "phoneNumberId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "whatsapp"
+                ]
+              },
+              "endpointId": {
+                "$ref": "#/components/schemas/MailboxEndpointId"
+              }
+            },
+            "required": [
+              "channel",
+              "endpointId"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "PreviewAnsweringPayload": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "$ref": "#/components/schemas/AnsweringDestination"
+          },
+          "at": {
+            "type": "string"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/AnsweringPolicy"
+          },
+          "hours": {
+            "$ref": "#/components/schemas/AnsweringHours"
+          },
+          "unavailable": {
+            "type": "boolean",
+            "description": "Preview what happens when the chosen agent cannot answer."
+          }
+        },
+        "required": [
+          "destination",
+          "at"
+        ],
+        "additionalProperties": false
+      },
+      "AnsweringHours": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "$ref": "#/components/schemas/TimeZone"
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnsweringRange"
+            },
+            "minItems": 1,
+            "maxItems": 28
+          }
+        },
+        "required": [
+          "timeZone",
+          "ranges"
+        ],
+        "additionalProperties": false
+      },
+      "AnsweringRange": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "$ref": "#/components/schemas/Weekday"
+          },
+          "opens": {
+            "$ref": "#/components/schemas/ClockTime"
+          },
+          "closes": {
+            "$ref": "#/components/schemas/AnsweringClosingTime"
+          }
+        },
+        "required": [
+          "weekday",
+          "opens",
+          "closes"
+        ],
+        "additionalProperties": false
+      },
+      "AnsweringClosingTime": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ClockTime"
+          },
+          {
+            "type": "string",
+            "enum": [
+              "24:00"
+            ]
+          }
+        ]
+      },
+      "AnsweringPolicy": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "allHours"
+                ]
+              },
+              "target": {
+                "$ref": "#/components/schemas/AnsweringTarget"
+              }
+            },
+            "required": [
+              "mode",
+              "target"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "schedule"
+                ]
+              },
+              "open": {
+                "$ref": "#/components/schemas/AnsweringTarget"
+              },
+              "closed": {
+                "$ref": "#/components/schemas/AnsweringTarget"
+              }
+            },
+            "required": [
+              "mode",
+              "open",
+              "closed"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "AnsweringRouteChange": {
+        "type": "object",
+        "properties": {
+          "changeId": {
+            "$ref": "#/components/schemas/AnsweringChangeId"
+          },
+          "changedAt": {
+            "type": "string"
+          },
+          "replayed": {
+            "type": "boolean",
+            "description": "Whether this key had already made the change. The change was not made again."
+          },
+          "route": {
+            "$ref": "#/components/schemas/AnsweringRoute"
+          }
+        },
+        "required": [
+          "changeId",
+          "changedAt",
+          "replayed",
+          "route"
+        ],
+        "additionalProperties": false
+      },
+      "AnsweringRoute": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "$ref": "#/components/schemas/AnsweringDestination"
+          },
+          "address": {
+            "type": "string",
+            "description": "The number customers call or message."
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "namespaceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamespaceId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The number's namespace, or null outside one. An agent in a namespace can answer only that namespace's numbers."
+          },
+          "connection": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "disconnected"
+            ]
+          },
+          "connectionGeneration": {
+            "type": "string",
+            "description": "Changes when the number is connected again. Compare it for equality only; it carries no other meaning."
+          },
+          "managed": {
+            "type": "boolean",
+            "description": "Whether answering rules decide who answers. False when the number keeps the one agent assigned to it."
+          },
+          "revision": {
+            "type": "string",
+            "description": "The state you read. Send it back as `expectedRevision` when you change the rules."
+          },
+          "scheduleRevision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The revision of the weekly hours these rules follow. It changes only when the hours do. Null when the choice applies at every hour."
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnsweringPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The choices in effect. Null when nobody is assigned."
+          },
+          "current": {
+            "$ref": "#/components/schemas/AnsweringCurrent"
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnsweringSlot"
+            }
+          }
+        },
+        "required": [
+          "destination",
+          "address",
+          "label",
+          "namespaceId",
+          "connection",
+          "connectionGeneration",
+          "managed",
+          "revision",
+          "scheduleRevision",
+          "policy",
+          "current",
+          "slots"
+        ],
+        "additionalProperties": false
+      },
+      "AnsweringSlot": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/AnsweringPeriod"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnsweringTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnsweringAgent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The agent `target` names. Null when no agent answers, when the agent was deleted, or when your credential cannot read it."
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnsweringBlocker"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why this choice cannot answer right now. No other agent answers in its place: the call shows as missed, or the message waits in the mailbox."
+          },
+          "effectiveAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when this choice has been in effect. Null when it was made before Samva recorded it."
+          }
+        },
+        "required": [
+          "period",
+          "target",
+          "agent",
+          "blocker",
+          "effectiveAt"
+        ],
+        "additionalProperties": false
+      },
+      "AnsweringCurrent": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/AnsweringPeriod"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnsweringTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnsweringAgent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "$ref": "#/components/schemas/AnsweringReason"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnsweringBlocker"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the hours next change who answers. Null when they never do."
+          }
+        },
+        "required": [
+          "period",
+          "target",
+          "agent",
+          "reason",
+          "blocker",
+          "until"
+        ],
+        "additionalProperties": false
+      },
+      "AnsweringChangeId": {
+        "type": "string",
+        "pattern": "^achg_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "AnsweringChangeId"
+      },
+      "AnsweringChannel": {
+        "type": "string",
+        "enum": [
+          "voice",
+          "whatsapp"
+        ]
+      },
+      "ReturnAnsweringRoutePayload": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "string"
+          },
+          "agentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The agent that answers from now on, or null for nobody. A WhatsApp number returns only to an agent already published on it."
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "agentId"
+        ],
+        "additionalProperties": false
+      },
+      "ReplaceAnsweringRoutePayload": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "string"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/AnsweringPolicy"
+          },
+          "transferFrom": {
+            "$ref": "#/components/schemas/AgentId"
+          },
+          "expectedScheduleRevision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The revision of the weekly hours you saw. The change is refused when it uses open hours and after hours and the hours have changed since."
+          },
+          "expectedVersions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The published version you saw for each agent you chose, by agent ID. The change is refused when one of them has published another since."
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "policy"
+        ],
+        "additionalProperties": false
+      },
+      "AnsweringHoursChange": {
+        "type": "object",
+        "properties": {
+          "changeId": {
+            "$ref": "#/components/schemas/AnsweringChangeId"
+          },
+          "changedAt": {
+            "type": "string"
+          },
+          "replayed": {
+            "type": "boolean",
+            "description": "Whether this key had already made the change. The change was not made again."
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/AnsweringSchedule"
+          }
+        },
+        "required": [
+          "changeId",
+          "changedAt",
+          "replayed",
+          "schedule"
+        ],
+        "additionalProperties": false
+      },
+      "AnsweringSchedule": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Send it back as `expectedRevision`. Null until hours are saved."
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnsweringHours"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "destinations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnsweringAffectedDestination"
+            },
+            "description": "The numbers whose rules follow these hours, among those you can read."
+          }
+        },
+        "required": [
+          "revision",
+          "hours",
+          "updatedAt",
+          "destinations"
+        ],
+        "additionalProperties": false
+      },
+      "AnsweringAffectedDestination": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "$ref": "#/components/schemas/AnsweringDestination"
+          },
+          "address": {
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "destination",
+          "address",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "ReplaceAnsweringHoursPayload": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hours": {
+            "$ref": "#/components/schemas/AnsweringHours"
+          },
+          "expectedDestinations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The IDs of the numbers you saw following these hours, in any order. The change is refused when a different set follows them now."
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "hours"
         ],
         "additionalProperties": false
       },
@@ -140569,6 +143342,10 @@
     {
       "name": "Phone numbers",
       "description": "Search, order, and manage phone number inventory."
+    },
+    {
+      "name": "Answering",
+      "description": "Choose who answers calls and WhatsApp messages, and when."
     },
     {
       "name": "Calls",

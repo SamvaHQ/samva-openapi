@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.148.1
+
+- 523 operations, 396 paths, 1020 schemas, 46 webhook events.
+- Compatible against v0.148.0.
+- Added operations:
+  - `GET /v1/answering/hours`
+  - `GET /v1/answering/routes`
+  - `GET /v1/answering/routes/{channel}/{destinationId}`
+  - `GET /v1/calls/history`
+  - `GET /v1/calls/history/{id}`
+  - `GET /v1/phone-numbers/{id}/answering`
+  - `GET /v1/whatsapp/numbers/{numberId}/answering`
+  - `POST /v1/answering/preview`
+  - `POST /v1/answering/routes/{channel}/{destinationId}/single`
+  - `PUT /v1/answering/hours`
+  - `PUT /v1/answering/routes/{channel}/{destinationId}`
+
+
 ## v0.148.0
 
 - 512 operations, 387 paths, 982 schemas, 46 webhook events.
