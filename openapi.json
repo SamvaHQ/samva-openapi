@@ -107862,13 +107862,18 @@
           "hostedMailDomain": {
             "type": "string",
             "description": "The organization’s hosted mail domain. Create mailbox addresses on this domain without adding or verifying a custom domain. It may differ from the organization slug."
+          },
+          "hostedMailDomainSendable": {
+            "type": "boolean",
+            "description": "Whether the hosted mail domain is ready to send from. It becomes true once the first mailbox address created on the domain finishes setup. Always false for an API key confined to a namespace, which cannot send from this domain."
           }
         },
         "required": [
           "id",
           "slug",
           "name",
-          "hostedMailDomain"
+          "hostedMailDomain",
+          "hostedMailDomainSendable"
         ],
         "additionalProperties": false
       },

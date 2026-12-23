@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.148.0
+
+- 512 operations, 387 paths, 982 schemas, 46 webhook events.
+- Breaking against v0.147.1.
+- Changed schemas:
+  - `WhoamiOrganization`
+
+
 ## v0.147.1
 
 - 512 operations, 387 paths, 982 schemas, 46 webhook events.
