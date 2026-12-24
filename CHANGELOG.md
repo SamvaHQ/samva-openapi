@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.148.6
+
+- 524 operations, 397 paths, 1029 schemas, 46 webhook events.
+- Compatible against v0.148.5.
+- Added operations:
+  - `GET /v1/approval-requests/{id}/review`
+
+
 ## v0.148.5
 
 - 523 operations, 396 paths, 1021 schemas, 46 webhook events.

@@ -438,6 +438,190 @@
         "summary": "Read an approval request"
       }
     },
+    "/v1/approval-requests/{id}/review": {
+      "get": {
+        "tags": [
+          "Approval requests"
+        ],
+        "operationId": "approvalRequests.review",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/ApprovalRequestId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ApprovalReview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "PaymentRequiredError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequiredError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError | FlagDisabledError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ForbiddenError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FlagDisabledError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError | TemplateSourceError | FromAddressRequiredError | BrandAddressRequiredError | CampaignFooterRequiredError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TemplateSourceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FromAddressRequiredError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrandAddressRequiredError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CampaignFooterRequiredError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "ExternalServiceError | BillingProviderError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ExternalServiceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BillingProviderError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SenderNotReadyError | ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SenderNotReadyError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ServiceUnavailableError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Shows a pending request's campaign sends as they stand now: sender, subject, body, start time and audience. Items cover only the calls that have a review. Resolved for the original OAuth caller, so it fails for the same reasons the send would. Audience estimates are counted now and can differ when the campaign runs. Pass digest as reviewDigest when approving. Returns 409 once the request is no longer pending.",
+        "summary": "Read what an approval request would send"
+      }
+    },
     "/v1/approval-requests/{id}/approve": {
       "post": {
         "tags": [
@@ -510,6 +694,16 @@
               }
             }
           },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
           "422": {
             "description": "ValidationError",
             "content": {
@@ -541,8 +735,41 @@
             }
           }
         },
-        "description": "Only an eligible approver in a signed-in session may approve. Claims a pending request once and rechecks the original OAuth grant and membership before executing the exact calls. If the context changed, the outcome is unavailable and nothing ran. Repeating a decision returns the existing receipt. Check any partial failure with a safe read before retrying.",
-        "summary": "Approve and execute an OAuth tool intent"
+        "description": "Only an eligible approver in a signed-in session may approve. Claims a pending request once and rechecks the original OAuth grant and membership before executing the exact calls. If the context changed, the outcome is unavailable and nothing ran. A request whose review has items needs reviewDigest. When what it would send is no longer what that digest covers, or the digest is missing, this returns 409 with code review_changed, nothing runs and the request stays pending: read the review again. Repeating a decision returns the existing receipt. Check any partial failure with a safe read before retrying.",
+        "summary": "Approve and execute an OAuth tool intent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reviewDigest": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 128,
+                        "x-samva-string-checks": [
+                          {
+                            "id": "effect/schema/isMaxLength",
+                            "payload": {
+                              "maxLength": 128
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The digest of the review the approver read. Required when the review has items."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": false
+        }
       }
     },
     "/v1/approval-requests/connections/{connectionId}/approve-all": {
@@ -638,7 +865,7 @@
             }
           }
         },
-        "description": "Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending. An intent answered in another session during the operation returns unavailable with reason answered.",
+        "description": "Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending, as do requests with a review to read, such as a campaign: open each to approve it. An intent answered in another session during the operation returns unavailable with reason answered.",
         "summary": "Approve pending requests from one OAuth connection"
       }
     },
@@ -92219,7 +92446,8 @@
               "transfer_unconfirmed",
               "publication_changed",
               "request_reused",
-              "answering_rules"
+              "answering_rules",
+              "review_changed"
             ]
           }
         },
@@ -143198,6 +143426,484 @@
         },
         "required": [
           "items"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovalReview": {
+        "type": "object",
+        "properties": {
+          "digest": {
+            "type": "string",
+            "description": "Identifies this version of what would be sent. Pass it as reviewDigest to approve exactly this version."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalReviewItem"
+            }
+          }
+        },
+        "required": [
+          "digest",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovalReviewItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "campaign"
+            ]
+          },
+          "callIndex": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "campaign": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/CampaignId"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "startsAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalReviewEmail"
+              },
+              {
+                "$ref": "#/components/schemas/ApprovalReviewText"
+              }
+            ]
+          },
+          "audience": {
+            "$ref": "#/components/schemas/ApprovalReviewAudience"
+          }
+        },
+        "required": [
+          "kind",
+          "callIndex",
+          "campaign",
+          "startsAt",
+          "message",
+          "audience"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovalReviewAudience": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/TopicId"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "everyone": {
+            "type": "boolean"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/ContactGroupId"
+                },
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "includeTags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludeTags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "contacts": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "eligible": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "excluded": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "unsubscribed",
+                            "not_added",
+                            "blocked",
+                            "suppressed",
+                            "opted_out",
+                            "consent_required",
+                            "unreachable",
+                            "no_identity",
+                            "inactive",
+                            "run_cancelled",
+                            "run_failed",
+                            "missing_merge_field"
+                          ]
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "reason",
+                        "count"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "total",
+                  "eligible",
+                  "excluded"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "topic",
+          "everyone",
+          "groups",
+          "includeTags",
+          "excludeTags",
+          "contacts",
+          "estimate"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovalReviewText": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "sms"
+            ]
+          },
+          "from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "text",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "template": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalReviewTemplate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "placeholders": {
+            "$ref": "#/components/schemas/ApprovalReviewPlaceholders"
+          },
+          "problem": {
+            "$ref": "#/components/schemas/ApprovalReviewProblem"
+          }
+        },
+        "required": [
+          "channel",
+          "from",
+          "text",
+          "buttons",
+          "template",
+          "placeholders",
+          "problem"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovalReviewProblem": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Why the body can't be shown without a recipient, when it can't. The rest of the review still holds."
+      },
+      "ApprovalReviewPlaceholders": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Contact fields the message needs and nothing in the request supplies. Each appears in the message as its name in square brackets and is filled in for every recipient."
+      },
+      "ApprovalReviewTemplate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/TemplateId"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovalReviewEmail": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "email"
+            ]
+          },
+          "from": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "email",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "replyTo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preheader": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Attachment file names."
+          },
+          "template": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalReviewTemplate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "placeholders": {
+            "$ref": "#/components/schemas/ApprovalReviewPlaceholders"
+          },
+          "contactOverrides": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Contact fields that change the message for the contacts that have them. The message shows what every other contact gets."
+          },
+          "problem": {
+            "$ref": "#/components/schemas/ApprovalReviewProblem"
+          }
+        },
+        "required": [
+          "channel",
+          "from",
+          "replyTo",
+          "subject",
+          "preheader",
+          "html",
+          "text",
+          "attachments",
+          "template",
+          "issue",
+          "placeholders",
+          "contactOverrides",
+          "problem"
         ],
         "additionalProperties": false
       },
