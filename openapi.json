@@ -21975,6 +21975,32 @@
             "required": false
           },
           {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "description": "`asc` (default) lists oldest first. `desc` lists newest first, so later pages reach older messages."
+            },
+            "required": false
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sms",
+                "whatsapp",
+                "email"
+              ]
+            },
+            "required": false
+          },
+          {
             "name": "after",
             "in": "query",
             "schema": {
@@ -22078,7 +22104,7 @@
             }
           }
         },
-        "description": "Returns the conversation's message summaries, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a message's content with `GET /v1/messages/{id}/content`.",
+        "description": "Returns the conversation's message summaries, oldest first, or newest first with `order=desc`. Pass `nextCursor` back as `cursor` with the same `order` for the next page; it is null on the last page. A cursor from the other order is rejected. Read a message's content with `GET /v1/messages/{id}/content`.",
         "summary": "List conversation messages",
         "x-samva-scope": "conversations:read"
       }
@@ -25119,7 +25145,7 @@
             }
           }
         },
-        "description": "Records the contact's consent on one channel at one of its addresses and returns the contact. `opted_out` stops every send on that channel to that address until the contact opts back in; `opted_in` is what channels that require opt-in check for. `source` and `capturedAt` say where and when the contact decided; `proof` keeps your evidence. A decision captured before the recorded one is ignored. A change publishes `contact.consent_changed`.",
+        "description": "Records the contact's consent on one channel at one of its addresses and returns the contact. `opted_out` stops every send on that channel to that address until the contact opts back in, except on WhatsApp with the source `whatsapp_marketing_preference`, which stops only marketing templates and is ignored while the whole channel is opted out. `opted_in` is what channels that require opt-in check for. `source` and `capturedAt` say where and when the contact decided; `proof` keeps your evidence. A decision captured before the recorded one is ignored, except that an opt-out of the whole channel replaces a marketing-only stop whenever it was captured. A change publishes `contact.consent_changed`.",
         "summary": "Record contact consent",
         "requestBody": {
           "content": {
@@ -64825,16 +64851,6 @@
                     "anyOf": [
                       {
                         "$ref": "#/components/schemas/IanaTimezone"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "isActive": {
-                    "anyOf": [
-                      {
-                        "type": "boolean"
                       },
                       {
                         "type": "null"
@@ -104904,6 +104920,13 @@
             "type": "boolean",
             "description": "Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`."
           },
+          "undelivered": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxUndeliveredMessage"
+            },
+            "description": "Emails this mailbox sent in the thread that did not reach every recipient, newest first, at most 5. Email that is waiting or being retried is not listed. Absent when there are none."
+          },
           "spam": {
             "$ref": "#/components/schemas/MailboxThreadSpam"
           },
@@ -105320,6 +105343,75 @@
         "required": [
           "reason",
           "source"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxUndeliveredMessage": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "occurredAt": {
+            "type": "string"
+          },
+          "left": {
+            "type": "boolean",
+            "description": "Whether the email was handed over for delivery to at least one recipient. `false` means nobody received it."
+          },
+          "recipientCount": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0,
+            "description": "How many recipients the email was sent to."
+          },
+          "undeliveredCount": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0,
+            "description": "How many of them it did not reach."
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxUndeliveredRecipient"
+            },
+            "description": "The recipients it did not reach, in the order they were addressed. At most 5; `undeliveredCount` counts them all."
+          }
+        },
+        "required": [
+          "messageId",
+          "occurredAt",
+          "left",
+          "recipientCount",
+          "undeliveredCount",
+          "recipients"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxUndeliveredRecipient": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "failed",
+              "bounced"
+            ],
+            "description": "`bounced` when the receiving server refused the email for good. `failed` when it was not sent, or the receiving server never accepted it."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the email did not arrive, as a sentence to show the sender."
+          }
+        },
+        "required": [
+          "address",
+          "status",
+          "reason"
         ],
         "additionalProperties": false
       },
@@ -106243,6 +106335,13 @@
             "type": "boolean",
             "description": "Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`."
           },
+          "undelivered": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxUndeliveredMessage"
+            },
+            "description": "Emails this mailbox sent in the thread that did not reach every recipient, newest first, at most 5. Email that is waiting or being retried is not listed. Absent when there are none."
+          },
           "spam": {
             "$ref": "#/components/schemas/MailboxThreadSpam"
           },
@@ -106498,6 +106597,13 @@
           "hasSentMessage": {
             "type": "boolean",
             "description": "Whether the thread holds a message the mailbox sent. Such a thread lists under `folder=sent` wherever it is filed, unless it is in Trash or Spam. Absent reads as `false`."
+          },
+          "undelivered": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxUndeliveredMessage"
+            },
+            "description": "Emails this mailbox sent in the thread that did not reach every recipient, newest first, at most 5. Email that is waiting or being retried is not listed. Absent when there are none."
           },
           "spam": {
             "$ref": "#/components/schemas/MailboxThreadSpam"
@@ -126204,7 +126310,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200,
-            "description": "Where the consent was captured, such as a form URL or a checkout step.",
+            "description": "Where the consent was captured, such as a form URL or a checkout step. On WhatsApp, `opted_out` with the source `whatsapp_marketing_preference` stops only marketing templates.",
             "x-samva-string-checks": [
               {
                 "id": "effect/schema/isMaxLength",

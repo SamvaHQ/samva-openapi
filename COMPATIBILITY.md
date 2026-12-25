@@ -22,6 +22,14 @@ Each manifest records:
   - `breaking`: an operation, path, schema, webhook event, or field was removed or narrowed, or a
     value became required.
 
+`compatible` describes the document, not every client generated from it:
+
+- Webhook bodies: `@samva/webhooks` accepts a string value it does not list, except where the value
+  tells payload shapes apart. Versions before 0.72.0 reject every unlisted value.
+- API responses: the generated Effect client in `samva` fails to decode a response enum value it does
+  not list. Upgrade it to read new values.
+- Your own client: treat response and webhook enums as open, and keep a default branch.
+
 The classification is conservative: a response or webhook body that gains a required field reads
 as breaking. Each release's changelog entry lists the removed and added operations and webhook
 events, the operations that narrowed, and the changed schemas and webhook events.

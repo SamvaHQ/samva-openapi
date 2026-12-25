@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.150.0
+
+- 524 operations, 397 paths, 1035 schemas, 46 webhook events.
+- Breaking against v0.149.0.
+- Changed operations:
+  - `PATCH /v1/organizations/current`
+
+
 ## v0.149.0
 
 - 524 operations, 397 paths, 1033 schemas, 46 webhook events.
