@@ -77673,7 +77673,7 @@
             }
           }
         },
-        "description": "Updates the fields you name and keeps the rest; `null` clears an optional field. `quoteOriginal` adds or removes the quote of the message a reply draft answers. A draft whose send waits for approval cannot change and conflicts.",
+        "description": "Updates the fields you name and keeps the rest; `null` clears an optional field. `quoteOriginal` adds or removes the quote of the message a reply draft answers. Pass the `revision` you read as `expectedRevision`: if the draft has changed since, nothing is saved and the request conflicts. A draft conflicts while it waits in the Outbox or belongs to an active send action. A connected app's send request that waits for approval has no action yet, so the draft can still change.",
         "summary": "Update a draft",
         "requestBody": {
           "content": {
@@ -102040,6 +102040,19 @@
             "anyOf": [
               {
                 "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expectedRevision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991,
+                "description": "The draft `revision` you read. If the draft has changed since, nothing is saved and the request conflicts."
               },
               {
                 "type": "null"
