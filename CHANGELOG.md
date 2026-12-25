@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.149.0
+
+- 524 operations, 397 paths, 1033 schemas, 46 webhook events.
+- Breaking against v0.148.7.
+- Changed schemas:
+  - `ApprovalReviewItem`
+
+
 ## v0.148.7
 
 - 524 operations, 397 paths, 1029 schemas, 46 webhook events.

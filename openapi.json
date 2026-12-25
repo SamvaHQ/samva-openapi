@@ -434,7 +434,7 @@
             }
           }
         },
-        "description": "Returns the exact calls, requester, decision and typed outcome. Use connectionId unchanged as the id of this OAuth connection’s policy. The original OAuth caller may read its own requests. An eligible approver may also read the request from a signed-in session. Once a pending request expires, its outcome is unavailable with reason expired.",
+        "description": "Returns the exact calls, requester, decision and typed outcome. Use connectionId unchanged as the id of this OAuth connection’s policy. The original OAuth caller may read its own requests. An eligible approver may also read the request from a signed-in session. When that approver can't open every mailbox a call covers, its result leaves out what the mailboxes hold and why the call failed, and says only how a send ended. Once a pending request expires, its outcome is unavailable with reason expired.",
         "summary": "Read an approval request"
       }
     },
@@ -538,7 +538,7 @@
             }
           },
           "422": {
-            "description": "ValidationError | TemplateSourceError | FromAddressRequiredError | BrandAddressRequiredError | CampaignFooterRequiredError",
+            "description": "ValidationError | TemplateSourceError | FromAddressRequiredError | BrandAddressRequiredError | CampaignFooterRequiredError | WhatsAppServiceWindowClosedError",
             "content": {
               "application/json": {
                 "schema": {
@@ -557,6 +557,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/CampaignFooterRequiredError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppServiceWindowClosedError"
                     }
                   ]
                 }
@@ -618,7 +621,7 @@
             }
           }
         },
-        "description": "Shows a pending request's campaign sends as they stand now: sender, subject, body, start time and audience. Items cover only the calls that have a review. Resolved for the original OAuth caller, so it fails for the same reasons the send would. Audience estimates are counted now and can differ when the campaign runs. Pass digest as reviewDigest when approving. Returns 409 once the request is no longer pending.",
+        "description": "Shows what a pending request would send as it stands now: a campaign's sender, message, start time and audience, or a mailbox reply, forward or saved draft with its recipients, body and attachments. Items cover only the calls that have a review. Resolved for the original OAuth caller, so it fails for the same reasons the send would. An approver who can't open the mailbox sees only the outgoing message: any earlier email it includes is left out, and a refusal that could reveal the mailbox's content gives no reason. Audience estimates are counted now and can differ when the campaign runs. Pass digest as reviewDigest when approving. Returns 409 once the request is no longer pending.",
         "summary": "Read what an approval request would send"
       }
     },
@@ -865,7 +868,7 @@
             }
           }
         },
-        "description": "Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending, as do requests with a review to read, such as a campaign: open each to approve it. An intent answered in another session during the operation returns unavailable with reason answered.",
+        "description": "Pass the connectionId from an approval request. Reviews the connection's pending requests in this organization one at a time. Each item carries its own outcome and can include the calls the approver was eligible to review. Requests requiring another approver remain pending, as do requests with a review to read, such as a campaign or a mailbox reply: open each to approve it. An intent answered in another session during the operation returns unavailable with reason answered.",
         "summary": "Approve pending requests from one OAuth connection"
       }
     },
@@ -143450,6 +143453,304 @@
         "additionalProperties": false
       },
       "ApprovalReviewItem": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ApprovalReviewCampaign"
+          },
+          {
+            "$ref": "#/components/schemas/ApprovalReviewMailboxMessage"
+          }
+        ]
+      },
+      "ApprovalReviewMailboxMessage": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mailbox_message"
+            ]
+          },
+          "callIndex": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "reply",
+              "forward"
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalReviewMailboxEmail"
+              },
+              {
+                "$ref": "#/components/schemas/ApprovalReviewMailboxText"
+              }
+            ]
+          },
+          "mailboxReadable": {
+            "type": "boolean",
+            "description": "Whether you can open the mailbox this sends from. When false, the review shows only the message."
+          },
+          "answeredAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When someone last answered the conversation after this request was made. Null when nobody has, and always null when `mailboxReadable` is false."
+          }
+        },
+        "required": [
+          "kind",
+          "callIndex",
+          "action",
+          "message",
+          "mailboxReadable",
+          "answeredAt"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovalReviewMailboxText": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "sms"
+            ]
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "text",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "template": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalReviewTemplate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "channel",
+          "from",
+          "to",
+          "text",
+          "buttons",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovalReviewTemplate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/TemplateId"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovalReviewMailboxEmail": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "email"
+            ]
+          },
+          "from": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "email",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "replyTo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "type": "string"
+          },
+          "html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "filename": {
+                  "type": "string"
+                },
+                "contentType": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "filename",
+                "contentType",
+                "size"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "earlierEmail": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "quoted",
+                      "forwarded"
+                    ]
+                  },
+                  "shown": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "shown"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The earlier email the message quotes or forwards, if any. When `shown` is false, you can't open its mailbox, so `html` and `text` leave it out. It is still sent."
+          }
+        },
+        "required": [
+          "channel",
+          "from",
+          "to",
+          "cc",
+          "bcc",
+          "replyTo",
+          "subject",
+          "html",
+          "text",
+          "attachments",
+          "earlierEmail"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovalReviewCampaign": {
         "type": "object",
         "properties": {
           "kind": {
@@ -143754,22 +144055,6 @@
           "type": "string"
         },
         "description": "Contact fields the message needs and nothing in the request supplies. Each appears in the message as its name in square brackets and is filled in for every recipient."
-      },
-      "ApprovalReviewTemplate": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/TemplateId"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ],
-        "additionalProperties": false
       },
       "ApprovalReviewEmail": {
         "type": "object",
