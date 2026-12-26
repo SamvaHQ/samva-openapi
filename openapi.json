@@ -1678,7 +1678,7 @@
             }
           }
         },
-        "description": "Ordered sends and their attempts return 409 to preserve delivery and accounting evidence.",
+        "description": "The message is gone when the call returns. Samva then erases the email source, bodies, and attachments stored for it in the background. Files in your media library are kept: the ones you uploaded and attached by `mediaId`, because other messages can use them, and the copies Samva makes when a forwarding rule forwards a large attachment. Media received over WhatsApp is kept too. Ordered sends and their attempts return 409 to preserve delivery and accounting evidence.",
         "summary": "Delete a message",
         "x-samva-scope": "messages:delete"
       }
