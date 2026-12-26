@@ -66220,7 +66220,7 @@
             }
           }
         },
-        "description": "Starts an owner-authorized organization deletion operation, confirming the organization name in the request. Repeating the same request with the same Idempotency-Key returns the existing organization-scoped operation.",
+        "description": "Starts an owner-authorized organization deletion operation, confirming the organization name in the request. Deleting the last organization on a billing account ends its paid plan at the close of the current billing period. Repeating the same request with the same Idempotency-Key returns the existing organization-scoped operation.",
         "summary": "Delete the current organization",
         "requestBody": {
           "content": {
