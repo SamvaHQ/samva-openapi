@@ -434,7 +434,7 @@
             }
           }
         },
-        "description": "Returns the exact calls, requester, decision and typed outcome. Use connectionId unchanged as the id of this OAuth connection’s policy. The original OAuth caller may read its own requests. An eligible approver may also read the request from a signed-in session. When that approver can't open every mailbox a call covers, its result leaves out what the mailboxes hold and why the call failed, and says only how a send ended. Once a pending request expires, its outcome is unavailable with reason expired.",
+        "description": "Returns the exact calls, requester, decision and typed outcome. Use connectionId unchanged as the id of this OAuth connection’s policy. The original OAuth caller may read its own requests. An eligible approver may also read the request from a signed-in session. Results follow the reader's current mailbox access. When the reader can't open every mailbox a call covers, its result leaves out what the mailboxes hold and why the call failed, and says only that it ran or failed, or how a send ended. A member's own answers, such as their filters, stay hidden from everyone else. A hidden result is not a reason to repeat a call: one that failed may still have taken effect. Once a pending request expires, its outcome is unavailable with reason expired.",
         "summary": "Read an approval request"
       }
     },
