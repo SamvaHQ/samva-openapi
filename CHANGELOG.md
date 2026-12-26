@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.152.0
+
+- 524 operations, 397 paths, 1033 schemas, 46 webhook events.
+- Breaking against v0.151.5.
+- Removed operations:
+  - `POST /v1/agents/{id}/continue-on-standard`
+- Added operations:
+  - `POST /v1/agents/{id}/continue-on-auto`
+- Changed schemas:
+  - `AgentModel`
+  - `AgentModelCatalog`
+  - `AgentModelChoice`
+  - `AgentModelFallback`
+  - `AgentModelOption`
+  - `CreateAgentPayload`
+  - `ModelFallbackReason`
+
+
 ## v0.151.5
 
 - 524 operations, 397 paths, 1035 schemas, 46 webhook events.
