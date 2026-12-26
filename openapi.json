@@ -12366,7 +12366,8 @@
                 "type": "object",
                 "properties": {
                   "domain": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Ignored. The lookup uses the stored name of the domain the path names."
                   }
                 },
                 "required": [
@@ -12973,7 +12974,8 @@
                       {
                         "type": "null"
                       }
-                    ]
+                    ],
+                    "description": "The exact recipient addresses to accept while catch-all is off. Omission keeps the saved addresses; an empty list clears them."
                   }
                 },
                 "additionalProperties": false
@@ -16293,7 +16295,7 @@
             }
           }
         },
-        "description": "Updates a domain's catch-all webhook endpoint or unknown-address mailbox without disabling catch-all. The mailbox must be active, in the same organization, and have an email address on the domain. Omitted fields stay unchanged. `endpointId: null` removes the webhook endpoint, so unknown addresses reach the configured unknown-address mailbox or are dropped without a bounce when none is set. A webhook endpoint takes precedence over the unknown-address setting.",
+        "description": "Updates a domain's catch-all webhook endpoint or unknown-address mailbox without disabling catch-all. The mailbox must be active, in the same organization, and have an email address on the domain. For a namespace's domain it must also be in that namespace. Omitted fields stay unchanged. `endpointId: null` removes the webhook endpoint, so unknown addresses reach the configured unknown-address mailbox or are dropped without a bounce when none is set. A webhook endpoint takes precedence over the unknown-address setting.",
         "summary": "Update catch-all configuration",
         "requestBody": {
           "content": {
@@ -16330,7 +16332,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "An active mailbox in this organization with an email address on this domain. Receives unknown addresses only when catch-all has no webhook endpoint. Null drops unknown addresses without a bounce; omission leaves the setting unchanged."
+                    "description": "An active mailbox in this organization with an email address on this domain. For a namespace's domain, the mailbox must be in that namespace. Receives unknown addresses only when catch-all has no webhook endpoint. Null drops unknown addresses without a bounce; omission leaves the setting unchanged."
                   }
                 },
                 "required": [
