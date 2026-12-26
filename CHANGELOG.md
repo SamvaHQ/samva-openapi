@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.151.0
+
+- 524 operations, 397 paths, 1035 schemas, 46 webhook events.
+- Breaking against v0.150.2.
+- Changed operations:
+  - `GET /v1/mailboxes/threads`
+  - `GET /v1/mailboxes/{id}/threads`
+
+
 ## v0.150.2
 
 - 524 operations, 397 paths, 1035 schemas, 46 webhook events.

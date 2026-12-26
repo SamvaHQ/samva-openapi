@@ -71528,7 +71528,8 @@
             "name": "recipient",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "description": "Threads with a message to this address, or delivered to it. A whole address matches exactly. Other text matches part of the address."
             },
             "required": false
           },
@@ -71547,6 +71548,40 @@
                   }
                 }
               ]
+            },
+            "required": false
+          },
+          {
+            "name": "subject",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Threads with an email whose subject contains this text, ignoring case."
+            },
+            "required": false
+          },
+          {
+            "name": "hasAttachment",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "description": "true: threads with a received or sent message that has an attached file. false: threads without one. Images shown in the body do not count."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "labelName",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Threads carrying a label with this name or slug, ignoring case, whichever mailbox it belongs to."
             },
             "required": false
           },
@@ -71860,7 +71895,8 @@
             "name": "recipient",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "description": "Threads with a message to this address, or delivered to it. A whole address matches exactly. Other text matches part of the address."
             },
             "required": false
           },
@@ -71879,6 +71915,40 @@
                   }
                 }
               ]
+            },
+            "required": false
+          },
+          {
+            "name": "subject",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Threads with an email whose subject contains this text, ignoring case."
+            },
+            "required": false
+          },
+          {
+            "name": "hasAttachment",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "description": "true: threads with a received or sent message that has an attached file. false: threads without one. Images shown in the body do not count."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "labelName",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Threads carrying a label with this name or slug, ignoring case, whichever mailbox it belongs to."
             },
             "required": false
           },
@@ -79392,7 +79462,16 @@
           "Mailboxes"
         ],
         "operationId": "mailboxes.countSplits",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "timeZone",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TimeZone"
+            },
+            "required": false
+          }
+        ],
         "security": [
           {
             "apiKey": []
@@ -103726,6 +103805,10 @@
               "sms"
             ]
           },
+          "failureReason": {
+            "type": "string",
+            "description": "Why an outbound reply failed, as a sentence for the sender. Absent while delivery is pending or being retried."
+          },
           "to": {
             "type": "array",
             "items": {
@@ -104085,8 +104168,13 @@
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
+                "contentId": {
+                  "type": "string",
+                  "description": "The MIME Content-ID without angle brackets. Match cid: URLs within this message only."
+                },
                 "isInline": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "True when the body references this file as an embedded image."
                 }
               },
               "required": [
@@ -153199,6 +153287,12 @@
                   "data": {
                     "type": "object",
                     "properties": {
+                      "duplicateBounce": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      },
                       "mailboxId": {
                         "type": "string",
                         "pattern": "^mbx_[0-9a-hjkmnp-tv-z]{16,24}$"
