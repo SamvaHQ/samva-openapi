@@ -12225,7 +12225,7 @@
             }
           }
         },
-        "description": "Permanently deletes a sending domain from the organization. Removal is asynchronous: a `200` means its teardown was accepted. The domain stays listed with `deleting: true` and sends nothing until teardown finishes, then reads as `404`. A repeat call while teardown runs answers `200` again; once it finishes, a `404` means the domain is gone.",
+        "description": "Permanently deletes a sending domain from the organization. Answers `409` while any mailbox, paused ones included, has an address on the domain. Removal is asynchronous: a `200` means its teardown was accepted. The domain stays listed with `deleting: true` and sends nothing until teardown finishes, then reads as `404`. A repeat call while teardown runs answers `200` again; once it finishes, a `404` means the domain is gone.",
         "summary": "Remove a sending domain",
         "x-samva-scope": "domains:delete"
       }
