@@ -78778,7 +78778,7 @@
             }
           }
         },
-        "description": "Returns exactly what a Samva reviewer would see of a stopped email: its masked text and a few facts, never an address or the subject. `version` names this preview, and asking for the review carries it back. Nothing is shared by reading it. Only the signed-in owner of the personal mailbox may do this; every API key, agent and other member is rejected with `403`.",
+        "description": "Returns the masked text and facts you can share with a Samva reviewer about a stopped email. The preview includes a recipient count but no separate address or subject fields. Check the text before sharing it. Links and quoted replies can still contain email addresses or parts of the subject. Only the signed-in owner of the personal mailbox can open this preview. Opening it shares nothing with a reviewer. To request a review, send back the preview's `version`.",
         "summary": "Preview a review request",
         "x-samva-scope": "mailboxes:manage"
       },
