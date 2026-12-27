@@ -78549,6 +78549,752 @@
         "x-samva-scope": "mailboxes:read or mailboxes:send"
       }
     },
+    "/v1/mailboxes/{id}/sending-status": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.getSendingStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxSendingStatus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxSendingStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns whether Samva stopped new email from the mailbox, whether sending is paused for the organization, and the emails Samva's automatic check stopped: every open one, then the latest others. Each names its action, message and thread, its `state` and the `actions` its owner can take.",
+        "summary": "Get a mailbox's sending status",
+        "x-samva-scope": "mailboxes:read"
+      }
+    },
+    "/v1/mailboxes/{id}/actions/{actionId}/review": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.previewSendReview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true
+          },
+          {
+            "name": "actionId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxActionId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxReviewPreview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxReviewPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns exactly what a Samva reviewer would see of a stopped email: its masked text and a few facts, never an address or the subject. `version` names this preview, and asking for the review carries it back. Nothing is shared by reading it. Only the signed-in owner of the personal mailbox may do this; every API key, agent and other member is rejected with `403`.",
+        "summary": "Preview a review request",
+        "x-samva-scope": "mailboxes:manage"
+      },
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.requestSendReview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true
+          },
+          {
+            "name": "actionId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxActionId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxSendReceipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxSendReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Shares the previewed text and facts with Samva's reviewers and asks for a decision. `version` must be the preview's. When the preview has changed since, the request is refused with `409` and `resource: MailboxReviewPreview`, and nothing is shared. A mailbox has one open request at a time, and an email can be reviewed once. Only the signed-in owner of the personal mailbox may do this; every API key, agent and other member is rejected with `403`.",
+        "summary": "Request a review of a stopped email",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestMailboxReviewPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "mailboxes:manage"
+      }
+    },
+    "/v1/mailboxes/{id}/actions/{actionId}/review/withdraw": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.withdrawSendReview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true
+          },
+          {
+            "name": "actionId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxActionId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxSendReceipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxSendReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Ends an open review request and erases the shared text. The email stays unsent and cannot be sent for review again. Only the signed-in owner of the personal mailbox may do this; every API key, agent and other member is rejected with `403`.",
+        "summary": "Withdraw a review request",
+        "x-samva-scope": "mailboxes:manage"
+      }
+    },
+    "/v1/mailboxes/{id}/actions/{actionId}/review/edit": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.editStoppedSend",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true
+          },
+          {
+            "name": "actionId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxActionId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "EditedMailboxSend",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditedMailboxSend"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Reopens a stopped email as a new draft with its recipients, attachments, quote and thread, and closes the stopped email. Repeating the call answers the same draft. An automatic forward has nothing to edit. Only the signed-in owner of the personal mailbox may do this; every API key, agent and other member is rejected with `403`.",
+        "summary": "Edit a stopped email",
+        "x-samva-scope": "mailboxes:manage"
+      }
+    },
+    "/v1/mailboxes/{id}/actions/{actionId}/review/dismiss": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.dismissStoppedSend",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true
+          },
+          {
+            "name": "actionId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxActionId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxSendReceipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxSendReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Closes a stopped email that has nothing to edit, such as an automatic forward. It stays unsent and its text is erased. Only the signed-in owner of the personal mailbox may do this; every API key, agent and other member is rejected with `403`.",
+        "summary": "Dismiss a stopped email",
+        "x-samva-scope": "mailboxes:manage"
+      }
+    },
     "/v1/mailboxes/{id}/actions/{actionId}/cancel": {
       "post": {
         "tags": [
@@ -99513,6 +100259,16 @@
               }
             ]
           },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxSendReview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "retryEligible": {
             "type": "boolean"
           },
@@ -99828,6 +100584,91 @@
         "pattern": "^pdec_[0-9a-hjkmnp-tv-z]{16,24}$",
         "x-samva-brand": "PolicyDecisionId"
       },
+      "MailboxSendReview": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "requestable",
+              "copyUnavailable",
+              "anotherRequestOpen",
+              "contentRejected",
+              "requested",
+              "approved",
+              "approvedPaused",
+              "sent",
+              "sendFailed",
+              "rejected",
+              "expired",
+              "withdrawn",
+              "edited",
+              "dismissed",
+              "ended",
+              "unknown"
+            ]
+          },
+          "automaticForward": {
+            "type": "boolean"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "edit",
+                "request",
+                "withdraw",
+                "dismiss"
+              ]
+            }
+          },
+          "closesAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "openRequestActionId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxActionId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replacementDraftId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxDraftId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "automaticForward",
+          "actions",
+          "closesAt",
+          "openRequestActionId",
+          "replacementDraftId"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxDraftId": {
+        "type": "string",
+        "pattern": "^mdraft_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "MailboxDraftId"
+      },
       "MailboxSendOutcome": {
         "type": "object",
         "properties": {
@@ -100142,11 +100983,6 @@
         "type": "string",
         "pattern": "^tpc_[0-9a-hjkmnp-tv-z]{16,24}$",
         "x-samva-brand": "TopicId"
-      },
-      "MailboxDraftId": {
-        "type": "string",
-        "pattern": "^mdraft_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "MailboxDraftId"
       },
       "MailboxAction": {
         "anyOf": [
@@ -101537,6 +102373,16 @@
               }
             ]
           },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxSendReview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "retryEligible": {
             "type": "boolean"
           },
@@ -101577,16 +102423,106 @@
         ],
         "additionalProperties": false
       },
-      "MailboxActionPage": {
+      "EditedMailboxSend": {
         "type": "object",
         "properties": {
-          "items": {
+          "draft": {
+            "$ref": "#/components/schemas/MailboxDraft"
+          },
+          "send": {
+            "$ref": "#/components/schemas/MailboxSendReceipt"
+          }
+        },
+        "required": [
+          "draft",
+          "send"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxDraft": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/MailboxEmailDraft"
+          },
+          {
+            "$ref": "#/components/schemas/MailboxChatDraft"
+          }
+        ]
+      },
+      "MailboxChatDraft": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MailboxDraftId"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "sms"
+            ]
+          },
+          "threadId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxThreadId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inReplyToMessageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/MailboxDraftState"
+          },
+          "lockedByActionId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxActionId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MailboxAction"
+              "type": "string"
             }
           },
-          "nextCursor": {
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "text": {
             "anyOf": [
               {
                 "type": "string"
@@ -101598,10 +102534,28 @@
           }
         },
         "required": [
-          "items",
-          "nextCursor"
+          "id",
+          "channel",
+          "threadId",
+          "inReplyToMessageId",
+          "state",
+          "lockedByActionId",
+          "to",
+          "subject",
+          "createdAt",
+          "updatedAt",
+          "revision",
+          "text"
         ],
         "additionalProperties": false
+      },
+      "MailboxDraftState": {
+        "type": "string",
+        "enum": [
+          "saved",
+          "locked",
+          "sent"
+        ]
       },
       "MailboxEmailDraft": {
         "type": "object",
@@ -101858,13 +102812,164 @@
         ],
         "additionalProperties": false
       },
-      "MailboxDraftState": {
-        "type": "string",
-        "enum": [
-          "saved",
-          "locked",
-          "sent"
-        ]
+      "RequestMailboxReviewPayload": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxReviewPreview": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "text": {
+            "type": "string"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/MailboxReviewFacts"
+          }
+        },
+        "required": [
+          "version",
+          "text",
+          "facts"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxReviewFacts": {
+        "type": "object",
+        "properties": {
+          "recipients": {
+            "type": "number"
+          },
+          "priorContact": {
+            "type": "string",
+            "enum": [
+              "all",
+              "some",
+              "none",
+              "unknown"
+            ]
+          },
+          "organizationAgeDays": {
+            "type": "number"
+          },
+          "earlierFlags": {
+            "type": "number"
+          },
+          "attachments": {
+            "type": "boolean"
+          },
+          "linkDomains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "recipients",
+          "priorContact",
+          "organizationAgeDays",
+          "earlierFlags",
+          "attachments",
+          "linkDomains"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxSendingStatus": {
+        "type": "object",
+        "properties": {
+          "mailboxStopped": {
+            "type": "boolean"
+          },
+          "organizationPaused": {
+            "type": "boolean"
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxReviewedSend"
+            }
+          }
+        },
+        "required": [
+          "mailboxStopped",
+          "organizationPaused",
+          "reviews"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxReviewedSend": {
+        "type": "object",
+        "properties": {
+          "actionId": {
+            "$ref": "#/components/schemas/MailboxActionId"
+          },
+          "messageId": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "threadId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxThreadId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latestInThread": {
+            "type": "boolean"
+          },
+          "review": {
+            "$ref": "#/components/schemas/MailboxSendReview"
+          }
+        },
+        "required": [
+          "actionId",
+          "messageId",
+          "threadId",
+          "latestInThread",
+          "review"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxActionPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxAction"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
       },
       "ChangeMailboxDraftSenderPayload": {
         "type": "object",
@@ -101885,116 +102990,6 @@
           "targetMailboxId",
           "endpointId",
           "expectedRevision"
-        ],
-        "additionalProperties": false
-      },
-      "MailboxDraft": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/MailboxEmailDraft"
-          },
-          {
-            "$ref": "#/components/schemas/MailboxChatDraft"
-          }
-        ]
-      },
-      "MailboxChatDraft": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/MailboxDraftId"
-          },
-          "channel": {
-            "type": "string",
-            "enum": [
-              "whatsapp",
-              "sms"
-            ]
-          },
-          "threadId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MailboxThreadId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "inReplyToMessageId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MessageId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "state": {
-            "$ref": "#/components/schemas/MailboxDraftState"
-          },
-          "lockedByActionId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MailboxActionId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "to": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "subject": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "createdAt": {
-            "type": "string"
-          },
-          "updatedAt": {
-            "type": "string"
-          },
-          "revision": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991
-          },
-          "text": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "channel",
-          "threadId",
-          "inReplyToMessageId",
-          "state",
-          "lockedByActionId",
-          "to",
-          "subject",
-          "createdAt",
-          "updatedAt",
-          "revision",
-          "text"
         ],
         "additionalProperties": false
       },

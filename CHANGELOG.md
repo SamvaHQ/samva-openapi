@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.152.1
+
+- 530 operations, 402 paths, 1040 schemas, 46 webhook events.
+- Compatible against v0.152.0.
+- Added operations:
+  - `GET /v1/mailboxes/{id}/actions/{actionId}/review`
+  - `GET /v1/mailboxes/{id}/sending-status`
+  - `POST /v1/mailboxes/{id}/actions/{actionId}/review`
+  - `POST /v1/mailboxes/{id}/actions/{actionId}/review/dismiss`
+  - `POST /v1/mailboxes/{id}/actions/{actionId}/review/edit`
+  - `POST /v1/mailboxes/{id}/actions/{actionId}/review/withdraw`
+
+
 ## v0.152.0
 
 - 524 operations, 397 paths, 1033 schemas, 46 webhook events.
