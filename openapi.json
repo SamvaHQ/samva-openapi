@@ -8166,7 +8166,7 @@
             }
           },
           "422": {
-            "description": "TemplateSourceError | ValidationError",
+            "description": "TemplateSourceError | ValidationError | FromAddressRequiredError | BrandAddressRequiredError | CampaignFooterRequiredError",
             "content": {
               "application/json": {
                 "schema": {
@@ -8176,6 +8176,15 @@
                     },
                     {
                       "$ref": "#/components/schemas/ValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FromAddressRequiredError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrandAddressRequiredError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CampaignFooterRequiredError"
                     }
                   ]
                 }
@@ -8192,12 +8201,29 @@
               }
             }
           },
-          "503": {
-            "description": "ServiceUnavailableError",
+          "502": {
+            "description": "ExternalServiceError",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceUnavailableError"
+                  "$ref": "#/components/schemas/ExternalServiceError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ServiceUnavailableError | SenderNotReadyError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ServiceUnavailableError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SenderNotReadyError"
+                    }
+                  ]
                 }
               }
             }
@@ -8213,13 +8239,13 @@
             }
           }
         },
-        "description": "Renders draft email content using the selected contact's fields and declared templateData fallbacks. Creates no campaign run or message. Omit contactId to preview the fallback data alone.",
+        "description": "Renders email content using the selected contact's fields and declared templateData fallbacks. Pass campaignId to render a saved campaign as a run scheduled now would send it (a scheduled service announcement renders exactly what its run sends), or content and audience to render a draft. Creates no campaign run, message or contact. Omit contactId to preview the fallback data alone. A service audience takes no contactId: everyone gets the same email, shown as it is sent, with its footer.",
         "summary": "Preview a campaign email",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CampaignComposition"
+                "$ref": "#/components/schemas/CampaignCompositionInput"
               }
             }
           },
@@ -8412,19 +8438,144 @@
             }
           }
         },
-        "description": "Sends one rendered draft email to the authenticated actor's email address, using optional contactId only for personalization. Creates no campaign run. Normal sending permissions, billing, and delivery policies apply.",
+        "description": "Sends one real email to the authenticated actor's email address, using optional contactId only for personalization. Pass campaignId to send a saved campaign's content as a run scheduled now would send it (a scheduled service announcement sends exactly what its run sends), or content and audience to send a draft. Creates no campaign run and reaches none of its recipients. Normal sending permissions, billing, and delivery policies apply. A service audience also needs announcements:send.",
         "summary": "Send a campaign test",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CampaignComposition"
+                "$ref": "#/components/schemas/CampaignCompositionInput"
               }
             }
           },
           "required": true
         },
         "x-samva-scope": "messages:create"
+      }
+    },
+    "/v1/campaigns/estimate-audience": {
+      "post": {
+        "tags": [
+          "Campaigns"
+        ],
+        "operationId": "campaigns.estimateAudience",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CampaignAudienceEstimate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignAudienceEstimate"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Counts who a service announcement draft would reach now and who it would skip, by reason. Returns no addresses or references. The run checks again before each email, so its counts can differ: new blocks and exclusions lower them, and a temporary block that expires raises them. Estimates of topic audiences are available in the dashboard only.",
+        "summary": "Estimate a campaign audience",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "audience": {
+                    "$ref": "#/components/schemas/CampaignEstimateAudience"
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "email"
+                    ]
+                  }
+                },
+                "required": [
+                  "audience",
+                  "channel"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "messages:read contacts:read"
       }
     },
     "/v1/campaigns": {
@@ -8507,12 +8658,32 @@
               }
             }
           },
-          "422": {
-            "description": "ValidationError",
+          "409": {
+            "description": "ConflictError",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError | FromAddressRequiredError | TemplateSourceError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FromAddressRequiredError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TemplateSourceError"
+                    }
+                  ]
                 }
               }
             }
@@ -8537,6 +8708,23 @@
               }
             }
           },
+          "503": {
+            "description": "SenderNotReadyError | ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SenderNotReadyError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ServiceUnavailableError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "504": {
             "description": "GatewayTimeoutError",
             "content": {
@@ -8548,7 +8736,7 @@
             }
           }
         },
-        "description": "Creates an email campaign draft for the given audience and content, returning the created campaign.",
+        "description": "Creates an email campaign draft for the given audience and content, returning the created campaign. An audience with kind \"service\" names the account holders who need a necessary, non-promotional notice. It requires announcements:send, sends whatever their topic subscriptions say, and still honors every delivery block. Its revision is used once: repeating the same request returns the original campaign, and any changed content, policy or recipient fails with ConflictError, whose id is that campaign.",
         "summary": "Create a campaign",
         "requestBody": {
           "content": {
@@ -8580,7 +8768,7 @@
                     "$ref": "#/components/schemas/CampaignContentInput"
                   },
                   "audience": {
-                    "$ref": "#/components/schemas/CampaignAudience"
+                    "$ref": "#/components/schemas/CampaignAudienceInput"
                   },
                   "policy": {
                     "anyOf": [
@@ -8622,6 +8810,32 @@
                 "draft",
                 "archived"
               ]
+            },
+            "required": false
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CampaignServiceRevision"
+                }
+              ],
+              "description": "Only the service announcement created with this revision. A revision is unique in its namespace, so name the namespace too when several use the same one."
+            },
+            "required": false
+          },
+          {
+            "name": "namespaceId",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/NamespaceId"
+                }
+              ],
+              "description": "Only service announcements in this namespace."
             },
             "required": false
           },
@@ -8729,7 +8943,7 @@
             }
           }
         },
-        "description": "Returns the organization's campaigns, newest first, optionally filtered by status. Each row carries `series`, the last 14 days of daily email sends the campaign produced, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+        "description": "Returns the organization's campaigns, newest first, optionally filtered by status, or by the revision and namespace of a service announcement. Each row carries `series`, the last 14 days of daily email sends the campaign produced, oldest first. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
         "summary": "List campaigns",
         "x-samva-scope": "messages:read"
       }
@@ -8960,7 +9174,7 @@
             }
           }
         },
-        "description": "Updates the name, content, audience, or policy of a campaign draft.",
+        "description": "Updates the name, content, audience, or policy of a campaign draft. Only the name of a service announcement can change; create a new revision to correct anything else.",
         "summary": "Update a campaign",
         "requestBody": {
           "content": {
@@ -9000,7 +9214,7 @@
                   "audience": {
                     "anyOf": [
                       {
-                        "$ref": "#/components/schemas/CampaignAudience"
+                        "$ref": "#/components/schemas/CampaignTopicAudience"
                       },
                       {
                         "type": "null"
@@ -9343,7 +9557,7 @@
             }
           }
         },
-        "description": "Schedules an email campaign run at the absolute ISO-8601 instant in scheduledFor, or immediately when omitted. The optional Idempotency-Key header is scoped to the organization and replays return the original run. Scheduling refuses with ValidationError when the sending namespace has no sending setup: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError; retry after setup finishes. An email campaign must carry the brand footer: it is refused with CampaignFooterRequiredError when its footer is off and its template renders no BrandFooter, and with BrandAddressRequiredError when a brand that signs it off has no postal address.",
+        "description": "Schedules an email campaign run at the absolute ISO-8601 instant in scheduledFor, or immediately when omitted. The optional Idempotency-Key header is scoped to the organization and replays return the original run. A service announcement runs once: repeating the call with the same scheduledFor, or again without one, returns that run at any later time and with any key, and a different scheduledFor fails with ConflictError. Scheduling refuses with ValidationError when the sending namespace has no sending setup: share the sender domain with namespaces, or use a sender owned by that namespace. Sending setup that has stopped after failure returns ValidationError; restart or reconcile the domain's sending setup. Setup still in progress returns ConflictError; retry after setup finishes. An email campaign must carry the brand footer: it is refused with CampaignFooterRequiredError when its footer is off and its template renders no BrandFooter, and with BrandAddressRequiredError when a brand that signs it off has no postal address.",
         "summary": "Schedule a campaign run",
         "requestBody": {
           "content": {
@@ -9520,6 +9734,124 @@
         "description": "Returns a campaign's runs, newest first, optionally filtered by status. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
         "summary": "List campaign runs",
         "x-samva-scope": "messages:read"
+      }
+    },
+    "/v1/campaigns/{id}/exclusions": {
+      "post": {
+        "tags": [
+          "Campaigns"
+        ],
+        "operationId": "campaigns.excludeRecipients",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/CampaignId"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CampaignExclusionResult",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignExclusionResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Permanently removes recipients from a service announcement, by your reference or by email address. It works before and during the run, and stops every email Samva has not yet accepted. Excluding one of several recipients that share an address excludes the address. Repeating the call is safe, and nobody can be added back.",
+        "summary": "Exclude service announcement recipients",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExcludeCampaignRecipients"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "messages:update"
       }
     },
     "/v1/campaigns/{id}/runs/{runId}": {
@@ -9749,7 +10081,7 @@
             }
           }
         },
-        "description": "Returns delivery outcomes, topic unsubscribes, replies, and skip reasons for an email campaign run. Non-email runs return 404. Namespace-scoped reads require an existing audience topic in that namespace. Opens and clicks are directional counts of unique recipients excluding machine events, not exact measurements.",
+        "description": "Returns delivery outcomes, topic unsubscribes, replies, and skip reasons for an email campaign run. Non-email runs return 404. Namespace-scoped reads require an existing audience topic, or a service audience, in that namespace. Opens and clicks are directional counts of unique recipients excluding machine events, not exact measurements.",
         "summary": "Get a campaign run report",
         "x-samva-scope": "messages:read"
       }
@@ -9912,6 +10244,22 @@
               "$ref": "#/components/schemas/CampaignRunId"
             },
             "required": true
+          },
+          {
+            "name": "continuePilot",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set to true to send the rest of a service announcement whose pilot is waiting for review. Refused for any other pause."
+            },
+            "required": false
           }
         ],
         "security": [
@@ -10038,7 +10386,7 @@
             }
           }
         },
-        "description": "Resumes a paused campaign run and returns the updated run. Campaigns need a paid plan: on Free this is refused with PaymentRequiredError.",
+        "description": "Resumes a paused campaign run and returns the updated run. A service announcement needs announcements:send, and one held for `pilot_review` resumes only with continuePilot=true, which sends to everyone left. Campaigns need a paid plan: on Free this is refused with PaymentRequiredError.",
         "summary": "Resume a campaign run",
         "x-samva-scope": "messages:create"
       }
@@ -10331,7 +10679,7 @@
             }
           }
         },
-        "description": "Returns a campaign run's recipients in the order the run admitted them, optionally filtered by status. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+        "description": "Returns a campaign run's recipients in the order the run admitted them, optionally filtered by status. `status` is what Samva did with the recipient, and `delivery` is what the mail provider has reported about its email since. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
         "summary": "List campaign recipients",
         "x-samva-scope": "messages:read"
       }
@@ -110534,7 +110882,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Confines the key to one namespace: it reaches only that namespace's domains, senders, numbers, mailboxes, contacts, templates, and messages, never organization-level ones, and only endpoints that confine to a namespace (others answer 403). It holds grants only on `mailboxes`, `messages`, `email`, `domains`, `contacts`, and `templates`. A key scoped to listed mailboxes holds mailbox access only."
+                "description": "Confines the key to one namespace: it reaches only that namespace's domains, senders, numbers, mailboxes, contacts, templates, and messages, never organization-level ones, and only endpoints that confine to a namespace (others answer 403). It holds grants only on `mailboxes`, `messages`, `announcements`, `email`, `domains`, `contacts`, and `templates`. A key scoped to listed mailboxes holds mailbox access only."
               }
             },
             "required": [
@@ -110603,6 +110951,20 @@
         "type": "object",
         "properties": {
           "messages": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "write"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "announcements": {
             "anyOf": [
               {
                 "type": "string",
@@ -116395,6 +116757,16 @@
                 "type": "null"
               }
             ]
+          },
+          "holdReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -116407,7 +116779,8 @@
           "failedCount",
           "skippedCount",
           "pendingCount",
-          "estimatedCompletionAt"
+          "estimatedCompletionAt",
+          "holdReason"
         ],
         "additionalProperties": false
       },
@@ -133067,7 +133440,24 @@
                   "$ref": "#/components/schemas/CampaignRunId"
                 },
                 "contactId": {
-                  "$ref": "#/components/schemas/ContactId"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ContactId"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reference": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "contact": {
                   "anyOf": [
@@ -133125,13 +133515,39 @@
                         "inactive",
                         "run_cancelled",
                         "run_failed",
-                        "missing_merge_field"
+                        "missing_merge_field",
+                        "duplicate",
+                        "invalid_address",
+                        "excluded"
                       ]
                     },
                     {
                       "type": "null"
                     }
                   ]
+                },
+                "duplicateOf": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "delivery": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CampaignRecipientDelivery"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "contactDetails": {
+                  "$ref": "#/components/schemas/CampaignRecipientContactDetails"
                 },
                 "createdAt": {
                   "type": "string"
@@ -133144,11 +133560,15 @@
                 "id",
                 "runId",
                 "contactId",
+                "reference",
                 "contact",
                 "status",
                 "messageId",
                 "failureReason",
                 "skippedReason",
+                "duplicateOf",
+                "delivery",
+                "contactDetails",
                 "createdAt",
                 "updatedAt"
               ],
@@ -133169,6 +133589,55 @@
         "required": [
           "items",
           "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "CampaignRecipientContactDetails": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "applied",
+              "conflict",
+              "forbidden"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "CampaignRecipientDelivery": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "unknown",
+              "delivered",
+              "soft_bounce",
+              "hard_bounce",
+              "complaint",
+              "failed"
+            ],
+            "description": "`pending`: not handed to the mail provider yet. `unknown`: handed over, with no report yet. `delivered`, `soft_bounce`, `hard_bounce` and `complaint` are what the provider reported; a bounce or complaint can arrive after a delivery and replaces it. `failed`: it could not be delivered for another reason."
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the reported outcome happened; null while pending or unknown."
+          }
+        },
+        "required": [
+          "outcome",
+          "at"
         ],
         "additionalProperties": false
       },
@@ -133327,6 +133796,16 @@
               }
             ]
           },
+          "pilotContinuedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "capacityWarning": {
             "anyOf": [
               {
@@ -133387,6 +133866,7 @@
           "holdReason",
           "holdDomainId",
           "holdUntil",
+          "pilotContinuedAt",
           "capacityWarning",
           "lastContactId",
           "createdBy",
@@ -133412,7 +133892,10 @@
               "inactive",
               "run_cancelled",
               "run_failed",
-              "missing_merge_field"
+              "missing_merge_field",
+              "duplicate",
+              "invalid_address",
+              "excluded"
             ]
           },
           "count": {
@@ -133438,14 +133921,114 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "How many recipients the run loads at a time. It does not pause the run."
+          },
+          "pilotSize": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 25000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Service announcements only. The run emails at most this many recipients, waits for them to be sent, then pauses until someone resumes it with continuePilot. An audience no larger than this finishes without pausing."
           }
         },
         "additionalProperties": false
       },
       "CampaignAudience": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CampaignTopicAudience"
+          },
+          {
+            "$ref": "#/components/schemas/CampaignServiceAudience"
+          }
+        ]
+      },
+      "CampaignServiceAudience": {
         "type": "object",
         "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "service"
+            ]
+          },
+          "revision": {
+            "$ref": "#/components/schemas/CampaignServiceRevision"
+          },
+          "namespaceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamespaceId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inputs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Recipients you submitted."
+          },
+          "destinations": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Distinct valid addresses among them, each sent to at most once."
+          },
+          "duplicates": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Recipients whose address repeats an earlier one."
+          },
+          "invalid": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Recipients whose address is not valid."
+          }
+        },
+        "required": [
+          "kind",
+          "revision",
+          "namespaceId",
+          "inputs",
+          "destinations",
+          "duplicates",
+          "invalid"
+        ],
+        "additionalProperties": false
+      },
+      "CampaignServiceRevision": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+        "description": "Your name for this exact announcement. The same revision and inputs return the original campaign; any changed input conflicts, so a correction needs a new revision."
+      },
+      "CampaignTopicAudience": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "topic"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "topicId": {
             "$ref": "#/components/schemas/TopicId"
           },
@@ -133942,7 +134525,7 @@
                 "type": "null"
               }
             ],
-            "description": "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. Campaigns require a topic."
+            "description": "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. A topic campaign requires a topic, and a service announcement refuses one."
           },
           "tracking": {
             "$ref": "#/components/schemas/EmailTrackingOverrideV1"
@@ -134157,7 +134740,10 @@
               "inactive",
               "run_cancelled",
               "run_failed",
-              "missing_merge_field"
+              "missing_merge_field",
+              "duplicate",
+              "invalid_address",
+              "excluded"
             ]
           },
           "count": {
@@ -134244,6 +134830,83 @@
           "nextCursor"
         ],
         "additionalProperties": false
+      },
+      "CampaignExclusionResult": {
+        "type": "object",
+        "properties": {
+          "excluded": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Addresses this campaign will now never send to."
+          },
+          "alreadySettled": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Addresses whose message Samva had already accepted, or whose outcome was already final."
+          },
+          "unknown": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Entries that name no recipient of this campaign."
+          }
+        },
+        "required": [
+          "excluded",
+          "alreadySettled",
+          "unknown"
+        ],
+        "additionalProperties": false
+      },
+      "ExcludeCampaignRecipients": {
+        "type": "object",
+        "properties": {
+          "references": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CampaignServiceRecipientReference"
+                },
+                "maxItems": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "emails": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 320,
+                  "x-samva-string-checks": [
+                    {
+                      "id": "effect/schema/isMaxLength",
+                      "payload": {
+                        "maxLength": 320
+                      }
+                    }
+                  ]
+                },
+                "maxItems": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CampaignServiceRecipientReference": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+        "description": "Your opaque id for this recipient, unique in the campaign. Results use it, so never put personal information in it."
       },
       "Campaign": {
         "type": "object",
@@ -134649,7 +135312,7 @@
                 "type": "null"
               }
             ],
-            "description": "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. Campaigns require a topic."
+            "description": "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. A topic campaign requires a topic, and a service announcement refuses one."
           },
           "tracking": {
             "$ref": "#/components/schemas/EmailTrackingOverrideV1"
@@ -134812,6 +135475,291 @@
         ],
         "additionalProperties": false
       },
+      "CampaignAudienceInput": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CampaignTopicAudience"
+          },
+          {
+            "$ref": "#/components/schemas/CampaignServiceAudienceInput"
+          }
+        ]
+      },
+      "CampaignServiceAudienceInput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "service"
+            ]
+          },
+          "revision": {
+            "$ref": "#/components/schemas/CampaignServiceRevision"
+          },
+          "namespaceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamespaceId"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CampaignServiceRecipient"
+            },
+            "minItems": 1,
+            "maxItems": 25000
+          }
+        },
+        "required": [
+          "kind",
+          "revision",
+          "recipients"
+        ],
+        "additionalProperties": false
+      },
+      "CampaignServiceRecipient": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "$ref": "#/components/schemas/CampaignServiceRecipientReference"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 320
+                }
+              }
+            ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 120
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "externalId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecipientExternalId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecipientContactProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "reference",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "RecipientContactProfile": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "jobTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "customFields": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactCustomFields"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RecipientExternalId": {
+        "type": "string"
+      },
+      "CampaignAudienceEstimate": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "eligible": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "excluded": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CampaignAudienceExclusion"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "eligible",
+          "excluded"
+        ],
+        "additionalProperties": false
+      },
+      "CampaignAudienceExclusion": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "unsubscribed",
+              "not_added",
+              "blocked",
+              "suppressed",
+              "opted_out",
+              "consent_required",
+              "unreachable",
+              "no_identity",
+              "inactive",
+              "run_cancelled",
+              "run_failed",
+              "missing_merge_field",
+              "duplicate",
+              "invalid_address",
+              "excluded"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "reason",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "CampaignEstimateAudience": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CampaignTopicAudience"
+          },
+          {
+            "$ref": "#/components/schemas/CampaignServiceEstimate"
+          }
+        ]
+      },
+      "CampaignServiceEstimate": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "service"
+            ]
+          },
+          "campaignId": {
+            "$ref": "#/components/schemas/CampaignId"
+          }
+        },
+        "required": [
+          "kind",
+          "campaignId"
+        ],
+        "additionalProperties": false
+      },
       "CampaignTestSend": {
         "type": "object",
         "properties": {
@@ -134824,6 +135772,38 @@
         ],
         "additionalProperties": false
       },
+      "CampaignCompositionInput": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CampaignComposition"
+          },
+          {
+            "$ref": "#/components/schemas/SavedCampaignComposition"
+          }
+        ]
+      },
+      "SavedCampaignComposition": {
+        "type": "object",
+        "properties": {
+          "campaignId": {
+            "$ref": "#/components/schemas/CampaignId"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "campaignId"
+        ],
+        "additionalProperties": false
+      },
       "CampaignComposition": {
         "type": "object",
         "properties": {
@@ -134831,7 +135811,7 @@
             "$ref": "#/components/schemas/CampaignContentInput"
           },
           "audience": {
-            "$ref": "#/components/schemas/CampaignAudience"
+            "$ref": "#/components/schemas/CampaignCompositionAudience"
           },
           "contactId": {
             "anyOf": [
@@ -134847,6 +135827,44 @@
         "required": [
           "content",
           "audience"
+        ],
+        "additionalProperties": false
+      },
+      "CampaignCompositionAudience": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CampaignTopicAudience"
+          },
+          {
+            "$ref": "#/components/schemas/CampaignServiceComposition"
+          }
+        ]
+      },
+      "CampaignServiceComposition": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "service"
+            ]
+          },
+          "namespaceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamespaceId"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind"
         ],
         "additionalProperties": false
       },
@@ -136758,7 +137776,7 @@
                 "type": "null"
               }
             ],
-            "description": "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. Campaigns require a topic."
+            "description": "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. A topic campaign requires a topic, and a service announcement refuses one."
           },
           "tracking": {
             "$ref": "#/components/schemas/EmailTrackingOverrideV1"
@@ -137261,7 +138279,7 @@
                 "type": "null"
               }
             ],
-            "description": "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. Campaigns require a topic."
+            "description": "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. A topic campaign requires a topic, and a service announcement refuses one."
           },
           "tracking": {
             "$ref": "#/components/schemas/EmailTrackingOverrideV1"
@@ -142620,13 +143638,13 @@
             ]
           },
           "to": {
-            "$ref": "#/components/schemas/EmailRecipients"
+            "$ref": "#/components/schemas/EmailSendRecipients"
           },
           "cc": {
-            "$ref": "#/components/schemas/EmailCcRecipients"
+            "$ref": "#/components/schemas/EmailSendCcRecipients"
           },
           "bcc": {
-            "$ref": "#/components/schemas/EmailBccRecipients"
+            "$ref": "#/components/schemas/EmailSendBccRecipients"
           },
           "from": {
             "$ref": "#/components/schemas/EmailSender"
@@ -142753,7 +143771,7 @@
                 "type": "null"
               }
             ],
-            "description": "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. Campaigns require a topic."
+            "description": "The topic for this send. Omit to inherit the template topic; null disables topic inheritance for a direct send. A topic campaign requires a topic, and a service announcement refuses one."
           },
           "tracking": {
             "$ref": "#/components/schemas/EmailTrackingOverrideV1"
@@ -142773,6 +143791,145 @@
           }
         },
         "additionalProperties": false
+      },
+      "EmailSendBccRecipients": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailSendRecipient"
+            }
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "EmailSendRecipient": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "contactId": {
+                "$ref": "#/components/schemas/ContactId"
+              }
+            },
+            "required": [
+              "contactId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 120,
+                    "x-samva-string-checks": [
+                      {
+                        "id": "effect/schema/isMaxLength",
+                        "payload": {
+                          "maxLength": 120
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "displayName": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 120,
+                    "x-samva-string-checks": [
+                      {
+                        "id": "effect/schema/isMaxLength",
+                        "payload": {
+                          "maxLength": 120
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "externalId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RecipientExternalId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "profile": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RecipientContactProfile"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/JsonObject"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "description": "An existing contact, or an address. Samva reuses the contact with that address in the sending namespace, or creates one named by `name`. `externalId`, `profile` and `metadata` fill what is blank on that contact once the email is recorded. They need contacts:create and contacts:update."
+      },
+      "EmailSendCcRecipients": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailSendRecipient"
+            }
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "EmailSendRecipients": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/EmailSendRecipient"
+        },
+        "minItems": 1
       },
       "UnifiedMessageReceipt": {
         "anyOf": [
@@ -145017,8 +146174,95 @@
         "additionalProperties": false
       },
       "ApprovalReviewAudience": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ApprovalReviewTopicAudience"
+          },
+          {
+            "$ref": "#/components/schemas/ApprovalReviewServiceAudience"
+          }
+        ]
+      },
+      "ApprovalReviewServiceAudience": {
         "type": "object",
         "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "service"
+            ]
+          },
+          "revision": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "destinations": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "duplicates": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "invalid": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "pilotSize": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "writesContacts": {
+            "type": "boolean"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CampaignAudienceEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "revision",
+          "inputs",
+          "destinations",
+          "duplicates",
+          "invalid",
+          "pilotSize",
+          "writesContacts",
+          "estimate"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovalReviewTopicAudience": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "topic"
+            ]
+          },
           "topic": {
             "type": "object",
             "properties": {
@@ -145084,60 +146328,7 @@
           "estimate": {
             "anyOf": [
               {
-                "type": "object",
-                "properties": {
-                  "total": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991
-                  },
-                  "eligible": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991
-                  },
-                  "excluded": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "reason": {
-                          "type": "string",
-                          "enum": [
-                            "unsubscribed",
-                            "not_added",
-                            "blocked",
-                            "suppressed",
-                            "opted_out",
-                            "consent_required",
-                            "unreachable",
-                            "no_identity",
-                            "inactive",
-                            "run_cancelled",
-                            "run_failed",
-                            "missing_merge_field"
-                          ]
-                        },
-                        "count": {
-                          "type": "integer",
-                          "minimum": 1,
-                          "maximum": 9007199254740991
-                        }
-                      },
-                      "required": [
-                        "reason",
-                        "count"
-                      ],
-                      "additionalProperties": false
-                    }
-                  }
-                },
-                "required": [
-                  "total",
-                  "eligible",
-                  "excluded"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/CampaignAudienceEstimate"
               },
               {
                 "type": "null"
@@ -145146,6 +146337,7 @@
           }
         },
         "required": [
+          "kind",
           "topic",
           "everyone",
           "groups",

@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.153.0
+
+- 532 operations, 404 paths, 1067 schemas, 46 webhook events.
+- Breaking against v0.152.2.
+- Added operations:
+  - `POST /v1/campaigns/estimate-audience`
+  - `POST /v1/campaigns/{id}/exclusions`
+- Changed operations:
+  - `PATCH /v1/campaigns/{id}`
+  - `POST /v1/campaigns`
+  - `POST /v1/campaigns/preview`
+  - `POST /v1/campaigns/test-send`
+- Changed schemas:
+  - `ApprovalReviewAudience`
+  - `CampaignAudience`
+  - `CampaignComposition`
+  - `CampaignLatestRun`
+  - `CampaignRecipientPage`
+  - `CampaignRun`
+  - `EmailSendMessagePayload`
+
+
 ## v0.152.2
 
 - 530 operations, 402 paths, 1040 schemas, 46 webhook events.
