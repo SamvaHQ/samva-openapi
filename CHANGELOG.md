@@ -1,5 +1,42 @@
 # Changelog
 
+## v0.155.0
+
+- 525 operations, 397 paths, 1045 schemas, 46 webhook events.
+- Breaking against v0.154.0.
+- Removed operations:
+  - `GET /v1/approval-requests/{id}`
+  - `GET /v1/approval-requests/{id}/review`
+  - `POST /v1/approval-requests`
+  - `POST /v1/approval-requests/connections/{connectionId}/approve-all`
+  - `POST /v1/approval-requests/propose`
+  - `POST /v1/approval-requests/{id}/approve`
+  - `POST /v1/approval-requests/{id}/reject`
+- Changed schemas:
+  - `ApprovalCall`
+  - `ApprovalConnectionResult`
+  - `ApprovalOutcome`
+  - `ApprovalProposal`
+  - `ApprovalRequest`
+  - `ApprovalRequestCall`
+  - `ApprovalRequestId`
+  - `ApprovalReview`
+  - `ApprovalReviewAudience`
+  - `ApprovalReviewCampaign`
+  - `ApprovalReviewEmail`
+  - `ApprovalReviewItem`
+  - `ApprovalReviewMailboxEmail`
+  - `ApprovalReviewMailboxMessage`
+  - `ApprovalReviewMailboxText`
+  - `ApprovalReviewPlaceholders`
+  - `ApprovalReviewProblem`
+  - `ApprovalReviewServiceAudience`
+  - `ApprovalReviewTemplate`
+  - `ApprovalReviewText`
+  - `ApprovalReviewTopicAudience`
+  - `PolicyConnectionId`
+
+
 ## v0.154.0
 
 - 532 operations, 404 paths, 1067 schemas, 46 webhook events.
