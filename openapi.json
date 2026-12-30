@@ -104935,6 +104935,1049 @@
         "x-samva-scope": "mailboxes:read mailboxes:update"
       }
     },
+    "/v1/mailboxes/waiting": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.listWaiting",
+        "parameters": [
+          {
+            "name": "on",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "me",
+                "them"
+              ],
+              "description": "`me`: what the caller owes others. `them`: what others owe the caller."
+            },
+            "required": true,
+            "example": "me"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "exclusiveMinimum": 0,
+                  "description": "Items per page: 20 by default, at most 100."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "mailboxId",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/MailboxId"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MailboxId"
+                  }
+                }
+              ]
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailWaitingPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailWaitingPage"
+                },
+                "example": {
+                  "followUps": {
+                    "items": [
+                      {
+                        "id": "mfup_01j0000000000000",
+                        "mailboxId": "mbx_01j0000000000000",
+                        "source": {
+                          "outboxId": "mout_01j0000000000000",
+                          "actionId": "mbxact_01j0000000000000",
+                          "messageId": "msg_01j0000000000000",
+                          "threadId": "thread_01j0000000000000"
+                        },
+                        "condition": {
+                          "type": "message.delivered",
+                          "from": [
+                            "support@acme.example.com"
+                          ]
+                        },
+                        "due": {
+                          "at": "2026-10-28T12:00:00.000Z",
+                          "local": "Example local",
+                          "timeZone": "Europe/London"
+                        },
+                        "status": "awaitingSend",
+                        "reason": null,
+                        "revision": 1,
+                        "latestEvidence": {
+                          "code": "example-code",
+                          "messageId": "msg_01j0000000000000",
+                          "threadId": "thread_01j0000000000000",
+                          "from": "support@acme.example.com",
+                          "occurredAt": "2026-10-28T12:00:00.000Z"
+                        },
+                        "coverage": {
+                          "from": "2026-10-28T12:00:00.000Z",
+                          "through": "2027-06-01T09:00:00.000Z",
+                          "gap": null
+                        },
+                        "createdAt": "2026-10-28T12:00:00.000Z",
+                        "updatedAt": "2026-10-28T12:00:00.000Z"
+                      }
+                    ],
+                    "hasMore": false,
+                    "awaitingSend": 1
+                  },
+                  "items": [
+                    {
+                      "threadId": "thread_01j0000000000000",
+                      "mailbox": {
+                        "id": "mbx_01j0000000000000",
+                        "address": "ada@example.com",
+                        "kind": "personal"
+                      },
+                      "subject": "Your appointment is confirmed",
+                      "from": {
+                        "address": "ada@example.com",
+                        "displayName": "Acme Support"
+                      },
+                      "lastActivityAt": "2026-10-28T12:00:00.000Z",
+                      "basis": "Example basis",
+                      "promisedBy": null,
+                      "assignedToYou": true
+                    }
+                  ],
+                  "nextCursor": null,
+                  "coverage": {
+                    "mailboxes": [
+                      {
+                        "id": "mbx_01j0000000000000",
+                        "address": "ada@example.com",
+                        "kind": "personal"
+                      }
+                    ],
+                    "mailboxCount": 1,
+                    "unreadable": [
+                      "mbx_01j0000000000000"
+                    ],
+                    "threadsChecked": 1,
+                    "oldestActivityAt": null,
+                    "newestActivityAt": null,
+                    "unclear": 1,
+                    "assessments": {
+                      "current": 1,
+                      "stale": 1,
+                      "missing": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Answers \"what do I owe?\" with `on=me` and \"who owes me?\" with `on=them`, for the caller alone. `followUps` holds what they asked Samva to follow. One whose date passed with no reply or decision is still owed to them, so it is under `on=them`. `items` holds suggestions from email in mailboxes they can read, the newest activity first, each with the `basis` it rests on. A suggestion sets no deadline and notifies nobody. Each page checks up to `limit` active conversations and returns those that match, so a page can be empty while `nextCursor` still leads to more. Conversations the caller finished or snoozed are left out. Use `coverage` to say which mailboxes, dates and conversations were checked, and what could not be.",
+        "summary": "See who you owe a reply and who owes you one",
+        "x-samva-scope": "mailboxes:read"
+      }
+    },
+    "/v1/mailboxes/follow-ups": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.listFollowUps",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "exclusiveMinimum": 0,
+                  "description": "Items per page: 20 by default, at most 100."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "mailboxId",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/MailboxId"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MailboxId"
+                  }
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "threadId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxThreadId"
+            },
+            "required": false
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "awaitingSend",
+                    "waiting",
+                    "needsAttention",
+                    "closed"
+                  ]
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "awaitingSend",
+                      "waiting",
+                      "needsAttention",
+                      "closed"
+                    ]
+                  }
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "dueBefore",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailFollowUpPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailFollowUpPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "mfup_01j0000000000000",
+                      "mailboxId": "mbx_01j0000000000000",
+                      "source": {
+                        "outboxId": "mout_01j0000000000000",
+                        "actionId": "mbxact_01j0000000000000",
+                        "messageId": "msg_01j0000000000000",
+                        "threadId": "thread_01j0000000000000"
+                      },
+                      "condition": {
+                        "type": "message.delivered",
+                        "from": [
+                          "support@acme.example.com"
+                        ]
+                      },
+                      "due": {
+                        "at": "2026-10-28T12:00:00.000Z",
+                        "local": "Example local",
+                        "timeZone": "Europe/London"
+                      },
+                      "status": "awaitingSend",
+                      "reason": null,
+                      "revision": 1,
+                      "latestEvidence": {
+                        "code": "example-code",
+                        "messageId": "msg_01j0000000000000",
+                        "threadId": "thread_01j0000000000000",
+                        "from": "support@acme.example.com",
+                        "occurredAt": "2026-10-28T12:00:00.000Z"
+                      },
+                      "coverage": {
+                        "from": "2026-10-28T12:00:00.000Z",
+                        "through": "2027-06-01T09:00:00.000Z",
+                        "gap": null
+                      },
+                      "createdAt": "2026-10-28T12:00:00.000Z",
+                      "updatedAt": "2026-10-28T12:00:00.000Z"
+                    }
+                  ],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Lists the caller's own follow-ups in mailboxes they can read, the earliest deadline first. Follow-ups are private to the person who set them, including in a shared mailbox. `awaitingSend` means the email has not been confirmed as sent, so nobody is being waited on. `needsAttention` means the person has something to do, and `reason` says what. Pass `nextCursor` as `cursor` for the next page.",
+        "summary": "List your email follow-ups",
+        "x-samva-scope": "mailboxes:read"
+      },
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.createFollowUp",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\s\\S]{1,255}$",
+              "description": "Optional key that makes creating a follow-up idempotent for the person. The same key and body return the original follow-up in its current state. A different body returns 409.",
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isPattern",
+                  "payload": {
+                    "source": "^[\\s\\S]{1,255}$",
+                    "flags": ""
+                  }
+                }
+              ]
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailFollowUpDetail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailFollowUpDetail"
+                },
+                "example": {
+                  "id": "mfup_01j0000000000000",
+                  "mailboxId": "mbx_01j0000000000000",
+                  "source": {
+                    "outboxId": "mout_01j0000000000000",
+                    "actionId": "mbxact_01j0000000000000",
+                    "messageId": "msg_01j0000000000000",
+                    "threadId": "thread_01j0000000000000"
+                  },
+                  "condition": {
+                    "type": "reply",
+                    "from": [
+                      "ada@example.com"
+                    ],
+                    "match": "any"
+                  },
+                  "due": {
+                    "at": "2027-06-04T08:00:00.000Z",
+                    "local": "2027-06-04T09:00",
+                    "timeZone": "Europe/London"
+                  },
+                  "status": "waiting",
+                  "reason": null,
+                  "revision": 2,
+                  "latestEvidence": {
+                    "code": "example-code",
+                    "messageId": "msg_01j0000000000000",
+                    "threadId": "thread_01j0000000000000",
+                    "from": "support@acme.example.com",
+                    "occurredAt": "2026-10-28T12:00:00.000Z"
+                  },
+                  "coverage": {
+                    "from": "2027-06-01T09:00:00.000Z",
+                    "through": "2027-06-02T09:00:00.000Z",
+                    "gap": null
+                  },
+                  "createdAt": "2027-06-01T09:00:00.000Z",
+                  "updatedAt": "2027-06-01T09:00:00.000Z",
+                  "history": [
+                    {
+                      "code": "example-code",
+                      "messageId": "msg_01j0000000000000",
+                      "threadId": "thread_01j0000000000000",
+                      "from": "support@acme.example.com",
+                      "occurredAt": "2026-10-28T12:00:00.000Z"
+                    }
+                  ],
+                  "alerts": "push"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Watches the sent email in `messageId` for a reply until `due`. A reply follow-up requires both. Samva keeps checking after the app that asked for it closes or disconnects, for as long as the person can read the mailbox. A reply from someone expected closes it. Automatic replies, bounces and other people never do. A question, or a reply Samva cannot rely on, asks the person to look. With no reply by the deadline it needs attention once. It never sends, moves or answers mail or marks it read, and nobody else in the workspace sees it. `from` defaults to the outside people the email was addressed to. A conversation that already has a reply returns 409 unless `after` names the last message the person had seen. With a `decision` condition it follows a named case instead, across every conversation the mailbox receives, until `due`: 30 days by default, at most 180, never renewed. `messageId` is then any email in the conversation the case started from, and optional when `references` or `recipient` names the case. `remind` is an earlier nudge if nothing was decided by then, and following continues. Creating one lets Samva's AI read matching mail: only email from the parties named in `from` that also names the case, arrives at its address or belongs to the conversation in `messageId`, and only its text, never its attachments. There is no extra charge. Samva checks up to 30 emails for a case and 300 for an organization in 24 hours, and `coverage.gap` says when a limit or an outage holds a check back. A receipt never alerts. A request for information, a decision, or an email only a person can judge does, once. Samva points at the email and does not act on it. A case that would match everything a sender writes returns 422 and says what would tell it apart.",
+        "summary": "Follow up on an email or a decision",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMailFollowUpPayload"
+              },
+              "example": {
+                "mailboxId": "mbx_01j0000000000000",
+                "messageId": "msg_01j0000000000000",
+                "condition": {
+                  "type": "reply",
+                  "from": [
+                    "ada@example.com"
+                  ],
+                  "match": "any"
+                },
+                "due": {
+                  "local": "2027-06-04T09:00",
+                  "timeZone": "Europe/London"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "x-idempotent": true,
+        "x-samva-scope": "mailboxes:read mailboxes:update"
+      }
+    },
+    "/v1/mailboxes/follow-ups/{followUpId}": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.getFollowUp",
+        "parameters": [
+          {
+            "name": "followUpId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailFollowUpId"
+            },
+            "required": true,
+            "example": "mfup_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailFollowUpDetail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailFollowUpDetail"
+                },
+                "example": {
+                  "id": "mfup_01j0000000000000",
+                  "mailboxId": "mbx_01j0000000000000",
+                  "source": {
+                    "outboxId": "mout_01j0000000000000",
+                    "actionId": "mbxact_01j0000000000000",
+                    "messageId": "msg_01j0000000000000",
+                    "threadId": "thread_01j0000000000000"
+                  },
+                  "condition": {
+                    "type": "reply",
+                    "from": [
+                      "ada@example.com"
+                    ],
+                    "match": "any"
+                  },
+                  "due": {
+                    "at": "2027-06-04T08:00:00.000Z",
+                    "local": "2027-06-04T09:00",
+                    "timeZone": "Europe/London"
+                  },
+                  "status": "waiting",
+                  "reason": null,
+                  "revision": 2,
+                  "latestEvidence": {
+                    "code": "example-code",
+                    "messageId": "msg_01j0000000000000",
+                    "threadId": "thread_01j0000000000000",
+                    "from": "support@acme.example.com",
+                    "occurredAt": "2026-10-28T12:00:00.000Z"
+                  },
+                  "coverage": {
+                    "from": "2027-06-01T09:00:00.000Z",
+                    "through": "2027-06-02T09:00:00.000Z",
+                    "gap": null
+                  },
+                  "createdAt": "2027-06-01T09:00:00.000Z",
+                  "updatedAt": "2027-06-01T09:00:00.000Z",
+                  "history": [
+                    {
+                      "code": "example-code",
+                      "messageId": "msg_01j0000000000000",
+                      "threadId": "thread_01j0000000000000",
+                      "from": "support@acme.example.com",
+                      "occurredAt": "2026-10-28T12:00:00.000Z"
+                    }
+                  ],
+                  "alerts": "push"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Returns one of the caller's own follow-ups with the history that explains where it stands, and whether a push notification would reach them at the deadline.",
+        "summary": "Get an email follow-up",
+        "x-samva-scope": "mailboxes:read"
+      },
+      "patch": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.updateFollowUp",
+        "parameters": [
+          {
+            "name": "followUpId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailFollowUpId"
+            },
+            "required": true,
+            "example": "mfup_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailFollowUpDetail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailFollowUpDetail"
+                },
+                "example": {
+                  "id": "mfup_01j0000000000000",
+                  "mailboxId": "mbx_01j0000000000000",
+                  "source": {
+                    "outboxId": "mout_01j0000000000000",
+                    "actionId": "mbxact_01j0000000000000",
+                    "messageId": "msg_01j0000000000000",
+                    "threadId": "thread_01j0000000000000"
+                  },
+                  "condition": {
+                    "type": "reply",
+                    "from": [
+                      "ada@example.com"
+                    ],
+                    "match": "any"
+                  },
+                  "due": {
+                    "at": "2027-06-04T08:00:00.000Z",
+                    "local": "2027-06-04T09:00",
+                    "timeZone": "Europe/London"
+                  },
+                  "status": "waiting",
+                  "reason": null,
+                  "revision": 3,
+                  "latestEvidence": {
+                    "code": "example-code",
+                    "messageId": "msg_01j0000000000000",
+                    "threadId": "thread_01j0000000000000",
+                    "from": "support@acme.example.com",
+                    "occurredAt": "2026-10-28T12:00:00.000Z"
+                  },
+                  "coverage": {
+                    "from": "2027-06-01T09:00:00.000Z",
+                    "through": "2027-06-02T09:00:00.000Z",
+                    "gap": null
+                  },
+                  "createdAt": "2027-06-01T09:00:00.000Z",
+                  "updatedAt": "2027-06-01T09:00:00.000Z",
+                  "history": [
+                    {
+                      "code": "example-code",
+                      "messageId": "msg_01j0000000000000",
+                      "threadId": "thread_01j0000000000000",
+                      "from": "support@acme.example.com",
+                      "occurredAt": "2026-10-28T12:00:00.000Z"
+                    }
+                  ],
+                  "alerts": "push"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Changes the deadline, whose reply counts or the case being followed, marks it `done`, stops it, or opens it again. Opening a decision Samva found sets that email aside and goes on following. `expectedRevision` is the revision the change was made against. A follow-up that moved on since returns 409 with code `stale_revision`. Finishing or stopping one that is already closed returns it unchanged.",
+        "summary": "Change, finish or stop an email follow-up",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMailFollowUpPayload"
+              },
+              "example": {
+                "expectedRevision": 2,
+                "due": {
+                  "local": "2027-06-04T09:00",
+                  "timeZone": "Europe/London"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "mailboxes:read mailboxes:update"
+      }
+    },
     "/v1/mailboxes/splits": {
       "get": {
         "tags": [
@@ -118789,6 +119832,1096 @@
         "pattern": "^mbx_[0-9a-hjkmnp-tv-z]{16,24}$",
         "x-samva-brand": "MailboxId"
       },
+      "MailFollowUpDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MailFollowUpId"
+          },
+          "mailboxId": {
+            "$ref": "#/components/schemas/MailboxId"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "outboxId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MailOutboxItemId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actionId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MailboxActionId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "messageId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MessageId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "threadId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MailboxThreadId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "outboxId",
+              "actionId",
+              "messageId",
+              "threadId"
+            ],
+            "additionalProperties": false
+          },
+          "condition": {
+            "$ref": "#/components/schemas/MailFollowUpExpectation"
+          },
+          "due": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "local": {
+                "type": "string"
+              },
+              "timeZone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "at",
+              "local",
+              "timeZone"
+            ],
+            "additionalProperties": false
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "awaitingSend",
+              "waiting",
+              "needsAttention",
+              "closed"
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Currently `scheduled`, `sendHeld`, `approvalPending`, `sending`, `deliveryUnconfirmed`, `overdue`, `question`, `review`, `notSent`, `sendFailed`, `sentAfterDeadline`, `decisionApproved`, `decisionDeclined`, `decision`, `informationRequested`, `expired`, `requestUnanswered`, `coverageIncomplete`, `replied`, `done`, `stopped`, `accessLost`, `sourceRemoved`. Expect new values over time."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "latestEvidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailFollowUpEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/MailFollowUpCoverage"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailFollowUpEvidence"
+            }
+          },
+          "alerts": {
+            "$ref": "#/components/schemas/MailFollowUpAlerts"
+          }
+        },
+        "required": [
+          "id",
+          "mailboxId",
+          "source",
+          "condition",
+          "due",
+          "status",
+          "reason",
+          "revision",
+          "latestEvidence",
+          "coverage",
+          "createdAt",
+          "updatedAt",
+          "history",
+          "alerts"
+        ],
+        "additionalProperties": false
+      },
+      "MailFollowUpAlerts": {
+        "type": "string",
+        "enum": [
+          "push",
+          "noDevice",
+          "mailboxInactive",
+          "mailboxMuted",
+          "quietHours"
+        ],
+        "description": "Whether a push notification would arrive at the deadline. Anything but `push` means the result appears only in Mail."
+      },
+      "MailFollowUpEvidence": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Currently `delivered`, `sendFailed`, `reply`, `question`, `automaticReply`, `unverifiedReply`, `unclearReply`, `otherSender`, `otherConversation`, `decision`, `conflictingDecision`, `informationRequested`, `decisionElsewhere`, `decisionProvisional`, `decisionUnverified`, `decisionUnclear`, `decisionUnchecked`, `progress`, `reminderPassed`, `deadlinePassed`, `deadlineChanged`, `partiesChanged`, `caseChanged`, `reopened`, `done`, `stopped`, `accessLost`, `sourceRemoved`. Expect new values over time."
+          },
+          "messageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "threadId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxThreadId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurredAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "messageId",
+          "threadId",
+          "from",
+          "occurredAt"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxThreadId": {
+        "type": "string",
+        "pattern": "^thread_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "MailboxThreadId"
+      },
+      "MessageId": {
+        "type": "string",
+        "pattern": "^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "MessageId"
+      },
+      "MailFollowUpCoverage": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "through": {
+            "type": "string"
+          },
+          "gap": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Currently `mailboxInactive`, `limitReached`, `checkUnavailable`, `historyUnavailable`. Expect new values over time."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "through",
+          "gap"
+        ],
+        "additionalProperties": false
+      },
+      "MailFollowUpExpectation": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Currently `reply`, `decision`. Expect new values over time."
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Whose mail counts."
+          },
+          "match": {
+            "type": "string",
+            "description": "For a reply: `any` when one of them is enough, `all` when each has to answer."
+          },
+          "question": {
+            "type": "string",
+            "description": "For a decision: what is being decided."
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For a decision: the exact text that names the case."
+          },
+          "recipient": {
+            "type": "string",
+            "description": "For a decision: the alias used only for the case."
+          },
+          "remindAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "from"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxActionId": {
+        "type": "string",
+        "pattern": "^mbxact_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "MailboxActionId"
+      },
+      "MailOutboxItemId": {
+        "type": "string",
+        "pattern": "^mout_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "MailOutboxItemId"
+      },
+      "MailFollowUpId": {
+        "type": "string",
+        "pattern": "^mfup_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "MailFollowUpId"
+      },
+      "UpdateMailFollowUpPayload": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "due": {
+            "$ref": "#/components/schemas/MailFollowUpDueInput"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/MailFollowUpConditionInput"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done",
+              "stopped"
+            ]
+          }
+        },
+        "required": [
+          "expectedRevision"
+        ],
+        "additionalProperties": false
+      },
+      "MailFollowUpConditionInput": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/MailFollowUpReplyConditionInput"
+          },
+          {
+            "$ref": "#/components/schemas/MailFollowUpDecisionConditionInput"
+          }
+        ]
+      },
+      "MailFollowUpDecisionConditionInput": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "decision"
+            ]
+          },
+          "question": {
+            "type": "string",
+            "pattern": "\\S",
+            "minLength": 2,
+            "maxLength": 280,
+            "description": "What is being decided, in one sentence, such as: Does Example approve appeal 521?",
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMinLength",
+                "payload": {
+                  "minLength": 3
+                }
+              },
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 280
+                }
+              }
+            ]
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 254,
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isPattern",
+                  "payload": {
+                    "source": "^(?:[^\\s@<>]+@)?(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9-]{2,63}$",
+                    "flags": "iu"
+                  }
+                },
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 254
+                  }
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "Who decides: exact email addresses, or domains, which include their subdomains. A shared provider such as gmail.com needs an exact address."
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100,
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMinLength",
+                  "payload": {
+                    "minLength": 3
+                  }
+                },
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 100
+                  }
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "Exact text that names this case in the subject or body, such as a case number or an app name. Any one of them is enough."
+          },
+          "recipient": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+$",
+            "description": "An alias used only for this case, such as you+appeal521@example.com. An address the mailbox gets other mail at is refused.",
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 254
+                }
+              }
+            ]
+          },
+          "remind": {
+            "$ref": "#/components/schemas/MailFollowUpDueInput"
+          }
+        },
+        "required": [
+          "type",
+          "question",
+          "from"
+        ],
+        "additionalProperties": false
+      },
+      "MailFollowUpDueInput": {
+        "type": "object",
+        "properties": {
+          "local": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$",
+            "description": "The local date and time, as YYYY-MM-DDTHH:mm, without an offset."
+          },
+          "timeZone": {
+            "$ref": "#/components/schemas/TimeZone"
+          }
+        },
+        "required": [
+          "local",
+          "timeZone"
+        ],
+        "additionalProperties": false
+      },
+      "TimeZone": {
+        "type": "string"
+      },
+      "MailFollowUpReplyConditionInput": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "reply"
+            ]
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 320,
+              "pattern": "^[^\\s@<>]+@[^\\s@<>]+$",
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 320
+                  }
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "any",
+              "all"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "CreateMailFollowUpPayload": {
+        "type": "object",
+        "properties": {
+          "mailboxId": {
+            "$ref": "#/components/schemas/MailboxId"
+          },
+          "messageId": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "after": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/MailFollowUpConditionInput"
+          },
+          "due": {
+            "$ref": "#/components/schemas/MailFollowUpDueInput"
+          }
+        },
+        "required": [
+          "mailboxId"
+        ],
+        "additionalProperties": false
+      },
+      "MailFollowUpPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailFollowUp"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "MailFollowUp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MailFollowUpId"
+          },
+          "mailboxId": {
+            "$ref": "#/components/schemas/MailboxId"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "outboxId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MailOutboxItemId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actionId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MailboxActionId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "messageId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MessageId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "threadId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MailboxThreadId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "outboxId",
+              "actionId",
+              "messageId",
+              "threadId"
+            ],
+            "additionalProperties": false
+          },
+          "condition": {
+            "$ref": "#/components/schemas/MailFollowUpExpectation"
+          },
+          "due": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "local": {
+                "type": "string"
+              },
+              "timeZone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "at",
+              "local",
+              "timeZone"
+            ],
+            "additionalProperties": false
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "awaitingSend",
+              "waiting",
+              "needsAttention",
+              "closed"
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Currently `scheduled`, `sendHeld`, `approvalPending`, `sending`, `deliveryUnconfirmed`, `overdue`, `question`, `review`, `notSent`, `sendFailed`, `sentAfterDeadline`, `decisionApproved`, `decisionDeclined`, `decision`, `informationRequested`, `expired`, `requestUnanswered`, `coverageIncomplete`, `replied`, `done`, `stopped`, `accessLost`, `sourceRemoved`. Expect new values over time."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "latestEvidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailFollowUpEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/MailFollowUpCoverage"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mailboxId",
+          "source",
+          "condition",
+          "due",
+          "status",
+          "reason",
+          "revision",
+          "latestEvidence",
+          "coverage",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "MailWaitingPage": {
+        "type": "object",
+        "properties": {
+          "followUps": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailWaitingFollowUps"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the caller asked Samva to follow, complete whichever conversations were checked. On the first page only, then null."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailWaitingSuggestion"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/MailWaitingCoverage"
+          }
+        },
+        "required": [
+          "followUps",
+          "items",
+          "nextCursor",
+          "coverage"
+        ],
+        "additionalProperties": false
+      },
+      "MailWaitingCoverage": {
+        "type": "object",
+        "properties": {
+          "mailboxes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxThreadMailbox"
+            },
+            "description": "The mailboxes the list covered, at most 100."
+          },
+          "mailboxCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unreadable": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "description": "Requested mailbox IDs the list left out: they do not exist, or the caller cannot read their threads."
+          },
+          "threadsChecked": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Conversations this page looked at."
+          },
+          "oldestActivityAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The oldest activity this page reached. Null when it had nothing to check."
+          },
+          "newestActivityAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest activity on this page."
+          },
+          "unclear": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Checked email conversations whose latest message does not show whose turn it is. They are not suggested."
+          },
+          "assessments": {
+            "type": "object",
+            "properties": {
+              "current": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "stale": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "missing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "current",
+              "stale",
+              "missing"
+            ],
+            "additionalProperties": false,
+            "description": "How many checked conversations Focus has read up to their latest message, had read before it, or never read. Focus is optional, and without it a suggestion rests on who wrote last."
+          }
+        },
+        "required": [
+          "mailboxes",
+          "mailboxCount",
+          "unreadable",
+          "threadsChecked",
+          "oldestActivityAt",
+          "newestActivityAt",
+          "unclear",
+          "assessments"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxThreadMailbox": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MailboxId"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "shared"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "address",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "MailWaitingSuggestion": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "$ref": "#/components/schemas/MailboxThreadId"
+          },
+          "mailbox": {
+            "$ref": "#/components/schemas/MailboxThreadMailbox"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "from": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxThreadSender"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastActivityAt": {
+            "type": "string"
+          },
+          "basis": {
+            "type": "string",
+            "description": "Why it is suggested. `approval`: a reply waits for approval in a mailbox where the caller can approve. `unconfirmedReply`: Samva cannot confirm that a reply was sent. `reminder`: a reminder the caller set is due. `promise`: the caller promised to follow up, by `promisedBy`. `assigned`: it is assigned to the caller. `handedOff`: an agent handed it to the team. `priority`: someone marked it high priority. `corrected`: the caller moved it there in Focus. `request`: the latest email asks for something. `risk`: something may go wrong without a reply. `expectsReply`: the caller's email expects an answer. `lastMessage`: only who wrote last is known, which does not prove that a reply is expected. Expect new values over time."
+          },
+          "promisedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the caller's own email said they would follow up. A colleague's promise is never shown as the caller's."
+          },
+          "assignedToYou": {
+            "type": "boolean"
+          },
+          "replyEvidence": {
+            "$ref": "#/components/schemas/MailboxReplyEvidence"
+          },
+          "pendingReply": {
+            "$ref": "#/components/schemas/MailboxPendingReply"
+          }
+        },
+        "required": [
+          "threadId",
+          "mailbox",
+          "subject",
+          "from",
+          "lastActivityAt",
+          "basis",
+          "promisedBy",
+          "assignedToYou"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxPendingReply": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "approvalRequired",
+              "queued",
+              "uncertain"
+            ],
+            "description": "approvalRequired: a person must approve it. queued: Samva is sending it. uncertain: Samva can't confirm whether it was sent."
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxReplyEvidence": {
+        "type": "object",
+        "properties": {
+          "waitingOn": {
+            "type": "string",
+            "enum": [
+              "them",
+              "us",
+              "review"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "outbound",
+              "inbound",
+              "automatic",
+              "unknown"
+            ]
+          },
+          "outboundMessageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latestMessageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authoredByCaller": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "waitingOn",
+          "reason",
+          "outboundMessageId",
+          "latestMessageId",
+          "authoredByCaller",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxThreadSender": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "displayName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "address",
+          "displayName"
+        ],
+        "additionalProperties": false
+      },
+      "MailWaitingFollowUps": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailFollowUp"
+            },
+            "description": "The earliest deadline first, at most 50."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Read the rest with `listFollowUps`."
+          },
+          "awaitingSend": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Follow-ups on email not confirmed as sent. Nobody is being waited on, so they are only counted here."
+          }
+        },
+        "required": [
+          "items",
+          "hasMore",
+          "awaitingSend"
+        ],
+        "additionalProperties": false
+      },
       "AcceptedMailFilterRun": {
         "type": "object",
         "properties": {
@@ -119253,11 +121386,6 @@
         ],
         "additionalProperties": false
       },
-      "MessageId": {
-        "type": "string",
-        "pattern": "^msg_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "MessageId"
-      },
       "MailFilterForward": {
         "type": "object",
         "properties": {
@@ -119364,11 +121492,6 @@
           "at"
         ],
         "additionalProperties": false
-      },
-      "MailboxThreadId": {
-        "type": "string",
-        "pattern": "^thread_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "MailboxThreadId"
       },
       "MailFilterSuggestion": {
         "type": "object",
@@ -123119,11 +125242,6 @@
         ],
         "additionalProperties": false
       },
-      "MailboxActionId": {
-        "type": "string",
-        "pattern": "^mbxact_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "MailboxActionId"
-      },
       "MailboxEventId": {
         "type": "string",
         "pattern": "^mbxevt_[0-9a-hjkmnp-tv-z]{16,24}$",
@@ -126790,6 +128908,16 @@
               }
             ]
           },
+          "followUp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailFollowUp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string"
           },
@@ -126830,11 +128958,6 @@
           "message"
         ],
         "additionalProperties": false
-      },
-      "MailOutboxItemId": {
-        "type": "string",
-        "pattern": "^mout_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "MailOutboxItemId"
       },
       "MailCommandReceipt": {
         "type": "object",
@@ -127069,6 +129192,9 @@
           },
           "sendAt": {
             "type": "string"
+          },
+          "personalFollowUp": {
+            "$ref": "#/components/schemas/PersonalFollowUpInput"
           }
         },
         "required": [
@@ -127076,6 +129202,21 @@
           "base",
           "draftRevision",
           "sendAt"
+        ],
+        "additionalProperties": false
+      },
+      "PersonalFollowUpInput": {
+        "type": "object",
+        "properties": {
+          "condition": {
+            "$ref": "#/components/schemas/MailFollowUpReplyConditionInput"
+          },
+          "due": {
+            "$ref": "#/components/schemas/MailFollowUpDueInput"
+          }
+        },
+        "required": [
+          "due"
         ],
         "additionalProperties": false
       },
@@ -127745,6 +129886,9 @@
                 "type": "null"
               }
             ]
+          },
+          "personalFollowUp": {
+            "$ref": "#/components/schemas/PersonalFollowUpInput"
           }
         },
         "additionalProperties": false
@@ -128819,6 +130963,9 @@
                 "type": "null"
               }
             ]
+          },
+          "personalFollowUp": {
+            "$ref": "#/components/schemas/PersonalFollowUpInput"
           }
         },
         "required": [
@@ -129640,36 +131787,6 @@
           "trash",
           "spam"
         ]
-      },
-      "MailboxThreadSender": {
-        "type": "object",
-        "properties": {
-          "address": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "displayName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "address",
-          "displayName"
-        ],
-        "additionalProperties": false
       },
       "MailboxMessagePage": {
         "type": "object",
@@ -131077,119 +133194,6 @@
           "messageCount",
           "hasDraft",
           "lastActivityAt"
-        ],
-        "additionalProperties": false
-      },
-      "MailboxPendingReply": {
-        "type": "object",
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": [
-              "approvalRequired",
-              "queued",
-              "uncertain"
-            ],
-            "description": "approvalRequired: a person must approve it. queued: Samva is sending it. uncertain: Samva can't confirm whether it was sent."
-          }
-        },
-        "required": [
-          "state"
-        ],
-        "additionalProperties": false
-      },
-      "MailboxReplyEvidence": {
-        "type": "object",
-        "properties": {
-          "waitingOn": {
-            "type": "string",
-            "enum": [
-              "them",
-              "us",
-              "review"
-            ]
-          },
-          "reason": {
-            "type": "string",
-            "enum": [
-              "outbound",
-              "inbound",
-              "automatic",
-              "unknown"
-            ]
-          },
-          "outboundMessageId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MessageId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "latestMessageId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MessageId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "authoredByCaller": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "version": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "waitingOn",
-          "reason",
-          "outboundMessageId",
-          "latestMessageId",
-          "authoredByCaller",
-          "version"
-        ],
-        "additionalProperties": false
-      },
-      "MailboxThreadMailbox": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/MailboxId"
-          },
-          "address": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "personal",
-              "shared"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "address",
-          "kind"
         ],
         "additionalProperties": false
       },
@@ -144379,9 +146383,6 @@
           "saturday",
           "sunday"
         ]
-      },
-      "TimeZone": {
-        "type": "string"
       },
       "AgentReasoning": {
         "type": "string",

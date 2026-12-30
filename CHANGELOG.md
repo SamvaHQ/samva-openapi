@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.156.2
+
+- 544 operations, 412 paths, 1152 schemas, 46 webhook events.
+- Compatible against v0.156.1.
+- Added operations:
+  - `GET /v1/mailboxes/follow-ups`
+  - `GET /v1/mailboxes/follow-ups/{followUpId}`
+  - `GET /v1/mailboxes/waiting`
+  - `PATCH /v1/mailboxes/follow-ups/{followUpId}`
+  - `POST /v1/mailboxes/follow-ups`
+
+
 ## v0.156.1
 
 - 539 operations, 409 paths, 1133 schemas, 46 webhook events.
