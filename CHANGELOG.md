@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.156.0
+
+- 539 operations, 409 paths, 1133 schemas, 46 webhook events.
+- Breaking against v0.155.1.
+- Added operations:
+  - `GET /v1/campaign-drafts`
+  - `GET /v1/campaign-drafts/{id}`
+  - `GET /v1/newsletters/{id}/issues/version`
+  - `GET /v1/newsletters/{id}/issues/versions`
+  - `POST /v1/campaign-drafts`
+  - `POST /v1/campaign-drafts/{id}/discard`
+  - `POST /v1/campaign-drafts/{id}/prepare`
+  - `POST /v1/campaigns/{id}/review`
+  - `POST /v1/journeys/{id}/simulate`
+  - `POST /v1/newsletters/{id}/issues/restore`
+  - `POST /v1/newsletters/{id}/issues/versions/render`
+  - `PUT /v1/campaign-drafts/{id}`
+- Changed operations:
+  - `GET /v1/campaigns/{id}`
+- Changed schemas:
+  - `CampaignListItem`
+  - `Journey`
+  - `JourneyVersion`
+
+
 ## v0.155.1
 
 - 527 operations, 399 paths, 1053 schemas, 46 webhook events.
