@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.155.1
+
+- 527 operations, 399 paths, 1053 schemas, 46 webhook events.
+- Compatible against v0.155.0.
+- Added operations:
+  - `GET /v1/mailboxes/identities`
+  - `GET /v1/mailboxes/threads/batch`
+
+
 ## v0.155.0
 
 - 525 operations, 397 paths, 1045 schemas, 46 webhook events.

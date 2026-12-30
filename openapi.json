@@ -81743,6 +81743,200 @@
         "x-samva-scope": "mailboxes:manage"
       }
     },
+    "/v1/mailboxes/identities": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.listIdentities",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "exclusiveMinimum": 0,
+                  "description": "Items per page: 20 by default, at most 100."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "address",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 320,
+                  "x-samva-string-checks": [
+                    {
+                      "id": "effect/schema/isMaxLength",
+                      "payload": {
+                        "maxLength": 320
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 320,
+                    "x-samva-string-checks": [
+                      {
+                        "id": "effect/schema/isMaxLength",
+                        "payload": {
+                          "maxLength": 320
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxIdentityPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxIdentityPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "mbx_01j0000000000000",
+                      "kind": "personal",
+                      "owner": "user_01j0000000000000",
+                      "namespaceId": null,
+                      "slug": "acme-updates",
+                      "name": "Acme Updates",
+                      "status": "active",
+                      "primaryAddress": "ada@example.com",
+                      "sendingStatus": "pending",
+                      "createdAt": "2026-10-28T12:00:00.000Z",
+                      "endpoints": [
+                        {
+                          "id": "mbxep_01j0000000000000",
+                          "address": "ada@example.com",
+                          "displayName": "Acme Support",
+                          "default": true,
+                          "channel": "email",
+                          "source": "samvaHosted",
+                          "domainId": "dom_01j0000000000000",
+                          "sendingStatus": "pending"
+                        }
+                      ],
+                      "access": {
+                        "read": true,
+                        "organize": true,
+                        "draft": true,
+                        "send": true
+                      }
+                    }
+                  ],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Returns the mailboxes the caller can see with every address each one receives at and what the caller may do there, newest first. Pass `address` to find the mailbox behind an exact address, including an alias. Repeat it to look up several. An address with no match is not in the caller's reach: it may not exist in this organization, or its mailbox is not shared with them. A phone number can match more than one mailbox. Pass `nextCursor` back as `cursor` for the next page.",
+        "summary": "Find mailboxes by address",
+        "x-samva-scope": "mailboxes:read"
+      }
+    },
     "/v1/mailboxes/{id}": {
       "get": {
         "tags": [
@@ -84771,6 +84965,22 @@
             "required": false
           },
           {
+            "name": "includeCoverage",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "description": "Also return `coverage`: the mailboxes the list looked at, the requested ones it could not read, and whether a search reached its ranking limit."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
             "name": "limit",
             "in": "query",
             "schema": {
@@ -85159,8 +85369,202 @@
             }
           }
         },
-        "description": "Find email and receipts across readable mailboxes with `q`, including imported history. Lists only threads in mailboxes the caller can read. Search ranks up to 100 threads and skips attachment contents. Spam requires an explicit folder filter. Set `includeReplyEvidence=true` to see whose turn each email and WhatsApp thread is, who wrote the last outbound message and, in `pendingReply`, whether a reply is already waiting for approval, being sent or unconfirmed. A thread needs your reply when `replyEvidence.waitingOn` is `us` and `pendingReply` is absent. Review ambiguous and automatic mail before acting. For email, the evidence includes the version a guarded follow-up needs. With `q`, semantic and keyword search returns the best-matching threads in relevance order across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Other filters and cursor pagination match the per-mailbox list.",
+        "description": "Find email and receipts across readable mailboxes with `q`, including imported history. Lists only threads in mailboxes the caller can read. Search ranks up to 100 threads and skips attachment contents. Spam requires an explicit folder filter. Set `includeReplyEvidence=true` to see whose turn each email and WhatsApp thread is, who wrote the last outbound message and, in `pendingReply`, whether a reply is already waiting for approval, being sent or unconfirmed. A thread needs your reply when `replyEvidence.waitingOn` is `us` and `pendingReply` is absent. Review ambiguous and automatic mail before acting. For email, the evidence includes the version a guarded follow-up needs. With `q`, semantic and keyword search returns the best-matching threads in relevance order across cursor pages. Without `q`, threads use newest activity first. Use `snoozed=true&order=wake` for earliest wake first, with ascending thread ID for ties. Repeat mailboxId to narrow the scope; kind selects personal or shared mailboxes. conversation selects the threads of one conversation (the conversationId a thread reports), one per readable mailbox it reached. state=active excludes what the caller finished; state=done selects the caller's Done, closed shared threads, and personal-mailbox threads in the archived folder, without duplicates. Set `includeCoverage=true` to see which mailboxes the list covered: requested mailboxes the caller cannot read are otherwise left out silently. Other filters and cursor pagination match the per-mailbox list.",
         "summary": "List threads across your mailboxes",
+        "x-samva-scope": "mailboxes:read"
+      }
+    },
+    "/v1/mailboxes/threads/batch": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.batchGetThreads",
+        "parameters": [
+          {
+            "name": "threadId",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/MailboxThreadId"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MailboxThreadId"
+                  }
+                }
+              ]
+            },
+            "required": true,
+            "example": "thread_01j0000000000000"
+          },
+          {
+            "name": "messages",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 10,
+                  "exclusiveMinimum": 0,
+                  "description": "Newest messages to return per thread: 5 by default, at most 10."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxThreadBatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxThreadBatch"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "status": "found",
+                      "threadId": "thread_01j0000000000000",
+                      "thread": {
+                        "id": "thread_01j0000000000000",
+                        "folder": "inbox",
+                        "priority": "low",
+                        "labels": [
+                          "label_01j0000000000000"
+                        ],
+                        "read": true,
+                        "starred": true,
+                        "snoozedUntil": null,
+                        "doneAt": null,
+                        "closedAt": null,
+                        "closedBy": null,
+                        "mailbox": {
+                          "id": "mbx_01j0000000000000",
+                          "address": "ada@example.com",
+                          "kind": "personal"
+                        },
+                        "channel": "email",
+                        "subject": "Your appointment is confirmed",
+                        "messageCount": 1,
+                        "hasDraft": true,
+                        "lastActivityAt": "2026-10-28T12:00:00.000Z"
+                      },
+                      "messages": [
+                        {
+                          "id": "msg_01j0000000000000",
+                          "channel": "email",
+                          "direction": "inbound",
+                          "from": {
+                            "address": "ada@example.com"
+                          },
+                          "recipients": [
+                            {
+                              "kind": "to",
+                              "address": "ada@example.com"
+                            }
+                          ],
+                          "subject": "Your appointment is confirmed",
+                          "text": "Hello from Samva.",
+                          "textTruncated": false,
+                          "attachments": [
+                            {
+                              "id": "att_01j0000000000000",
+                              "filename": "receipt.pdf",
+                              "contentType": "application/pdf",
+                              "size": 1,
+                              "isInline": true
+                            }
+                          ],
+                          "occurredAt": "2026-10-28T12:00:00.000Z"
+                        }
+                      ],
+                      "earlierMessages": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Reads up to 10 threads from any mailboxes in one call, each with its newest messages as bounded plain text, whose turn it is and any reply already waiting. Items come back in the order you asked for them. A thread that does not exist or that the caller cannot read comes back as `notFound` without failing the others. Reading changes nothing: threads stay unread. Use `GET .../threads/{threadId}/content` for HTML bodies and older messages.",
+        "summary": "Read several threads",
         "x-samva-scope": "mailboxes:read"
       }
     },
@@ -125531,6 +125935,490 @@
         ],
         "additionalProperties": false
       },
+      "MailboxThreadBatch": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxThreadBatchItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxThreadBatchItem": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "found"
+                ]
+              },
+              "threadId": {
+                "$ref": "#/components/schemas/MailboxThreadId"
+              },
+              "thread": {
+                "$ref": "#/components/schemas/MailboxThreadBatchThread"
+              },
+              "messages": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MailboxThreadBatchMessage"
+                }
+              },
+              "earlierMessages": {
+                "type": "boolean",
+                "description": "Whether the thread holds messages older than the ones returned."
+              }
+            },
+            "required": [
+              "status",
+              "threadId",
+              "thread",
+              "messages",
+              "earlierMessages"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "notFound"
+                ]
+              },
+              "threadId": {
+                "$ref": "#/components/schemas/MailboxThreadId"
+              }
+            },
+            "required": [
+              "status",
+              "threadId"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "MailboxThreadBatchMessage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MessageId"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/MailboxChannel"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "inbound",
+              "outbound"
+            ]
+          },
+          "from": {
+            "$ref": "#/components/schemas/MailboxMessageSender"
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxMessageRecipient"
+            }
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the sender wrote, without quoted history. Null when the message carries no text."
+          },
+          "textTruncated": {
+            "type": "boolean",
+            "description": "Whether `text` stops at 8000 characters. Get the message to read all of it."
+          },
+          "safety": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "warning",
+              "protected"
+            ],
+            "description": "How carefully to treat a received email: `warning` or `protected` when screening found a lure or impersonation. Absent reads as `normal`."
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/AttachmentId"
+                },
+                "filename": {
+                  "type": "string"
+                },
+                "contentType": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "contentId": {
+                  "type": "string",
+                  "description": "The MIME Content-ID without angle brackets. Match cid: URLs within this message only."
+                },
+                "isInline": {
+                  "type": "boolean",
+                  "description": "True when the body references this file as an embedded image."
+                }
+              },
+              "required": [
+                "id",
+                "filename",
+                "contentType",
+                "size",
+                "isInline"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxChatMedia"
+            },
+            "description": "Files on a WhatsApp message. Absent when it carries none."
+          },
+          "template": {
+            "$ref": "#/components/schemas/MailboxChatMessageTemplate"
+          },
+          "failureReason": {
+            "type": "string",
+            "description": "Why a message to a phone number failed to send, as a sentence for the sender. Absent unless it did."
+          },
+          "occurredAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "direction",
+          "from",
+          "recipients",
+          "subject",
+          "text",
+          "textTruncated",
+          "attachments",
+          "occurredAt"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxThreadBatchThread": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MailboxThreadId"
+          },
+          "folder": {
+            "$ref": "#/components/schemas/MailboxThreadFolder"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/MailboxThreadPriority"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxLabelId"
+            }
+          },
+          "read": {
+            "type": "boolean"
+          },
+          "starred": {
+            "type": "boolean"
+          },
+          "snoozedUntil": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reminderSetAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reminderInboxAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doneAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closedBy": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "user",
+                      "apiKey",
+                      "extension",
+                      "externalAgent",
+                      "samvaAgent",
+                      "system"
+                    ]
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "displayName": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mailbox": {
+            "$ref": "#/components/schemas/MailboxThreadMailbox"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/MailboxChannel"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "messageCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "hasDraft": {
+            "type": "boolean"
+          },
+          "lastActivityAt": {
+            "type": "string"
+          },
+          "replyEvidence": {
+            "$ref": "#/components/schemas/MailboxReplyEvidence"
+          },
+          "pendingReply": {
+            "$ref": "#/components/schemas/MailboxPendingReply"
+          }
+        },
+        "required": [
+          "id",
+          "folder",
+          "priority",
+          "labels",
+          "read",
+          "starred",
+          "snoozedUntil",
+          "doneAt",
+          "closedAt",
+          "closedBy",
+          "mailbox",
+          "channel",
+          "subject",
+          "messageCount",
+          "hasDraft",
+          "lastActivityAt"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxPendingReply": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "approvalRequired",
+              "queued",
+              "uncertain"
+            ],
+            "description": "approvalRequired: a person must approve it. queued: Samva is sending it. uncertain: Samva can't confirm whether it was sent."
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxReplyEvidence": {
+        "type": "object",
+        "properties": {
+          "waitingOn": {
+            "type": "string",
+            "enum": [
+              "them",
+              "us",
+              "review"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "outbound",
+              "inbound",
+              "automatic",
+              "unknown"
+            ]
+          },
+          "outboundMessageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latestMessageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authoredByCaller": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "waitingOn",
+          "reason",
+          "outboundMessageId",
+          "latestMessageId",
+          "authoredByCaller",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxThreadMailbox": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MailboxId"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "shared"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "address",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
       "OrganizationMailboxThreadPage": {
         "type": "object",
         "properties": {
@@ -125549,11 +126437,49 @@
                 "type": "null"
               }
             ]
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/MailboxThreadCoverage"
           }
         },
         "required": [
           "items",
           "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxThreadCoverage": {
+        "type": "object",
+        "properties": {
+          "mailboxes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxThreadMailbox"
+            },
+            "description": "The mailboxes the list covered, at most 100."
+          },
+          "mailboxCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unreadable": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "description": "Requested mailbox IDs the list left out: they do not exist, or the caller cannot read their threads."
+          },
+          "rankLimitReached": {
+            "type": "boolean",
+            "description": "Whether a search stopped at its ranking limit, so weaker matches may be missing. Other filters apply after ranking and do not bring them in. Search fewer mailboxes, make `q` more specific or list without `q`."
+          }
+        },
+        "required": [
+          "mailboxes",
+          "mailboxCount",
+          "unreadable",
+          "rankLimitReached"
         ],
         "additionalProperties": false
       },
@@ -125795,119 +126721,6 @@
           "closedBy",
           "lastActivityAt",
           "mailbox"
-        ],
-        "additionalProperties": false
-      },
-      "MailboxThreadMailbox": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/MailboxId"
-          },
-          "address": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "personal",
-              "shared"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "address",
-          "kind"
-        ],
-        "additionalProperties": false
-      },
-      "MailboxPendingReply": {
-        "type": "object",
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": [
-              "approvalRequired",
-              "queued",
-              "uncertain"
-            ],
-            "description": "approvalRequired: a person must approve it. queued: Samva is sending it. uncertain: Samva can't confirm whether it was sent."
-          }
-        },
-        "required": [
-          "state"
-        ],
-        "additionalProperties": false
-      },
-      "MailboxReplyEvidence": {
-        "type": "object",
-        "properties": {
-          "waitingOn": {
-            "type": "string",
-            "enum": [
-              "them",
-              "us",
-              "review"
-            ]
-          },
-          "reason": {
-            "type": "string",
-            "enum": [
-              "outbound",
-              "inbound",
-              "automatic",
-              "unknown"
-            ]
-          },
-          "outboundMessageId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MessageId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "latestMessageId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MessageId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "authoredByCaller": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "version": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "waitingOn",
-          "reason",
-          "outboundMessageId",
-          "latestMessageId",
-          "authoredByCaller",
-          "version"
         ],
         "additionalProperties": false
       },
@@ -128073,6 +128886,152 @@
         "required": [
           "endpoint",
           "name"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxIdentityPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxIdentity"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxIdentity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MailboxId"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MailboxKind"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "namespaceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamespaceId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MailboxStatus"
+          },
+          "primaryAddress": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sendingStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "ready",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "endpoints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxEndpoint"
+            }
+          },
+          "access": {
+            "$ref": "#/components/schemas/MailboxCallerAccess"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "owner",
+          "namespaceId",
+          "slug",
+          "name",
+          "status",
+          "primaryAddress",
+          "sendingStatus",
+          "createdAt",
+          "endpoints",
+          "access"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxCallerAccess": {
+        "type": "object",
+        "properties": {
+          "read": {
+            "type": "boolean",
+            "description": "Whether the caller can read and search threads."
+          },
+          "organize": {
+            "type": "boolean",
+            "description": "Whether the caller can file, mark, star and snooze threads."
+          },
+          "draft": {
+            "type": "boolean",
+            "description": "Whether the caller can write drafts."
+          },
+          "send": {
+            "type": "boolean",
+            "description": "Whether the caller can ask to send. Policies can still hold or refuse a send."
+          }
+        },
+        "required": [
+          "read",
+          "organize",
+          "draft",
+          "send"
         ],
         "additionalProperties": false
       },
