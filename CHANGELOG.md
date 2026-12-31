@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.157.0
+
+- 544 operations, 412 paths, 1153 schemas, 46 webhook events.
+- Breaking against v0.156.2.
+- Changed operations:
+  - `POST /v1/organizations/members/invitations`
+- Changed schemas:
+  - `WhoamiOrganization`
+
+
 ## v0.156.2
 
 - 544 operations, 412 paths, 1152 schemas, 46 webhook events.

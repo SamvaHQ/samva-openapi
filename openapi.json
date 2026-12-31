@@ -81075,7 +81075,14 @@
                       ]
                     },
                     "mailboxAddress": {
-                      "type": "string"
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "status": {
                       "type": "string",
@@ -81211,7 +81218,7 @@
             }
           }
         },
-        "description": "Invites a member with a personal mailbox address. A namespace confines the member and their credentials to its resources and requires a verified receiving domain in that namespace.",
+        "description": "Invites a person by email with a role. A namespace confines the member and their credentials to its resources. Pass `mailboxAddress` to also reserve a personal mailbox, or assign one after they join.",
         "summary": "Invite an organization member",
         "requestBody": {
           "content": {
@@ -81231,7 +81238,15 @@
                     ]
                   },
                   "mailboxAddress": {
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "Creates a personal mailbox at this address when the invitation is accepted. It needs a verified receiving domain and mailbox allowance. Omit it to invite the person without a mailbox."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "namespaceId": {
                     "anyOf": [
@@ -81246,15 +81261,13 @@
                 },
                 "required": [
                   "email",
-                  "role",
-                  "mailboxAddress"
+                  "role"
                 ],
                 "additionalProperties": false
               },
               "example": {
                 "email": "ada@example.com",
-                "role": "member",
-                "mailboxAddress": "ada@example.com"
+                "role": "member"
               }
             }
           },
@@ -82381,7 +82394,7 @@
             }
           }
         },
-        "description": "Returns this organization's verified active receiving domains and a default domain. When none are available, returns the organization's hosted mail domain. Only organization owners and admins may read these options.",
+        "description": "Returns this organization's verified active receiving domains and a default domain. Personal addresses need one, so it fails with a validation error when there are none. Only organization owners and admins may read these options.",
         "summary": "Get personal address domains",
         "x-samva-scope": "organization:update"
       }
@@ -84762,8 +84775,13 @@
                     "id": "org_01j0000000000000",
                     "slug": "acme-updates",
                     "name": "Acme Updates",
-                    "hostedMailDomain": "acme.example.com",
-                    "hostedMailDomainSendable": true
+                    "hostedAddresses": [
+                      {
+                        "address": "ada@example.com",
+                        "available": true,
+                        "sendable": true
+                      }
+                    ]
                   },
                   "credential": {
                     "type": "apiKey",
@@ -86493,7 +86511,7 @@
             }
           }
         },
-        "description": "Creates a mailbox with one endpoint and returns it with status 201; the caller gets an admin grant on it. An email endpoint's address must be under the organization's Samva-hosted mail domain or a verified domain with receiving enabled, and the mailbox sends from it once its sendingStatus is ready. On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. Hosted addresses return pending while sending setup completes. A phone endpoint's address is a number the organization connected on that channel, in E.164 form. The slug defaults to the address's local part, or a phone number's digits. Pass `slug` when that is taken or not a valid slug. The mailbox receives mail from now on; mail that arrived earlier is not added to it. Pass Idempotency-Key to retry safely: the same key and body return the original mailbox in its current state; a changed body returns 409. Conflicts if the address or slug is already in use. Returns 402 when the organization is at its plan's mailbox allowance or at its mailbox storage allowance; incoming mail is still received past the storage allowance.",
+        "description": "Creates a mailbox with one endpoint and returns it with status 201; the caller gets an admin grant on it. An email endpoint's address must be the organization's available Samva address, which `GET /v1/whoami` lists in `organization.hostedAddresses`, or one on a verified domain with receiving enabled, and the mailbox sends from it once its sendingStatus is ready. On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. A Samva address returns pending while sending setup completes. A phone endpoint's address is a number the organization connected on that channel, in E.164 form. The slug defaults to the address's local part, or a phone number's digits. Pass `slug` when that is taken or not a valid slug. The mailbox receives mail from now on; mail that arrived earlier is not added to it. Pass Idempotency-Key to retry safely: the same key and body return the original mailbox in its current state; a changed body returns 409. Conflicts if the address or slug is already in use. Returns 402 when the organization is at its plan's mailbox allowance or at its mailbox storage allowance; incoming mail is still received past the storage allowance.",
         "summary": "Create a mailbox",
         "requestBody": {
           "content": {
@@ -87281,7 +87299,7 @@
             }
           }
         },
-        "description": "Adds an endpoint to a mailbox and returns the mailbox with status 201. It follows the same rules as the endpoint of a new mailbox: an email address must be under the organization's Samva-hosted mail domain or a verified domain with receiving enabled, a phone number must be one the organization connected on that channel, and no mailbox may already hold it (409). On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. Messages sent to it reach the mailbox from now on. It becomes the default on its channel only when the mailbox has no endpoint there yet.",
+        "description": "Adds an endpoint to a mailbox and returns the mailbox with status 201. It follows the same rules as the endpoint of a new mailbox: an email address must be the organization's available Samva address or one on a verified domain with receiving enabled, a phone number must be one the organization connected on that channel, and no mailbox may already hold it (409). On a domain with catch-all off, the domain starts accepting the address, which also needs `domains:update`. Messages sent to it reach the mailbox from now on. It becomes the default on its channel only when the mailbox has no endpoint there yet.",
         "summary": "Add an endpoint to a mailbox",
         "requestBody": {
           "content": {
@@ -136550,21 +136568,41 @@
           "name": {
             "type": "string"
           },
-          "hostedMailDomain": {
-            "type": "string",
-            "description": "The organization’s hosted mail domain. Create mailbox addresses on this domain without adding or verifying a custom domain. It may differ from the organization slug."
-          },
-          "hostedMailDomainSendable": {
-            "type": "boolean",
-            "description": "Whether the hosted mail domain is ready to send from. It becomes true once the first mailbox address created on the domain finishes setup. Always false for an API key confined to a namespace, which cannot send from this domain."
+          "hostedAddresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HostedAddress"
+            },
+            "description": "The organization’s Samva email addresses that this caller can use, with no domain setup. The one that can still be added to a mailbox comes first. The rest are on shared mailboxes this caller can read, or all shared mailboxes when an API key can send email from the whole organization. Each is exact: no other address on its domain works. Empty for an API key confined to a namespace, whose mailboxes use the namespace’s own domains."
           }
         },
         "required": [
           "id",
           "slug",
           "name",
-          "hostedMailDomain",
-          "hostedMailDomainSendable"
+          "hostedAddresses"
+        ],
+        "additionalProperties": false
+      },
+      "HostedAddress": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Whether no mailbox has the address yet. Create a mailbox with it, or add it to an existing one, to receive and send with it."
+          },
+          "sendable": {
+            "type": "boolean",
+            "description": "Whether you can send from the address now. It becomes true once the mailbox that has it reports `sendingStatus` `ready`, and is false while that mailbox is paused."
+          }
+        },
+        "required": [
+          "address",
+          "available",
+          "sendable"
         ],
         "additionalProperties": false
       },
