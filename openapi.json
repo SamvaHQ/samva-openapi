@@ -120024,6 +120024,10 @@
             "type": "string",
             "description": "Currently `delivered`, `sendFailed`, `reply`, `question`, `automaticReply`, `unverifiedReply`, `unclearReply`, `otherSender`, `otherConversation`, `decision`, `conflictingDecision`, `informationRequested`, `decisionElsewhere`, `decisionProvisional`, `decisionUnverified`, `decisionUnclear`, `decisionUnchecked`, `progress`, `reminderPassed`, `deadlinePassed`, `deadlineChanged`, `partiesChanged`, `caseChanged`, `reopened`, `done`, `stopped`, `accessLost`, `sourceRemoved`. Expect new values over time."
           },
+          "outcome": {
+            "type": "string",
+            "description": "What the email said when `code` is `decision`. It stays after the follow-up is closed. Absent when the direction is unclear or unknown, or the email only repeats an earlier decision. Currently `approved`, `declined`. Expect new values over time."
+          },
           "messageId": {
             "anyOf": [
               {
