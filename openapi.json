@@ -55764,6 +55764,36 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "brand": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "$ref": "#/components/schemas/BrandId"
+                        },
+                        "binding": {
+                          "type": "string",
+                          "enum": [
+                            "default",
+                            "named",
+                            "embedded"
+                          ]
+                        },
+                        "slug": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+                        },
+                        "digest": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        }
+                      },
+                      "required": [
+                        "binding",
+                        "slug",
+                        "digest"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -56561,6 +56591,36 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "brand": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "$ref": "#/components/schemas/BrandId"
+                        },
+                        "binding": {
+                          "type": "string",
+                          "enum": [
+                            "default",
+                            "named",
+                            "embedded"
+                          ]
+                        },
+                        "slug": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+                        },
+                        "digest": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        }
+                      },
+                      "required": [
+                        "binding",
+                        "slug",
+                        "digest"
+                      ],
+                      "additionalProperties": false
                     },
                     "fixture": {
                       "type": "string",
@@ -58667,6 +58727,36 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "brand": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "$ref": "#/components/schemas/BrandId"
+                        },
+                        "binding": {
+                          "type": "string",
+                          "enum": [
+                            "default",
+                            "named",
+                            "embedded"
+                          ]
+                        },
+                        "slug": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+                        },
+                        "digest": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        }
+                      },
+                      "required": [
+                        "binding",
+                        "slug",
+                        "digest"
+                      ],
+                      "additionalProperties": false
                     },
                     "rendered": {
                       "anyOf": [
@@ -65038,6 +65128,243 @@
         "x-samva-scope": "templates:create"
       }
     },
+    "/v1/templates/{id}/duplicate": {
+      "post": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "templates.duplicate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateId"
+            },
+            "required": true,
+            "example": "tmpl_01j0000000000000"
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 255
+                  }
+                }
+              ]
+            },
+            "required": true,
+            "example": "receipt-order-1042"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicatedTemplate"
+                },
+                "example": {
+                  "template": {
+                    "id": "tmpl_01j0000000000000",
+                    "slug": "acme-updates",
+                    "name": "Acme Updates",
+                    "channel": "email",
+                    "projectId": "tproj_01j0000000000000",
+                    "namespaceId": null,
+                    "shared": true,
+                    "entryPath": "templates/welcome/email.html",
+                    "status": "draft",
+                    "publishedAt": null,
+                    "brand": {
+                      "slug": "acme-updates",
+                      "digest": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+                      "stale": false
+                    },
+                    "fromDefault": {
+                      "email": "ada@example.com"
+                    },
+                    "usageCount": 1,
+                    "lastUsedAt": null,
+                    "createdAt": "2026-10-28T12:00:00.000Z",
+                    "updatedAt": "2026-10-28T12:00:00.000Z",
+                    "familyId": "tfam_01j0000000000000",
+                    "description": "Updates for Acme customers.",
+                    "category": "transactional",
+                    "replyToDefault": [
+                      "support@acme.example.com"
+                    ],
+                    "trackingDefault": {},
+                    "mailboxHistory": {
+                      "visibility": "excluded"
+                    },
+                    "email": {
+                      "subject": "Your appointment is confirmed",
+                      "preheader": "Your appointment details",
+                      "headers": {}
+                    },
+                    "sms": null,
+                    "whatsapp": null,
+                    "publicationId": "tpub_01j0000000000000",
+                    "inputContractId": "tcon_01j0000000000000",
+                    "inputSchema": {}
+                  },
+                  "projectId": "tproj_01j0000000000000",
+                  "copied": {
+                    "files": [
+                      "templates/welcome/email.html"
+                    ],
+                    "sharedWith": [
+                      {
+                        "templateId": "tmpl_01j0000000000000",
+                        "name": "Acme Updates"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "TemplateSourceError | ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TemplateSourceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Creates a new project holding a copy of one template and only the files it reads, and returns it with status 201. `expectedRevision` copies the draft at that revision, which needs access to change the template. Without it the copy holds the current published version, and a template with none answers 409. A namespace-scoped key copies a shared template this way. The copy keeps the template's channel, category, description and delivery defaults; its default sender and reply-to stay behind when it goes to another namespace. It starts unpublished, with a slug of its own, outside any family. Repeating the same idempotency key and payload returns the same copy.",
+        "summary": "Duplicate a template",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateTemplatePayload"
+              },
+              "example": {
+                "name": "Acme Updates"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-idempotent": true,
+        "x-samva-scope": "templates:read templates:create"
+      }
+    },
     "/v1/templates/projects/{id}/entries": {
       "post": {
         "tags": [
@@ -66899,7 +67226,7 @@
             }
           }
         },
-        "description": "Applies revision-checked file patches to the shared project workspace overlay.",
+        "description": "Applies revision-checked file patches, and any images and fonts written with them, to the shared project workspace overlay.",
         "summary": "Patch template project files",
         "requestBody": {
           "content": {
@@ -66958,6 +67285,92 @@
                     },
                     "minItems": 1,
                     "maxItems": 512
+                  },
+                  "assets": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "path": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024,
+                              "description": "A relative path of 1–1024 characters with no backslash, . or .., or .git segments.",
+                              "x-samva-string-checks": [
+                                {
+                                  "id": "effect/schema/isBetweenLength",
+                                  "payload": {
+                                    "minimum": 1,
+                                    "maximum": 1024
+                                  }
+                                }
+                              ]
+                            },
+                            "contentBase64": {
+                              "type": "string",
+                              "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+                            }
+                          },
+                          "required": [
+                            "path",
+                            "contentBase64"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "path": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024,
+                              "description": "A relative path of 1–1024 characters with no backslash, . or .., or .git segments.",
+                              "x-samva-string-checks": [
+                                {
+                                  "id": "effect/schema/isBetweenLength",
+                                  "payload": {
+                                    "minimum": 1,
+                                    "maximum": 1024
+                                  }
+                                }
+                              ]
+                            },
+                            "digest": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[0-9a-f]{64}$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "from": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[0-9a-f]{64}$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "path",
+                            "digest",
+                            "from"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 32
                   }
                 },
                 "required": [
@@ -71428,6 +71841,36 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "brand": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "$ref": "#/components/schemas/BrandId"
+                        },
+                        "binding": {
+                          "type": "string",
+                          "enum": [
+                            "default",
+                            "named",
+                            "embedded"
+                          ]
+                        },
+                        "slug": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+                        },
+                        "digest": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        }
+                      },
+                      "required": [
+                        "binding",
+                        "slug",
+                        "digest"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -72228,6 +72671,36 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "brand": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "$ref": "#/components/schemas/BrandId"
+                        },
+                        "binding": {
+                          "type": "string",
+                          "enum": [
+                            "default",
+                            "named",
+                            "embedded"
+                          ]
+                        },
+                        "slug": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+                        },
+                        "digest": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        }
+                      },
+                      "required": [
+                        "binding",
+                        "slug",
+                        "digest"
+                      ],
+                      "additionalProperties": false
                     },
                     "fixture": {
                       "type": "string",
@@ -73998,7 +74471,43 @@
                   "ifCurrentPublicationId": {
                     "anyOf": [
                       {
+                        "type": "string",
+                        "enum": [
+                          "none"
+                        ]
+                      },
+                      {
                         "$ref": "#/components/schemas/TemplatePublicationId"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "ifBrand": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "none"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "$ref": "#/components/schemas/BrandId"
+                          },
+                          "digest": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "digest"
+                        ],
+                        "additionalProperties": false
                       },
                       {
                         "type": "null"
@@ -74026,6 +74535,170 @@
         },
         "x-idempotent": true,
         "x-samva-scope": "templates:create"
+      },
+      "get": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "templates.listPublications",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateId"
+            },
+            "required": true,
+            "example": "tmpl_01j0000000000000"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "exclusiveMinimum": 0,
+                  "description": "Items per page: 20 by default, at most 100."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TemplatePublicationPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplatePublicationPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "tpub_01j0000000000000",
+                      "version": 1,
+                      "commitSha": "Example commitSha",
+                      "entryPath": "templates/welcome/email.html",
+                      "current": true,
+                      "publishedAt": "2026-10-28T12:00:00.000Z",
+                      "publishedBy": {
+                        "id": "user_01j0000000000000",
+                        "name": "Acme Updates"
+                      },
+                      "inputContract": {
+                        "id": "tcon_01j0000000000000",
+                        "version": 1
+                      },
+                      "brand": {
+                        "slug": "acme-updates",
+                        "digest": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+                        "binding": "default"
+                      }
+                    }
+                  ],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Returns what was published, newest first: the exact commit, who published it, its input contract and the brand it was built with. `current` marks the one that sends naming only the template use. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. To go back to an earlier publication, publish its `commitSha` and `entryPath` again.",
+        "summary": "List a template's publications",
+        "x-samva-scope": "templates:read"
       }
     },
     "/v1/templates/{id}/publications/{publicationId}": {
@@ -78536,6 +79209,830 @@
         "x-samva-scope": "templates:update"
       }
     },
+    "/v1/template-sections": {
+      "get": {
+        "tags": [
+          "Template sections"
+        ],
+        "operationId": "templateSections.list",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateProjectId"
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "exclusiveMinimum": 0,
+                  "description": "Items per page: 20 by default, at most 100."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TemplateSectionPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateSectionPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "tsec_01j0000000000000",
+                      "namespaceId": null,
+                      "name": "Acme Updates",
+                      "excerpt": "Example excerpt",
+                      "sourceTemplateId": "tmpl_01j0000000000000",
+                      "sourceTemplateName": "Acme",
+                      "inputs": [
+                        {
+                          "path": "templates/welcome/email.html",
+                          "uses": [
+                            "text"
+                          ]
+                        }
+                      ],
+                      "createdAt": "2026-10-28T12:00:00.000Z",
+                      "updatedAt": "2026-10-28T12:00:00.000Z"
+                    }
+                  ],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Returns saved sections, newest first. With `projectId`, returns only the sections that can be inserted into that project: those of the same namespace.",
+        "summary": "List saved sections",
+        "x-samva-scope": "templates:read"
+      },
+      "post": {
+        "tags": [
+          "Template sections"
+        ],
+        "operationId": "templateSections.create",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "TemplateSection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateSection"
+                },
+                "example": {
+                  "id": "tsec_01j0000000000000",
+                  "namespaceId": null,
+                  "name": "Greeting",
+                  "excerpt": "Welcome, {{ firstName }}.",
+                  "sourceTemplateId": "tmpl_01j0000000000000",
+                  "sourceTemplateName": "Acme",
+                  "inputs": [
+                    {
+                      "path": "templates/welcome/email.html",
+                      "uses": [
+                        "text"
+                      ]
+                    }
+                  ],
+                  "createdAt": "2026-10-28T12:00:00.000Z",
+                  "updatedAt": "2026-10-28T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError | TemplateSourceError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TemplateSourceError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Saves one element of a template draft, with the components, styles and images it uses, to insert into other templates. Saving the same content under the same name again returns the section already saved. Text with no styling of its own, such as a plain `p`, takes the styling of the message it goes into. Answers 422 with the reason when a rule the section relies on cannot be kept.",
+        "summary": "Save a section",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTemplateSectionPayload"
+              },
+              "example": {
+                "projectId": "tproj_01j0000000000000",
+                "templateId": "tmpl_01j0000000000000",
+                "expectedRevision": "1",
+                "file": "templates/welcome/email.html",
+                "start": 23,
+                "end": 55,
+                "name": "Greeting"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "templates:update"
+      }
+    },
+    "/v1/template-sections/{id}": {
+      "patch": {
+        "tags": [
+          "Template sections"
+        ],
+        "operationId": "templateSections.rename",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateSectionId"
+            },
+            "required": true,
+            "example": "tsec_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TemplateSection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateSection"
+                },
+                "example": {
+                  "id": "tsec_01j0000000000000",
+                  "namespaceId": null,
+                  "name": "Acme Updates",
+                  "excerpt": "Example excerpt",
+                  "sourceTemplateId": "tmpl_01j0000000000000",
+                  "sourceTemplateName": "Acme",
+                  "inputs": [
+                    {
+                      "path": "templates/welcome/email.html",
+                      "uses": [
+                        "text"
+                      ]
+                    }
+                  ],
+                  "createdAt": "2026-10-28T12:00:00.000Z",
+                  "updatedAt": "2026-10-28T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Changes a saved section's name. Answers 409 when the same content is already saved under that name.",
+        "summary": "Rename a saved section",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameTemplateSectionPayload"
+              },
+              "example": {
+                "name": "Acme Updates"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "templates:update"
+      },
+      "delete": {
+        "tags": [
+          "Template sections"
+        ],
+        "operationId": "templateSections.delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateSectionId"
+            },
+            "required": true,
+            "example": "tsec_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SuccessResponse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Deletes a saved section and its images. Templates it was inserted into keep their own copies.",
+        "summary": "Delete a saved section",
+        "x-samva-scope": "templates:update"
+      }
+    },
+    "/v1/template-sections/{id}/insert": {
+      "post": {
+        "tags": [
+          "Template sections"
+        ],
+        "operationId": "templateSections.insert",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateSectionId"
+            },
+            "required": true,
+            "example": "tsec_01j0000000000000"
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 255
+                  }
+                }
+              ]
+            },
+            "required": true,
+            "example": "receipt-order-1042"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TemplateSectionInsertResult",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateSectionInsertResult"
+                },
+                "example": {
+                  "ok": true,
+                  "templates": [
+                    {
+                      "id": "tsec_01j0000000000000",
+                      "channel": "email",
+                      "examples": [
+                        {
+                          "name": "Acme Updates",
+                          "changes": [
+                            {
+                              "part": "subject"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "warnings": [],
+                  "message": "Your appointment is confirmed.",
+                  "files": [
+                    {
+                      "path": "templates/welcome/email.html",
+                      "before": "<title>Welcome</title>\n<p>Welcome, {{ firstName }}.</p>\n",
+                      "content": "<title>Welcome</title>\n<p>Welcome, {{ firstName }}.</p>\n<p>Welcome, {{ firstName }}.</p>\n"
+                    }
+                  ],
+                  "assets": [
+                    {
+                      "path": "assets/logo.png",
+                      "digest": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+                    }
+                  ],
+                  "missingTheme": [],
+                  "revision": "2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "TemplateSourceError | ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TemplateSourceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Puts a copy of a saved section beside an element of a template draft, writing its text and images together at `expectedRevision`. Answers `ok: false` with the fields it still needs, or why it cannot go there. If the answer is lost, send the same request again with the same `Idempotency-Key`: for up to 24 hours, an insert that already wrote answers `replayed: true` and writes nothing. The key with any other request, or any other request at a revision that has moved, answers 409.",
+        "summary": "Insert a saved section",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsertTemplateSectionPayload"
+              },
+              "example": {
+                "projectId": "tproj_01j0000000000000",
+                "templateId": "tmpl_01j0000000000000",
+                "expectedRevision": "1",
+                "file": "templates/welcome/email.html",
+                "start": 23,
+                "end": 55,
+                "side": "after"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-idempotent": true,
+        "x-samva-scope": "templates:update"
+      }
+    },
     "/v1/brands": {
       "get": {
         "tags": [
@@ -79238,6 +80735,32 @@
               "$ref": "#/components/schemas/NamespaceId"
             },
             "required": false
+          },
+          {
+            "name": "expectedDefaultId",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/BrandId"
+                }
+              ],
+              "description": "The current default this change replaces. When another brand is the default by now, nothing changes and the request answers 409."
+            },
+            "required": false
+          },
+          {
+            "name": "expectedDigest",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "The digest of the brand to make the default, as you last read it. When its content has changed, nothing changes and the request answers 409."
+            },
+            "required": false
           }
         ],
         "security": [
@@ -79305,6 +80828,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
                 }
               }
             }
@@ -138971,8 +140504,49 @@
                 "type": "null"
               }
             ]
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrandExpectation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand as you last read it. When the stored brand has another name, slug, content or default state, nothing changes and the request answers 409."
           }
         },
+        "additionalProperties": false
+      },
+      "BrandExpectation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/BrandId"
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "isDefault",
+          "digest"
+        ],
         "additionalProperties": false
       },
       "CreateBrand": {
@@ -139342,6 +140916,2294 @@
           }
         ]
       },
+      "TemplateSectionInsertResult": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "templates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string",
+                      "enum": [
+                        "email",
+                        "sms",
+                        "whatsapp"
+                      ]
+                    },
+                    "examples": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "changes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "part": {
+                                  "type": "string",
+                                  "enum": [
+                                    "subject",
+                                    "preheader",
+                                    "text",
+                                    "link",
+                                    "image",
+                                    "appearance"
+                                  ]
+                                },
+                                "before": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "after": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "part"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "changes"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "channel",
+                    "examples"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "error",
+                        "warning",
+                        "info"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "origins": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "fileName": {
+                            "type": "string"
+                          },
+                          "lineNumber": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "columnNumber": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "fileName",
+                          "lineNumber",
+                          "columnNumber"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "clients": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "notes": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "provenance": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "fixtures": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "occurrences": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "fileName": {
+                                  "type": "string"
+                                },
+                                "lineNumber": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "columnNumber": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "fileName",
+                                "lineNumber",
+                                "columnNumber"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "compatibility": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "assessment": {
+                              "type": "string",
+                              "enum": [
+                                "risk",
+                                "degradation",
+                                "unverified",
+                                "not-applicable"
+                              ]
+                            },
+                            "title": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "assessment",
+                            "title"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "fix": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "span": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "start": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "end": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "upgrade": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "template": {
+                      "type": "string"
+                    },
+                    "entryPath": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "severity",
+                    "message",
+                    "origins",
+                    "path",
+                    "template",
+                    "entryPath"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "message": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024,
+                      "description": "A relative path of 1–1024 characters with no backslash, . or .., or .git segments.",
+                      "x-samva-string-checks": [
+                        {
+                          "id": "effect/schema/isBetweenLength",
+                          "payload": {
+                            "minimum": 1,
+                            "maximum": 1024
+                          }
+                        }
+                      ]
+                    },
+                    "before": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "content": {
+                      "type": "string",
+                      "maxLength": 1048576,
+                      "x-samva-string-checks": [
+                        {
+                          "id": "effect/schema/isMaxLength",
+                          "payload": {
+                            "maxLength": 1048576
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "before",
+                    "content"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "assets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024,
+                      "description": "A relative path of 1–1024 characters with no backslash, . or .., or .git segments.",
+                      "x-samva-string-checks": [
+                        {
+                          "id": "effect/schema/isBetweenLength",
+                          "payload": {
+                            "minimum": 1,
+                            "maximum": 1024
+                          }
+                        }
+                      ]
+                    },
+                    "digest": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "digest"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "missingTheme": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "revision": {
+                "type": "string",
+                "description": "The workspace revision after this request. A dry run leaves it unchanged."
+              },
+              "view": {
+                "type": "object",
+                "properties": {
+                  "workspace": {
+                    "type": "object",
+                    "properties": {
+                      "projectId": {
+                        "$ref": "#/components/schemas/TemplateProjectId"
+                      },
+                      "organizationId": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/OrganizationId"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "ownerEpoch": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "repositoryName": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+                      },
+                      "defaultBranch": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255,
+                        "x-samva-string-checks": [
+                          {
+                            "id": "effect/schema/isMaxLength",
+                            "payload": {
+                              "maxLength": 255
+                            }
+                          }
+                        ]
+                      },
+                      "baseCommit": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{40}$"
+                      },
+                      "remoteHead": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{40}$"
+                      },
+                      "pendingRemoteHead": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{40}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "revision": {
+                        "type": "string"
+                      },
+                      "overlay": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "assetDigest": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "assetChanges": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "path": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "added",
+                                "modified",
+                                "deleted"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "path",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "conflicts": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "path": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024,
+                              "description": "A relative path of 1–1024 characters with no backslash, . or .., or .git segments.",
+                              "x-samva-string-checks": [
+                                {
+                                  "id": "effect/schema/isBetweenLength",
+                                  "payload": {
+                                    "minimum": 1,
+                                    "maximum": 1024
+                                  }
+                                }
+                              ]
+                            },
+                            "base": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "draft": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "main": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "path",
+                            "base",
+                            "draft",
+                            "main"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "provenance": {
+                        "type": "object",
+                        "properties": {
+                          "references": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string"
+                                },
+                                "digest": {
+                                  "type": "string"
+                                },
+                                "locator": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "digest"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "references"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "mounts": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "project"
+                                  ]
+                                },
+                                "root": {
+                                  "type": "string",
+                                  "enum": [
+                                    "/project"
+                                  ]
+                                },
+                                "access": {
+                                  "type": "string",
+                                  "enum": [
+                                    "read-write"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "root",
+                                "access"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "root": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "description": "An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.",
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 2048
+                                      }
+                                    }
+                                  ]
+                                },
+                                "digest": {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                "fileCount": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "byteSize": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "started-from"
+                                  ]
+                                },
+                                "access": {
+                                  "type": "string",
+                                  "enum": [
+                                    "read-only"
+                                  ]
+                                },
+                                "templateId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128,
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 128
+                                      }
+                                    }
+                                  ]
+                                },
+                                "slug": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256,
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 256
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "root",
+                                "digest",
+                                "fileCount",
+                                "byteSize",
+                                "kind",
+                                "access",
+                                "templateId",
+                                "slug",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "root": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "description": "An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.",
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 2048
+                                      }
+                                    }
+                                  ]
+                                },
+                                "digest": {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                "fileCount": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "byteSize": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "resource"
+                                  ]
+                                },
+                                "access": {
+                                  "type": "string",
+                                  "enum": [
+                                    "read-only"
+                                  ]
+                                },
+                                "resourceId": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9._-]{1,128}$"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256,
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 256
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "root",
+                                "digest",
+                                "fileCount",
+                                "byteSize",
+                                "kind",
+                                "access",
+                                "resourceId",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "root": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "description": "An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.",
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 2048
+                                      }
+                                    }
+                                  ]
+                                },
+                                "digest": {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                "fileCount": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "byteSize": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "library-template"
+                                  ]
+                                },
+                                "access": {
+                                  "type": "string",
+                                  "enum": [
+                                    "read-only"
+                                  ]
+                                },
+                                "templateId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128,
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 128
+                                      }
+                                    }
+                                  ]
+                                },
+                                "slug": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256,
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 256
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "root",
+                                "digest",
+                                "fileCount",
+                                "byteSize",
+                                "kind",
+                                "access",
+                                "templateId",
+                                "slug",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      },
+                      "libraryManifestDigest": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "updatedAt": {
+                        "type": "string"
+                      },
+                      "createdBy": {
+                        "type": "object",
+                        "properties": {
+                          "userId": {
+                            "$ref": "#/components/schemas/UserId"
+                          },
+                          "via": {
+                            "type": "string",
+                            "enum": [
+                              "api",
+                              "mcp",
+                              "agent"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "userId",
+                          "via"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "updatedBy": {
+                        "type": "object",
+                        "properties": {
+                          "userId": {
+                            "$ref": "#/components/schemas/UserId"
+                          },
+                          "via": {
+                            "type": "string",
+                            "enum": [
+                              "api",
+                              "mcp",
+                              "agent"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "userId",
+                          "via"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "projectId",
+                      "organizationId",
+                      "ownerEpoch",
+                      "repositoryName",
+                      "defaultBranch",
+                      "baseCommit",
+                      "remoteHead",
+                      "pendingRemoteHead",
+                      "revision",
+                      "overlay",
+                      "assetChanges",
+                      "conflicts",
+                      "provenance",
+                      "mounts",
+                      "libraryManifestDigest",
+                      "createdAt",
+                      "updatedAt",
+                      "createdBy",
+                      "updatedBy"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "files": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "workspace",
+                  "files"
+                ],
+                "additionalProperties": false,
+                "description": "The workspace after the write. Absent for a dry run."
+              }
+            },
+            "required": [
+              "ok",
+              "templates",
+              "warnings",
+              "message",
+              "files",
+              "assets",
+              "missingTheme",
+              "revision"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "replayed": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ],
+                "description": "An earlier request with this idempotency key inserted the section already."
+              },
+              "revision": {
+                "type": "string",
+                "description": "The workspace revision that insert left."
+              },
+              "assets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024,
+                      "description": "A relative path of 1–1024 characters with no backslash, . or .., or .git segments.",
+                      "x-samva-string-checks": [
+                        {
+                          "id": "effect/schema/isBetweenLength",
+                          "payload": {
+                            "minimum": 1,
+                            "maximum": 1024
+                          }
+                        }
+                      ]
+                    },
+                    "digest": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "digest"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "The images it added."
+              },
+              "view": {
+                "type": "object",
+                "properties": {
+                  "workspace": {
+                    "type": "object",
+                    "properties": {
+                      "projectId": {
+                        "$ref": "#/components/schemas/TemplateProjectId"
+                      },
+                      "organizationId": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/OrganizationId"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "ownerEpoch": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "repositoryName": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+                      },
+                      "defaultBranch": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255,
+                        "x-samva-string-checks": [
+                          {
+                            "id": "effect/schema/isMaxLength",
+                            "payload": {
+                              "maxLength": 255
+                            }
+                          }
+                        ]
+                      },
+                      "baseCommit": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{40}$"
+                      },
+                      "remoteHead": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{40}$"
+                      },
+                      "pendingRemoteHead": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{40}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "revision": {
+                        "type": "string"
+                      },
+                      "overlay": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "assetDigest": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "assetChanges": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "path": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "added",
+                                "modified",
+                                "deleted"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "path",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "conflicts": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "path": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024,
+                              "description": "A relative path of 1–1024 characters with no backslash, . or .., or .git segments.",
+                              "x-samva-string-checks": [
+                                {
+                                  "id": "effect/schema/isBetweenLength",
+                                  "payload": {
+                                    "minimum": 1,
+                                    "maximum": 1024
+                                  }
+                                }
+                              ]
+                            },
+                            "base": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "draft": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "main": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "path",
+                            "base",
+                            "draft",
+                            "main"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "provenance": {
+                        "type": "object",
+                        "properties": {
+                          "references": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string"
+                                },
+                                "digest": {
+                                  "type": "string"
+                                },
+                                "locator": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "digest"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "references"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "mounts": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "project"
+                                  ]
+                                },
+                                "root": {
+                                  "type": "string",
+                                  "enum": [
+                                    "/project"
+                                  ]
+                                },
+                                "access": {
+                                  "type": "string",
+                                  "enum": [
+                                    "read-write"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "root",
+                                "access"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "root": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "description": "An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.",
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 2048
+                                      }
+                                    }
+                                  ]
+                                },
+                                "digest": {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                "fileCount": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "byteSize": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "started-from"
+                                  ]
+                                },
+                                "access": {
+                                  "type": "string",
+                                  "enum": [
+                                    "read-only"
+                                  ]
+                                },
+                                "templateId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128,
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 128
+                                      }
+                                    }
+                                  ]
+                                },
+                                "slug": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256,
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 256
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "root",
+                                "digest",
+                                "fileCount",
+                                "byteSize",
+                                "kind",
+                                "access",
+                                "templateId",
+                                "slug",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "root": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "description": "An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.",
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 2048
+                                      }
+                                    }
+                                  ]
+                                },
+                                "digest": {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                "fileCount": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "byteSize": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "resource"
+                                  ]
+                                },
+                                "access": {
+                                  "type": "string",
+                                  "enum": [
+                                    "read-only"
+                                  ]
+                                },
+                                "resourceId": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9._-]{1,128}$"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256,
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 256
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "root",
+                                "digest",
+                                "fileCount",
+                                "byteSize",
+                                "kind",
+                                "access",
+                                "resourceId",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "root": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "description": "An absolute path under a workspace mount root, at most 2048 characters, with no . or .., or .git segments.",
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 2048
+                                      }
+                                    }
+                                  ]
+                                },
+                                "digest": {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                "fileCount": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "byteSize": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "library-template"
+                                  ]
+                                },
+                                "access": {
+                                  "type": "string",
+                                  "enum": [
+                                    "read-only"
+                                  ]
+                                },
+                                "templateId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128,
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 128
+                                      }
+                                    }
+                                  ]
+                                },
+                                "slug": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 256,
+                                  "x-samva-string-checks": [
+                                    {
+                                      "id": "effect/schema/isMaxLength",
+                                      "payload": {
+                                        "maxLength": 256
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "root",
+                                "digest",
+                                "fileCount",
+                                "byteSize",
+                                "kind",
+                                "access",
+                                "templateId",
+                                "slug",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      },
+                      "libraryManifestDigest": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "updatedAt": {
+                        "type": "string"
+                      },
+                      "createdBy": {
+                        "type": "object",
+                        "properties": {
+                          "userId": {
+                            "$ref": "#/components/schemas/UserId"
+                          },
+                          "via": {
+                            "type": "string",
+                            "enum": [
+                              "api",
+                              "mcp",
+                              "agent"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "userId",
+                          "via"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "updatedBy": {
+                        "type": "object",
+                        "properties": {
+                          "userId": {
+                            "$ref": "#/components/schemas/UserId"
+                          },
+                          "via": {
+                            "type": "string",
+                            "enum": [
+                              "api",
+                              "mcp",
+                              "agent"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "userId",
+                          "via"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "projectId",
+                      "organizationId",
+                      "ownerEpoch",
+                      "repositoryName",
+                      "defaultBranch",
+                      "baseCommit",
+                      "remoteHead",
+                      "pendingRemoteHead",
+                      "revision",
+                      "overlay",
+                      "assetChanges",
+                      "conflicts",
+                      "provenance",
+                      "mounts",
+                      "libraryManifestDigest",
+                      "createdAt",
+                      "updatedAt",
+                      "createdBy",
+                      "updatedBy"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "files": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "workspace",
+                  "files"
+                ],
+                "additionalProperties": false,
+                "description": "The workspace now, with any change made since."
+              }
+            },
+            "required": [
+              "ok",
+              "replayed",
+              "revision",
+              "assets",
+              "view"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "inputs"
+                ]
+              },
+              "missing": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "uses": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "attribute",
+                          "condition",
+                          "list"
+                        ]
+                      }
+                    },
+                    "scope": {
+                      "type": "string",
+                      "enum": [
+                        "row",
+                        "computed",
+                        "translation"
+                      ]
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "uses"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "ok",
+              "kind",
+              "missing"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "stale",
+                  "refused"
+                ]
+              },
+              "diagnostics": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "error",
+                        "warning",
+                        "info"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "origins": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "fileName": {
+                            "type": "string"
+                          },
+                          "lineNumber": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "columnNumber": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "fileName",
+                          "lineNumber",
+                          "columnNumber"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "clients": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "notes": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "provenance": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "fixtures": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "occurrences": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "fileName": {
+                                  "type": "string"
+                                },
+                                "lineNumber": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                "columnNumber": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "fileName",
+                                "lineNumber",
+                                "columnNumber"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "compatibility": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "assessment": {
+                              "type": "string",
+                              "enum": [
+                                "risk",
+                                "degradation",
+                                "unverified",
+                                "not-applicable"
+                              ]
+                            },
+                            "title": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "assessment",
+                            "title"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "path": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "fix": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "span": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "start": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "end": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "upgrade": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "severity",
+                    "message",
+                    "origins"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "ok",
+              "kind",
+              "diagnostics"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TemplateSectionId": {
+        "type": "string",
+        "pattern": "^tsec_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "TemplateSectionId"
+      },
+      "InsertTemplateSectionPayload": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "$ref": "#/components/schemas/TemplateProjectId"
+          },
+          "templateId": {
+            "$ref": "#/components/schemas/TemplateId"
+          },
+          "expectedRevision": {
+            "type": "string",
+            "description": "The workspace revision `file`, `start` and `end` were read at. Any other revision answers 409."
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "A relative path of 1–1024 characters with no backslash, . or .., or .git segments.",
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isBetweenLength",
+                "payload": {
+                  "minimum": 1,
+                  "maximum": 1024
+                }
+              }
+            ]
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Where the element's source starts, in UTF-16 code units."
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Where the element's source ends, in UTF-16 code units. It is after `start`."
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ],
+            "description": "Which side of the selected element the section goes on."
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200,
+                      "x-samva-string-checks": [
+                        {
+                          "id": "effect/schema/isMaxLength",
+                          "payload": {
+                            "maxLength": 200
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "path"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 2000,
+                      "x-samva-string-checks": [
+                        {
+                          "id": "effect/schema/isMaxLength",
+                          "payload": {
+                            "maxLength": 2000
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "maxProperties": 100,
+            "description": "For each field the message does not supply under the same name: the message field to read, or words to put in its place."
+          },
+          "dryRun": {
+            "anyOf": [
+              {
+                "type": "boolean",
+                "description": "Plan the insert and answer what it would change, writing nothing."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "projectId",
+          "templateId",
+          "expectedRevision",
+          "file",
+          "start",
+          "end",
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "TemplateSection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/TemplateSectionId"
+          },
+          "namespaceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamespaceId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The namespace of the project it was saved from; null at organization level. It goes only into projects of this namespace."
+          },
+          "name": {
+            "type": "string"
+          },
+          "excerpt": {
+            "type": "string",
+            "description": "Its first words, with fields as written."
+          },
+          "sourceTemplateId": {
+            "$ref": "#/components/schemas/TemplateId"
+          },
+          "sourceTemplateName": {
+            "type": "string",
+            "description": "The name the source template had when the section was saved. That template may have changed or been deleted since."
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "uses": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "attribute",
+                      "condition",
+                      "list"
+                    ]
+                  }
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "row",
+                    "computed",
+                    "translation"
+                  ]
+                },
+                "type": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "path",
+                "uses"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The fields it reads, which the message it goes into has to supply."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "namespaceId",
+          "name",
+          "excerpt",
+          "sourceTemplateId",
+          "sourceTemplateName",
+          "inputs",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "RenameTemplateSectionPayload": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$",
+            "maxLength": 120,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 120
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "CreateTemplateSectionPayload": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "$ref": "#/components/schemas/TemplateProjectId"
+          },
+          "templateId": {
+            "$ref": "#/components/schemas/TemplateId"
+          },
+          "expectedRevision": {
+            "type": "string",
+            "description": "The workspace revision `file`, `start` and `end` were read at. Any other revision answers 409."
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "A relative path of 1–1024 characters with no backslash, . or .., or .git segments.",
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isBetweenLength",
+                "payload": {
+                  "minimum": 1,
+                  "maximum": 1024
+                }
+              }
+            ]
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Where the element's source starts, in UTF-16 code units."
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Where the element's source ends, in UTF-16 code units. It is after `start`."
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$",
+            "maxLength": 120,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 120
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "projectId",
+          "templateId",
+          "expectedRevision",
+          "file",
+          "start",
+          "end",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "TemplateSectionPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateSection"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
       "SlugTaken": {
         "type": "object",
         "properties": {
@@ -139600,6 +143462,167 @@
           "html",
           "text",
           "headCss"
+        ],
+        "additionalProperties": false
+      },
+      "TemplatePublicationPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplatePublicationSummary"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "TemplatePublicationSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/TemplatePublicationId"
+          },
+          "version": {
+            "type": "number",
+            "description": "Which publication of the template this is, counting from 1. It never changes."
+          },
+          "commitSha": {
+            "type": "string"
+          },
+          "entryPath": {
+            "type": "string",
+            "description": "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
+            "maxLength": 1024,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 1024
+                }
+              }
+            ]
+          },
+          "current": {
+            "type": "boolean",
+            "description": "Whether sends that name only the template use this publication."
+          },
+          "publishedAt": {
+            "type": "string"
+          },
+          "publishedBy": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/components/schemas/UserId"
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who published it; null when it was not recorded."
+          },
+          "inputContract": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/TemplateInputContractId"
+              },
+              "version": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+                  },
+                  "digest": {
+                    "type": "string"
+                  },
+                  "binding": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "default",
+                          "named",
+                          "embedded"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "slug",
+                  "digest",
+                  "binding"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand it was built with. `default` followed the default brand, `named` imported this slug, `embedded` came from the project's own files, and null is an older publication that recorded neither."
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "commitSha",
+          "entryPath",
+          "current",
+          "publishedAt",
+          "publishedBy",
+          "inputContract",
+          "brand"
         ],
         "additionalProperties": false
       },
@@ -140612,6 +144635,109 @@
           "entryPath",
           "name",
           "slug"
+        ],
+        "additionalProperties": false
+      },
+      "DuplicatedTemplate": {
+        "type": "object",
+        "properties": {
+          "template": {
+            "$ref": "#/components/schemas/Template"
+          },
+          "projectId": {
+            "$ref": "#/components/schemas/TemplateProjectId"
+          },
+          "copied": {
+            "type": "object",
+            "properties": {
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The project files the copy started with."
+              },
+              "sharedWith": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "templateId": {
+                      "$ref": "#/components/schemas/TemplateId"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "templateId",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "The source project's other templates that read one of those files. A later edit to that file there no longer reaches the copy."
+              }
+            },
+            "required": [
+              "files",
+              "sharedWith"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "template",
+          "projectId",
+          "copied"
+        ],
+        "additionalProperties": false
+      },
+      "DuplicateTemplatePayload": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "The name of the copy and of its project. The copy's slug is made from it.",
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 256
+                }
+              }
+            ]
+          },
+          "expectedRevision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The workspace revision to copy, unsaved edits included. A draft that has moved on answers 409. Omit to copy the current published version."
+          },
+          "namespaceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamespaceId"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The namespace the copy belongs to. Omit for the source's namespace, or pass null for organization level. A namespace-scoped key always creates in its own namespace."
+          }
+        },
+        "required": [
+          "name"
         ],
         "additionalProperties": false
       },
@@ -175806,6 +179932,10 @@
     {
       "name": "Template share links",
       "description": "Create and maintain share link snapshots."
+    },
+    {
+      "name": "Template sections",
+      "description": "Save parts of a template and insert them into other templates."
     },
     {
       "name": "Brands",

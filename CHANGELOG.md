@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.157.2
+
+- 551 operations, 416 paths, 1165 schemas, 46 webhook events.
+- Compatible against v0.157.1.
+- Added operations:
+  - `DELETE /v1/template-sections/{id}`
+  - `GET /v1/template-sections`
+  - `GET /v1/templates/{id}/publications`
+  - `PATCH /v1/template-sections/{id}`
+  - `POST /v1/template-sections`
+  - `POST /v1/template-sections/{id}/insert`
+  - `POST /v1/templates/{id}/duplicate`
+
+
 ## v0.157.1
 
 - 544 operations, 412 paths, 1153 schemas, 46 webhook events.
