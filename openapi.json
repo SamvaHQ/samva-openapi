@@ -7943,6 +7943,7 @@
                   "messageId": "msg_01j0000000000000",
                   "idempotencyKey": "receipt-order-1042",
                   "referenceId": "order-1042",
+                  "sourceDraftId": "mdraft_01j0000000000000",
                   "failureReason": null,
                   "attempts": 1,
                   "createdBy": "user_01j0000000000000",
@@ -8102,6 +8103,17 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "sourceDraft": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/ScheduledMessageSourceDraft"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The mailbox draft this message copies, at the revision you read. The sender, recipients, reply-to addresses, subject, HTML, text and attachments must equal the draft's, or nothing is scheduled. While this message waits, sending the draft is refused, so the email goes out once. Requires access to that draft."
                   }
                 },
                 "required": [
@@ -8228,6 +8240,7 @@
                       "messageId": "msg_01j0000000000000",
                       "idempotencyKey": "receipt-order-1042",
                       "referenceId": "order-1042",
+                      "sourceDraftId": "mdraft_01j0000000000000",
                       "failureReason": null,
                       "attempts": 1,
                       "createdBy": "user_01j0000000000000",
@@ -8362,6 +8375,7 @@
                   "messageId": "msg_01j0000000000000",
                   "idempotencyKey": "receipt-order-1042",
                   "referenceId": "order-1042",
+                  "sourceDraftId": "mdraft_01j0000000000000",
                   "failureReason": null,
                   "attempts": 1,
                   "createdBy": "user_01j0000000000000",
@@ -8518,6 +8532,7 @@
                     "messageId": "msg_01j0000000000000",
                     "idempotencyKey": "receipt-order-1042",
                     "referenceId": "order-1042",
+                    "sourceDraftId": "mdraft_01j0000000000000",
                     "failureReason": null,
                     "attempts": 1,
                     "createdBy": "user_01j0000000000000",
@@ -8670,6 +8685,7 @@
                   "messageId": "msg_01j0000000000000",
                   "idempotencyKey": "receipt-order-1042",
                   "referenceId": "order-1042",
+                  "sourceDraftId": "mdraft_01j0000000000000",
                   "failureReason": null,
                   "attempts": 1,
                   "createdBy": "user_01j0000000000000",
@@ -98896,6 +98912,7 @@
                   ],
                   "html": "<p>Hello from Samva.</p>",
                   "text": "Hello from Samva.",
+                  "bodyKind": "composed",
                   "attachments": [
                     {
                       "filename": "receipt.pdf",
@@ -99079,6 +99096,7 @@
                   ],
                   "html": "<p>Hello from Samva.</p>",
                   "text": "Hello from Samva.",
+                  "bodyKind": "composed",
                   "attachments": [
                     {
                       "filename": "receipt.pdf",
@@ -99233,6 +99251,7 @@
                   ],
                   "html": "<p>Hello from Samva.</p>",
                   "text": "Hello from Samva.",
+                  "bodyKind": "composed",
                   "attachments": [
                     {
                       "filename": "receipt.pdf",
@@ -99477,6 +99496,935 @@
         "x-samva-scope": "mailboxes:update"
       }
     },
+    "/v1/mailboxes/{id}/drafts/{draftId}/design": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.getDraftDesign",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true,
+            "example": "mbx_01j0000000000000"
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxDraftId"
+            },
+            "required": true,
+            "example": "mdraft_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxDraftDesign",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxDraftDesign"
+                },
+                "example": {
+                  "draftId": "mdraft_01j0000000000000",
+                  "revision": 3,
+                  "bodyKind": "designed",
+                  "fields": [
+                    {
+                      "id": "dfld_9f86d081884c7d659a2feaa0c55ad015",
+                      "kind": "text",
+                      "role": "text",
+                      "label": "Text",
+                      "value": "Hi there,",
+                      "maxLength": 5000,
+                      "places": 2
+                    }
+                  ],
+                  "previewHtml": "<table><tr><td><p><span data-samva-region=\"dfld_9f86d081884c7d659a2feaa0c55ad015\">Hi there,</span></p></td></tr></table>",
+                  "template": null,
+                  "edited": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Returns the words, links, images and inbox preview line of a `designed` draft that can change while its layout stays exactly as saved. Field IDs belong to this version of the draft. A part with no exact match in the plain text is left out. `previewHtml` is for showing only; never save or send it. A `composed` draft has no fields: update the draft instead.",
+        "summary": "Get a draft's design",
+        "x-samva-scope": "mailboxes:update"
+      },
+      "patch": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.updateDraftDesign",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true,
+            "example": "mbx_01j0000000000000"
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxDraftId"
+            },
+            "required": true,
+            "example": "mdraft_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxDraftDesign"
+                },
+                "example": {
+                  "draftId": "mdraft_01j0000000000000",
+                  "revision": 4,
+                  "bodyKind": "designed",
+                  "fields": [
+                    {
+                      "id": "dfld_9f86d081884c7d659a2feaa0c55ad015",
+                      "kind": "text",
+                      "role": "text",
+                      "label": "Text",
+                      "value": "Hi Ada,",
+                      "maxLength": 5000,
+                      "places": 2
+                    }
+                  ],
+                  "previewHtml": "<table><tr><td><p><span data-samva-region=\"dfld_9f86d081884c7d659a2feaa0c55ad015\">Hi Ada,</span></p></td></tr></table>",
+                  "template": null,
+                  "edited": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Changes fields of a `designed` draft in its HTML and plain text together and leaves every other byte as it was. Pass the `revision` and field IDs from the draft's design; the response has the next ones. Values are plain text, never HTML. An image takes the `mediaId` of your own upload. `restoreOriginal` undoes every field change. If the draft has changed since, or anything else would change, nothing is saved.",
+        "summary": "Edit a draft's design",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMailboxDraftDesignPayload"
+              },
+              "example": {
+                "expectedRevision": 3,
+                "edits": [
+                  {
+                    "fieldId": "dfld_9f86d081884c7d659a2feaa0c55ad015",
+                    "value": "Hi Ada,"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "mailboxes:update"
+      }
+    },
+    "/v1/mailboxes/{id}/drafts/{draftId}/design/template": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.applyDraftTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true,
+            "example": "mbx_01j0000000000000"
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxDraftId"
+            },
+            "required": true,
+            "example": "mdraft_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxDraftDesign"
+                },
+                "example": {
+                  "draftId": "mdraft_01j0000000000000",
+                  "revision": 2,
+                  "bodyKind": "designed",
+                  "fields": [
+                    {
+                      "id": "dfld_9f86d081884c7d659a2feaa0c55ad015",
+                      "kind": "text",
+                      "role": "text",
+                      "label": "Text",
+                      "value": "Hi there,",
+                      "maxLength": 5000,
+                      "places": 2
+                    }
+                  ],
+                  "previewHtml": "<table><tr><td><p><span data-samva-region=\"dfld_9f86d081884c7d659a2feaa0c55ad015\">Hi there,</span></p></td></tr></table>",
+                  "template": {
+                    "templateId": "tmpl_01j0000000000000",
+                    "publicationId": "tpub_01j0000000000000",
+                    "name": "Order update"
+                  },
+                  "edited": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Lays out an empty email draft with one publication of an email template and returns its design. The draft keeps the HTML, plain text and `data` of that publication, so later changes to the template never reach it, and changes to the draft never reach the template. Each text, link or image input that appears on its own becomes a field. The template's subject is used only when the draft has none. A draft that already has a body is refused and left as it was.",
+        "summary": "Start a draft from a template",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyMailboxDraftTemplatePayload"
+              },
+              "example": {
+                "expectedRevision": 1,
+                "templateId": "tmpl_01j0000000000000",
+                "publicationId": "tpub_01j0000000000000",
+                "data": {
+                  "greeting": "Hi there,"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "mailboxes:update templates:read"
+      }
+    },
+    "/v1/mailboxes/{id}/draft-writing": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.writeDraft",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true,
+            "example": "mbx_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxDraftWriting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxDraftWriting"
+                },
+                "example": {
+                  "kind": "message",
+                  "subject": "A review demo for Juniper",
+                  "html": "<!DOCTYPE html><html><body><p>Hi Juniper team,</p></body></html>",
+                  "text": "Hi Juniper team,",
+                  "branded": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Writes a subject and a designed email from your instruction, in your default brand when you have one, or asks a question when a fact, link or image is missing. Links and images are only ones your instruction gives in full. Nothing is saved or sent: to use the message, save its `html` and `text` to a draft.",
+        "summary": "Write a designed message",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WriteMailboxDraftPayload"
+              },
+              "example": {
+                "instruction": "Invite the Juniper team to try the review demo at https://example.com/demo. Keep it short."
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "mailboxes:update"
+      }
+    },
+    "/v1/mailboxes/{id}/drafts/{draftId}/design/suggestions": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.suggestDraftField",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true,
+            "example": "mbx_01j0000000000000"
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxDraftId"
+            },
+            "required": true,
+            "example": "mdraft_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxDraftFieldSuggestion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxDraftFieldSuggestion"
+                },
+                "example": {
+                  "kind": "suggestion",
+                  "fieldId": "dfld_9f86d081884c7d659a2feaa0c55ad015",
+                  "revision": 3,
+                  "value": "Hi Ada, hope your week is off to a good start."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Writes new words for one text field of a `designed` draft from your instruction, or asks a question when the instruction is unclear or needs more than new words. Nothing is saved: to use a suggestion, send its `value` to `PATCH /v1/mailboxes/{id}/drafts/{draftId}/design`. The model reads the draft's subject and text, and never its recipients. If the field belongs to an earlier version of the draft, the request conflicts.",
+        "summary": "Suggest new words for a draft field",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestMailboxDraftFieldPayload"
+              },
+              "example": {
+                "fieldId": "dfld_9f86d081884c7d659a2feaa0c55ad015",
+                "instruction": "Make it warmer"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "mailboxes:update"
+      }
+    },
+    "/v1/mailboxes/{id}/drafts/{draftId}/scheduled-copies": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "operationId": "mailboxes.listDraftScheduledCopies",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxId"
+            },
+            "required": true,
+            "example": "mbx_01j0000000000000"
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/MailboxDraftId"
+            },
+            "required": true,
+            "example": "mdraft_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MailboxScheduledCopies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxScheduledCopies"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "sched_01j0000000000000",
+                      "match": "confirmed",
+                      "state": "scheduled",
+                      "scheduledFor": "2027-06-01T09:00:00.000Z",
+                      "timezone": "Europe/London",
+                      "draftRevision": 1,
+                      "sameAsDraft": true,
+                      "content": {
+                        "from": "support@acme.example.com",
+                        "to": [
+                          "ada@example.com"
+                        ],
+                        "cc": [],
+                        "bcc": [],
+                        "subject": "Your appointment is confirmed",
+                        "html": "<p>Hello from Samva.</p>",
+                        "text": "Hello from Samva."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Returns scheduled messages made from this draft, soonest first. Changing the draft never changes a copy. A `confirmed` copy names this draft as its source, and the draft cannot be sent while one waits. A `possible` copy only has the same content, and appears when you can read that scheduled message. Manage a copy with the scheduled message operations.",
+        "summary": "List a draft's scheduled copies",
+        "x-samva-scope": "mailboxes:update"
+      }
+    },
     "/v1/mailboxes/{id}/drafts/{draftId}/sender": {
       "post": {
         "tags": [
@@ -99538,6 +100486,7 @@
                   ],
                   "html": "<p>Hello from Samva.</p>",
                   "text": "Hello from Samva.",
+                  "bodyKind": "composed",
                   "attachments": [
                     {
                       "filename": "receipt.pdf",
@@ -101001,6 +101950,7 @@
                     ],
                     "html": "<p>Hello from Samva.</p>",
                     "text": "Hello from Samva.",
+                    "bodyKind": "composed",
                     "attachments": [
                       {
                         "filename": "receipt.pdf",
@@ -129020,6 +129970,17 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "replaceBody": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Replace a designed email's whole body. Without it, editing an email whose HTML holds a layout is refused, because the edit would lose the layout."
                   }
                 },
                 "additionalProperties": false
@@ -129475,6 +130436,13 @@
               }
             ]
           },
+          "bodyKind": {
+            "type": "string",
+            "enum": [
+              "composed",
+              "designed"
+            ]
+          },
           "attachments": {
             "type": "array",
             "items": {
@@ -129521,6 +130489,7 @@
           "replyTo",
           "html",
           "text",
+          "bodyKind",
           "attachments",
           "forwarded",
           "quotedMessage"
@@ -129781,6 +130750,683 @@
         ],
         "additionalProperties": false
       },
+      "MailboxScheduledCopies": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxScheduledCopy"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxScheduledCopy": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ScheduledMessageId"
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "possible"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "sending",
+              "paused",
+              "sent"
+            ]
+          },
+          "scheduledFor": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "draftRevision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sameAsDraft": {
+            "type": "boolean"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxScheduledCopyContent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "match",
+          "state",
+          "scheduledFor",
+          "timezone",
+          "draftRevision",
+          "sameAsDraft",
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxScheduledCopyContent": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "cc",
+          "bcc",
+          "subject",
+          "html",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "ScheduledMessageId": {
+        "type": "string",
+        "pattern": "^sched_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "ScheduledMessageId"
+      },
+      "MailboxDraftFieldSuggestion": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "suggestion"
+                ]
+              },
+              "fieldId": {
+                "$ref": "#/components/schemas/MailboxDraftFieldId"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "fieldId",
+              "revision",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "question"
+                ]
+              },
+              "question": {
+                "type": "string",
+                "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                "minLength": 1,
+                "maxLength": 500,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 500
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "question"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "MailboxDraftFieldId": {
+        "type": "string",
+        "pattern": "^dfld_[a-f0-9]{32}$"
+      },
+      "SuggestMailboxDraftFieldPayload": {
+        "type": "object",
+        "properties": {
+          "fieldId": {
+            "$ref": "#/components/schemas/MailboxDraftFieldId"
+          },
+          "instruction": {
+            "type": "string",
+            "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+            "minLength": 1,
+            "maxLength": 1000,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 1000
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "fieldId",
+          "instruction"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxDraftWriting": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "message"
+                ]
+              },
+              "subject": {
+                "type": "string",
+                "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                "minLength": 1,
+                "maxLength": 998,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 998
+                    }
+                  }
+                ]
+              },
+              "html": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "branded": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "subject",
+              "html",
+              "text",
+              "branded"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "question"
+                ]
+              },
+              "question": {
+                "type": "string",
+                "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+                "minLength": 1,
+                "maxLength": 500,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 500
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "question"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "WriteMailboxDraftPayload": {
+        "type": "object",
+        "properties": {
+          "instruction": {
+            "type": "string",
+            "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$",
+            "minLength": 1,
+            "maxLength": 4000,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 4000
+                }
+              }
+            ]
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 998,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 998
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "instruction"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxDraftDesign": {
+        "type": "object",
+        "properties": {
+          "draftId": {
+            "$ref": "#/components/schemas/MailboxDraftId"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "bodyKind": {
+            "type": "string",
+            "enum": [
+              "composed",
+              "designed"
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxDraftField"
+            }
+          },
+          "previewHtml": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "template": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxDraftTemplate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "edited": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "draftId",
+          "revision",
+          "bodyKind",
+          "fields",
+          "previewHtml",
+          "template",
+          "edited"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxDraftTemplate": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "$ref": "#/components/schemas/TemplateId"
+          },
+          "publicationId": {
+            "$ref": "#/components/schemas/TemplatePublicationId"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateId",
+          "publicationId",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxDraftField": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MailboxDraftFieldId"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "url",
+              "image",
+              "preview"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "heading",
+              "text",
+              "linkLabel",
+              "linkUrl",
+              "image",
+              "imageDescription",
+              "preview"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "maxLength": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "places": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "role",
+          "label",
+          "value",
+          "maxLength",
+          "places"
+        ],
+        "additionalProperties": false
+      },
+      "ApplyMailboxDraftTemplatePayload": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "templateId": {
+            "$ref": "#/components/schemas/TemplateId"
+          },
+          "publicationId": {
+            "$ref": "#/components/schemas/TemplatePublicationId"
+          },
+          "data": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RenderLocale"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeZone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RenderTimeZone"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "templateId",
+          "publicationId",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "RenderTimeZone": {
+        "type": "string",
+        "maxLength": 64,
+        "x-samva-string-checks": [
+          {
+            "id": "effect/schema/isMaxLength",
+            "payload": {
+              "maxLength": 64
+            }
+          }
+        ]
+      },
+      "RenderLocale": {
+        "type": "string",
+        "maxLength": 64,
+        "x-samva-string-checks": [
+          {
+            "id": "effect/schema/isMaxLength",
+            "payload": {
+              "maxLength": 64
+            }
+          }
+        ]
+      },
+      "UpdateMailboxDraftDesignPayload": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "edits": {
+            "anyOf": [
+              {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/MailboxDraftFieldEdit"
+                      },
+                      {
+                        "$ref": "#/components/schemas/MailboxDraftImageEdit"
+                      }
+                    ]
+                  }
+                ],
+                "minItems": 1,
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/MailboxDraftFieldEdit"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MailboxDraftImageEdit"
+                    }
+                  ]
+                },
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "restoreOriginal": {
+            "anyOf": [
+              {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "expectedRevision"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxDraftImageEdit": {
+        "type": "object",
+        "properties": {
+          "fieldId": {
+            "$ref": "#/components/schemas/MailboxDraftFieldId"
+          },
+          "mediaId": {
+            "$ref": "#/components/schemas/MediaId"
+          }
+        },
+        "required": [
+          "fieldId",
+          "mediaId"
+        ],
+        "additionalProperties": false
+      },
+      "MailboxDraftFieldEdit": {
+        "type": "object",
+        "properties": {
+          "fieldId": {
+            "$ref": "#/components/schemas/MailboxDraftFieldId"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 5000,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 5000
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "fieldId",
+          "value"
+        ],
+        "additionalProperties": false
+      },
       "UpdateMailboxDraftPayload": {
         "type": "object",
         "properties": {
@@ -129923,6 +131569,17 @@
                 "type": "null"
               }
             ]
+          },
+          "replaceBody": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Replace a `designed` draft's whole body with the `html` and `text` you send, which is refused without this. Requires `expectedRevision`."
           }
         },
         "additionalProperties": false
@@ -143420,30 +145077,6 @@
           "data"
         ],
         "additionalProperties": false
-      },
-      "RenderTimeZone": {
-        "type": "string",
-        "maxLength": 64,
-        "x-samva-string-checks": [
-          {
-            "id": "effect/schema/isMaxLength",
-            "payload": {
-              "maxLength": 64
-            }
-          }
-        ]
-      },
-      "RenderLocale": {
-        "type": "string",
-        "maxLength": 64,
-        "x-samva-string-checks": [
-          {
-            "id": "effect/schema/isMaxLength",
-            "payload": {
-              "maxLength": 64
-            }
-          }
-        ]
       },
       "BrandRenderedFooter": {
         "type": "object",
@@ -170278,6 +171911,17 @@
               }
             ]
           },
+          "sourceDraftId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxDraftId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The mailbox draft this message copies."
+          },
           "failureReason": {
             "anyOf": [
               {
@@ -170319,6 +171963,7 @@
           "messageId",
           "idempotencyKey",
           "referenceId",
+          "sourceDraftId",
           "failureReason",
           "attempts",
           "createdBy",
@@ -172151,11 +173796,6 @@
           }
         ]
       },
-      "ScheduledMessageId": {
-        "type": "string",
-        "pattern": "^sched_[0-9a-hjkmnp-tv-z]{16,24}$",
-        "x-samva-brand": "ScheduledMessageId"
-      },
       "ScheduledMessagePage": {
         "type": "object",
         "properties": {
@@ -172179,6 +173819,28 @@
         "required": [
           "items",
           "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "ScheduledMessageSourceDraft": {
+        "type": "object",
+        "properties": {
+          "mailboxId": {
+            "$ref": "#/components/schemas/MailboxId"
+          },
+          "draftId": {
+            "$ref": "#/components/schemas/MailboxDraftId"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "mailboxId",
+          "draftId",
+          "revision"
         ],
         "additionalProperties": false
       },

@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.158.0
+
+- 557 operations, 421 paths, 1181 schemas, 46 webhook events.
+- Breaking against v0.157.2.
+- Added operations:
+  - `GET /v1/mailboxes/{id}/drafts/{draftId}/design`
+  - `GET /v1/mailboxes/{id}/drafts/{draftId}/scheduled-copies`
+  - `PATCH /v1/mailboxes/{id}/drafts/{draftId}/design`
+  - `POST /v1/mailboxes/{id}/draft-writing`
+  - `POST /v1/mailboxes/{id}/drafts/{draftId}/design/suggestions`
+  - `POST /v1/mailboxes/{id}/drafts/{draftId}/design/template`
+- Changed schemas:
+  - `MailboxEmailDraft`
+  - `ScheduledMessage`
+
+
 ## v0.157.2
 
 - 551 operations, 416 paths, 1165 schemas, 46 webhook events.
