@@ -62553,6 +62553,19 @@
             "required": false
           },
           {
+            "name": "projectLifecycle",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "archived"
+              ],
+              "description": "Only templates in active projects, or only those in archived ones. A project whose archive has started counts as archived. Omitted, both."
+            },
+            "required": false
+          },
+          {
             "name": "namespaceId",
             "in": "query",
             "schema": {
@@ -62605,6 +62618,7 @@
                       "projectId": "tproj_01j0000000000000",
                       "namespaceId": null,
                       "shared": true,
+                      "projectLifecycle": "active",
                       "entryPath": "templates/welcome/email.html",
                       "status": "draft",
                       "publishedAt": null,
@@ -62693,7 +62707,7 @@
             }
           }
         },
-        "description": "Returns template summaries, newest first, filterable by category, channel, status, project, and search. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a template's compiled content, current publication, and input schema with `GET /v1/templates/{id}`.",
+        "description": "Returns template summaries, newest first, filterable by category, channel, status, project, project lifecycle, and search. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page. Read a template's compiled content, current publication, and input schema with `GET /v1/templates/{id}`.",
         "summary": "List templates",
         "x-samva-scope": "templates:read"
       },
@@ -62744,6 +62758,7 @@
                   "projectId": "tproj_01j0000000000000",
                   "namespaceId": null,
                   "shared": true,
+                  "projectLifecycle": "active",
                   "entryPath": "templates/welcome/email.html",
                   "status": "draft",
                   "publishedAt": null,
@@ -63567,6 +63582,16 @@
               }
             }
           },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
           "422": {
             "description": "ValidationError",
             "content": {
@@ -64101,6 +64126,7 @@
                   "projectId": "tproj_01j0000000000000",
                   "namespaceId": null,
                   "shared": true,
+                  "projectLifecycle": "active",
                   "entryPath": "templates/welcome/email.html",
                   "status": "draft",
                   "publishedAt": null,
@@ -64257,6 +64283,7 @@
                   "projectId": "tproj_01j0000000000000",
                   "namespaceId": null,
                   "shared": true,
+                  "projectLifecycle": "active",
                   "entryPath": "templates/welcome/email.html",
                   "status": "draft",
                   "publishedAt": null,
@@ -64477,11 +64504,18 @@
             }
           },
           "409": {
-            "description": "TemplateInUseError",
+            "description": "ConflictError | TemplateInUseError",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TemplateInUseError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ConflictError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TemplateInUseError"
+                    }
+                  ]
                 }
               }
             }
@@ -64706,6 +64740,7 @@
                     "projectId": "tproj_01j0000000000000",
                     "namespaceId": null,
                     "shared": true,
+                    "projectLifecycle": "active",
                     "entryPath": "templates/welcome/email.html",
                     "status": "draft",
                     "publishedAt": null,
@@ -64965,6 +65000,7 @@
                     "projectId": "tproj_01j0000000000000",
                     "namespaceId": null,
                     "shared": true,
+                    "projectLifecycle": "active",
                     "entryPath": "templates/welcome/email.html",
                     "status": "draft",
                     "publishedAt": null,
@@ -65202,6 +65238,7 @@
                     "projectId": "tproj_01j0000000000000",
                     "namespaceId": null,
                     "shared": true,
+                    "projectLifecycle": "active",
                     "entryPath": "templates/welcome/email.html",
                     "status": "draft",
                     "publishedAt": null,
@@ -65381,6 +65418,791 @@
         "x-samva-scope": "templates:read templates:create"
       }
     },
+    "/v1/templates/{id}/transfer/preview": {
+      "post": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "templates.previewTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateId"
+            },
+            "required": true,
+            "example": "tmpl_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TemplateTransferPreview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateTransferPreview"
+                },
+                "example": {
+                  "templateId": "tmpl_01j0000000000000",
+                  "templateName": "Acme",
+                  "source": {
+                    "projectId": "tproj_01j0000000000000",
+                    "projectName": "Acme",
+                    "entryPath": "templates/welcome/email.html"
+                  },
+                  "target": {
+                    "projectId": "tproj_01j0000000000000",
+                    "projectName": "Acme",
+                    "entryPath": "templates/welcome/email.html"
+                  },
+                  "live": {
+                    "publicationId": "tpub_01j0000000000000",
+                    "version": 1,
+                    "publishedAt": "2026-10-28T12:00:00.000Z",
+                    "matchesSaved": true
+                  },
+                  "files": [
+                    {
+                      "path": "templates/welcome/email.html",
+                      "targetPath": "templates/welcome/email.html",
+                      "target": "added",
+                      "source": "removed"
+                    }
+                  ],
+                  "examples": [
+                    {
+                      "name": "Acme Updates",
+                      "matches": true
+                    }
+                  ],
+                  "otherTemplates": {
+                    "source": 1,
+                    "target": 1
+                  },
+                  "sourceEmpty": true,
+                  "blockers": [
+                    {
+                      "kind": "archived",
+                      "message": "Your appointment is confirmed.",
+                      "projectId": "tproj_01j0000000000000",
+                      "path": "templates/welcome/email.html"
+                    }
+                  ],
+                  "diagnostics": [],
+                  "previewToken": null,
+                  "expiresAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "TemplateSourceError | ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TemplateSourceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Returns what moving one email to another template project would do: the files it takes, whether every example renders the same there, the version that keeps sending, and what has to be fixed first. It reads both projects as they were last saved and changes nothing. Pass its `previewToken` to `POST /v1/templates/{id}/transfer` within 30 minutes.",
+        "summary": "Preview moving an email to another project",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewTemplateTransferPayload"
+              },
+              "example": {
+                "targetProjectId": "tproj_01j0000000000000"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "templates:read"
+      }
+    },
+    "/v1/templates/{id}/transfer": {
+      "post": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "templates.transfer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateId"
+            },
+            "required": true,
+            "example": "tmpl_01j0000000000000"
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "x-samva-string-checks": [
+                {
+                  "id": "effect/schema/isMaxLength",
+                  "payload": {
+                    "maxLength": 255
+                  }
+                }
+              ]
+            },
+            "required": true,
+            "example": "receipt-order-1042"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TemplateTransfer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateTransfer"
+                },
+                "example": {
+                  "id": "ttrf_01j0000000000000",
+                  "templateId": "tmpl_01j0000000000000",
+                  "source": {
+                    "projectId": "tproj_01j0000000000000",
+                    "projectName": "Acme",
+                    "entryPath": "templates/welcome/email.html"
+                  },
+                  "target": {
+                    "projectId": "tproj_01j0000000000000",
+                    "projectName": "Acme",
+                    "entryPath": "templates/welcome/email.html"
+                  },
+                  "state": "staging",
+                  "problem": null,
+                  "targetCommitSha": null,
+                  "cleanupCommitSha": null,
+                  "removedPaths": [
+                    "templates/welcome/email.html"
+                  ],
+                  "keptFiles": [
+                    {
+                      "path": "templates/welcome/email.html",
+                      "reason": "shared"
+                    }
+                  ],
+                  "sourceEmpty": true,
+                  "createdAt": "2026-10-28T12:00:00.000Z",
+                  "movedAt": null,
+                  "finishedAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "TemplateSourceError | ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TemplateSourceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Moves one email to another template project of the same namespace, exactly as previewed. It keeps its id, slug and versions, and sends keep using its live version; nothing is published. The files are committed to the destination first and removed from the source project after the switch, unless something else there reads them. Answers 409 with `transfer_changed` when anything changed since the preview. Read `state`: a transfer that is `staging`, `moved` or `reverting` says in `problem` what it waits for, and `POST /v1/templates/{id}/transfer/resume` finishes it. Repeating the call with the same idempotency key does too. Moving it back is another transfer.",
+        "summary": "Move an email to another project",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferTemplatePayload"
+              },
+              "example": {
+                "targetProjectId": "tproj_01j0000000000000",
+                "previewToken": "Example previewToken"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-idempotent": true,
+        "x-samva-scope": "templates:update"
+      },
+      "get": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "templates.getTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateId"
+            },
+            "required": true,
+            "example": "tmpl_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TemplateTransfer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateTransfer"
+                },
+                "example": {
+                  "id": "ttrf_01j0000000000000",
+                  "templateId": "tmpl_01j0000000000000",
+                  "source": {
+                    "projectId": "tproj_01j0000000000000",
+                    "projectName": "Acme",
+                    "entryPath": "templates/welcome/email.html"
+                  },
+                  "target": {
+                    "projectId": "tproj_01j0000000000000",
+                    "projectName": "Acme",
+                    "entryPath": "templates/welcome/email.html"
+                  },
+                  "state": "staging",
+                  "problem": null,
+                  "targetCommitSha": null,
+                  "cleanupCommitSha": null,
+                  "removedPaths": [
+                    "templates/welcome/email.html"
+                  ],
+                  "keptFiles": [
+                    {
+                      "path": "templates/welcome/email.html",
+                      "reason": "shared"
+                    }
+                  ],
+                  "sourceEmpty": true,
+                  "createdAt": "2026-10-28T12:00:00.000Z",
+                  "movedAt": null,
+                  "finishedAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "TemplateSourceError | ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TemplateSourceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Returns the template's most recent transfer, finished or not. Read it after a move whose response was lost. A template that was never moved answers 404.",
+        "summary": "Get an email's last move between projects",
+        "x-samva-scope": "templates:read"
+      }
+    },
+    "/v1/templates/{id}/transfer/resume": {
+      "post": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "templates.resumeTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateId"
+            },
+            "required": true,
+            "example": "tmpl_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TemplateTransfer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateTransfer"
+                },
+                "example": {
+                  "id": "ttrf_01j0000000000000",
+                  "templateId": "tmpl_01j0000000000000",
+                  "source": {
+                    "projectId": "tproj_01j0000000000000",
+                    "projectName": "Acme",
+                    "entryPath": "templates/welcome/email.html"
+                  },
+                  "target": {
+                    "projectId": "tproj_01j0000000000000",
+                    "projectName": "Acme",
+                    "entryPath": "templates/welcome/email.html"
+                  },
+                  "state": "staging",
+                  "problem": null,
+                  "targetCommitSha": null,
+                  "cleanupCommitSha": null,
+                  "removedPaths": [
+                    "templates/welcome/email.html"
+                  ],
+                  "keptFiles": [
+                    {
+                      "path": "templates/welcome/email.html",
+                      "reason": "shared"
+                    }
+                  ],
+                  "sourceEmpty": true,
+                  "createdAt": "2026-10-28T12:00:00.000Z",
+                  "movedAt": null,
+                  "finishedAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "TemplateSourceError | ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TemplateSourceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Carries a transfer on from where it stopped and returns it. Nothing that already happened is repeated. When a project changed before the email switched, the transfer ends `abandoned` instead and the email stays where it was. A finished transfer is returned as it is.",
+        "summary": "Resume an unfinished move between projects",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeTemplateTransferPayload"
+              },
+              "example": {
+                "transferId": "ttrf_01j0000000000000"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "templates:update"
+      }
+    },
     "/v1/templates/projects/{id}/entries": {
       "post": {
         "tags": [
@@ -65419,6 +66241,7 @@
                   "projectId": "tproj_01j0000000000000",
                   "namespaceId": null,
                   "shared": true,
+                  "projectLifecycle": "active",
                   "entryPath": "templates/welcome/email.html",
                   "status": "draft",
                   "publishedAt": null,
@@ -65579,7 +66402,302 @@
         "x-samva-scope": "templates:create"
       }
     },
+    "/v1/templates/projects": {
+      "get": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "templates.listProjects",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "exclusiveMinimum": 0,
+                  "description": "Items per page: 20 by default, at most 100."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "lifecycle",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "archived"
+                  ]
+                }
+              ],
+              "description": "Only active projects, or only archived ones. A project whose archive has started counts as archived. Omitted, both."
+            },
+            "required": false
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "name": "namespaceId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/NamespaceId"
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TemplateProjectPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateProjectPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "tproj_01j0000000000000",
+                      "name": "Acme Updates",
+                      "namespaceId": null,
+                      "shared": true,
+                      "lifecycle": "active",
+                      "lifecycleVersion": 1,
+                      "lifecycleChangedAt": null,
+                      "templateCount": 1,
+                      "createdAt": "2026-10-28T12:00:00.000Z",
+                      "updatedAt": "2026-10-28T12:00:00.000Z"
+                    }
+                  ],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Returns template projects, newest first, including those that hold no templates. Pass `nextCursor` back as `cursor` for the next page; it is null on the last page.",
+        "summary": "List template projects",
+        "x-samva-scope": "templates:read"
+      }
+    },
     "/v1/templates/projects/{id}": {
+      "get": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "templates.getProject",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateProjectId"
+            },
+            "required": true,
+            "example": "tproj_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TemplateProject",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateProject"
+                },
+                "example": {
+                  "id": "tproj_01j0000000000000",
+                  "name": "Acme Updates",
+                  "namespaceId": null,
+                  "shared": true,
+                  "lifecycle": "active",
+                  "lifecycleVersion": 1,
+                  "lifecycleChangedAt": null,
+                  "templateCount": 1,
+                  "createdAt": "2026-10-28T12:00:00.000Z",
+                  "updatedAt": "2026-10-28T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Returns one template project and whether it is active or archived. List its templates with `GET /v1/templates?projectId={id}`.",
+        "summary": "Get a template project",
+        "x-samva-scope": "templates:read"
+      },
       "delete": {
         "tags": [
           "Templates"
@@ -65656,11 +66774,18 @@
             }
           },
           "409": {
-            "description": "TemplateInUseError",
+            "description": "ConflictError | TemplateInUseError",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TemplateInUseError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ConflictError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TemplateInUseError"
+                    }
+                  ]
                 }
               }
             }
@@ -65701,9 +66826,772 @@
             }
           }
         },
-        "description": "Permanently deletes the project and every template in it. Refuses with 409 and reference kind/id pairs while any entry or the project is in use. Repository, workspace, conversations, draft assets, publications and previews are removed through durable cleanup. Sent-message history keeps its snapshots. Newsletter issue projects can only be removed through their topic.",
+        "description": "Permanently deletes the project and every template in it. An archived project must be restored first. Refuses with 409 and reference kind/id pairs while any entry or the project is in use. Repository, workspace, conversations, draft assets, publications and previews are removed through durable cleanup. Sent-message history keeps its snapshots. Newsletter issue projects can only be removed through their topic.",
         "summary": "Permanently delete a template project",
         "x-samva-scope": "templates:delete"
+      }
+    },
+    "/v1/templates/projects/{id}/history": {
+      "get": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "templates.projectHistory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateProjectId"
+            },
+            "required": true,
+            "example": "tproj_01j0000000000000"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "$ref": "#/components/schemas/TemplateProjectId"
+                    },
+                    "head": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{40}$"
+                    },
+                    "commits": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "commit": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{40}$"
+                          },
+                          "tree": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{40}$"
+                          },
+                          "parentCommit": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{40}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "committedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "commit",
+                          "tree",
+                          "parentCommit",
+                          "message",
+                          "committedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "projectId",
+                    "head",
+                    "commits"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "projectId": "tproj_01j0000000000000",
+                  "head": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+                  "commits": [
+                    {
+                      "commit": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+                      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+                      "parentCommit": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+                      "message": "Your appointment is confirmed.",
+                      "committedAt": "2026-10-28T12:00:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "TemplateSourceError | ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TemplateSourceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Returns recent commits on the project's default branch, for archived projects too. Reading them opens no workspace and changes nothing, so a project whose workspace was never opened answers 409.",
+        "summary": "List a template project's commits",
+        "x-samva-scope": "templates:read"
+      }
+    },
+    "/v1/templates/projects/{id}/archive": {
+      "get": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "templates.previewProjectArchive",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateProjectId"
+            },
+            "required": true,
+            "example": "tproj_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TemplateProjectArchivePreview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateProjectArchivePreview"
+                },
+                "example": {
+                  "project": {
+                    "id": "tproj_01j0000000000000",
+                    "name": "Acme Updates",
+                    "namespaceId": null,
+                    "shared": true,
+                    "lifecycle": "active",
+                    "lifecycleVersion": 1,
+                    "lifecycleChangedAt": null,
+                    "templateCount": 1,
+                    "createdAt": "2026-10-28T12:00:00.000Z",
+                    "updatedAt": "2026-10-28T12:00:00.000Z"
+                  },
+                  "blockers": [
+                    {
+                      "kind": "share_link",
+                      "message": "Your appointment is confirmed.",
+                      "resolvable": true
+                    }
+                  ],
+                  "templates": [
+                    {
+                      "id": "tmpl_01j0000000000000",
+                      "name": "Acme Updates",
+                      "slug": "acme-updates",
+                      "channel": "email",
+                      "publicationId": "tpub_01j0000000000000",
+                      "publishedAt": null,
+                      "uses": [
+                        {
+                          "kind": "topic",
+                          "id": "tproj_01j0000000000000",
+                          "name": "Acme Updates",
+                          "publicationId": "tpub_01j0000000000000",
+                          "inputContractId": "tcon_01j0000000000000"
+                        }
+                      ],
+                      "moreUses": true
+                    }
+                  ],
+                  "moreTemplates": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "TemplateSourceError | ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TemplateSourceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Returns what keeps the project from being archived, the version each of its templates keeps sending, and what uses them. Changes nothing.",
+        "summary": "Preview archiving a template project",
+        "x-samva-scope": "templates:read messages:read contacts:read"
+      },
+      "post": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "templates.archiveProject",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateProjectId"
+            },
+            "required": true,
+            "example": "tproj_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TemplateProjectArchiveResult",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateProjectArchiveResult"
+                },
+                "example": {
+                  "project": {
+                    "id": "tproj_01j0000000000000",
+                    "name": "Acme Updates",
+                    "namespaceId": null,
+                    "shared": true,
+                    "lifecycle": "active",
+                    "lifecycleVersion": 1,
+                    "lifecycleChangedAt": null,
+                    "templateCount": 1,
+                    "createdAt": "2026-10-28T12:00:00.000Z",
+                    "updatedAt": "2026-10-28T12:00:00.000Z"
+                  },
+                  "retryAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "TemplateSourceError | ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TemplateSourceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Closes the project to edits, saves, publishing, new templates and write access to its Git repository, and keeps everything in it. Its templates still send by id and slug, and scheduled messages, campaigns and journeys keep the versions they use. Unsaved changes, conflicts, an unfinished save, or a share link answer 409 and change nothing: finish or delete them first. When a Git credential handed out earlier may still work, the project closes now and `retryAt` says when the same request finishes the archive.",
+        "summary": "Archive a template project",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateProjectLifecyclePayload"
+              },
+              "example": {
+                "expectedVersion": 1
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "templates:update"
+      }
+    },
+    "/v1/templates/projects/{id}/restore": {
+      "post": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "templates.restoreProject",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/TemplateProjectId"
+            },
+            "required": true,
+            "example": "tproj_01j0000000000000"
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TemplateProject",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateProject"
+                },
+                "example": {
+                  "id": "tproj_01j0000000000000",
+                  "name": "Acme Updates",
+                  "namespaceId": null,
+                  "shared": true,
+                  "lifecycle": "active",
+                  "lifecycleVersion": 1,
+                  "lifecycleChangedAt": null,
+                  "templateCount": 1,
+                  "createdAt": "2026-10-28T12:00:00.000Z",
+                  "updatedAt": "2026-10-28T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "MalformedRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalformedRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ResourceNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "TemplateSourceError | ValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TemplateSourceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "InternalError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ServiceUnavailableError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "504": {
+            "description": "GatewayTimeoutError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayTimeoutError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "description": "Opens an archived project to changes again, with the same id, files and versions. It publishes nothing, moves no branch, and brings back no Git credential or share link. To go back to an earlier version of its files, use `POST /v1/templates/{id}/workspace/restore` instead.",
+        "summary": "Restore an archived template project",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateProjectLifecyclePayload"
+              },
+              "example": {
+                "expectedVersion": 1
+              }
+            }
+          },
+          "required": true
+        },
+        "x-samva-scope": "templates:update"
       }
     },
     "/v1/templates/{id}/workspace": {
@@ -119815,7 +121703,12 @@
               "request_reused",
               "answering_rules",
               "review_changed",
-              "campaign_changed"
+              "campaign_changed",
+              "project_archived",
+              "archive_deferred",
+              "lifecycle_changed",
+              "transfer_changed",
+              "transfer_blocked"
             ]
           }
         },
@@ -145297,6 +147190,15 @@
             "type": "boolean",
             "description": "Whether the template's project is shared with every namespace. Every entry in a project shares it. A namespace-scoped key reads and sends a shared template in its own namespace but cannot change it. Only an organization-level project is shared."
           },
+          "projectLifecycle": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archiving",
+              "archived"
+            ],
+            "description": "Whether the template's project is active or archived. A template in an archived project still sends by id and slug, but cannot be changed until the project is restored."
+          },
           "entryPath": {
             "type": "string",
             "description": "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
@@ -145629,6 +147531,7 @@
           "projectId",
           "namespaceId",
           "shared",
+          "projectLifecycle",
           "entryPath",
           "status",
           "publishedAt",
@@ -146187,6 +148090,316 @@
         ],
         "additionalProperties": false
       },
+      "TemplateProject": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/TemplateProjectId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "namespaceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamespaceId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shared": {
+            "type": "boolean"
+          },
+          "lifecycle": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archiving",
+              "archived"
+            ],
+            "description": "`archived` keeps every file, version and setting but accepts no changes until it is restored. `archiving` is closed to changes too and is waiting for its last Git credentials to end."
+          },
+          "lifecycleVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Goes up each time the project is archived or restored. Pass it as `expectedVersion` to do either."
+          },
+          "lifecycleChangedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "templateCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "namespaceId",
+          "shared",
+          "lifecycle",
+          "lifecycleVersion",
+          "lifecycleChangedAt",
+          "templateCount",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "TemplateProjectLifecyclePayload": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The `lifecycleVersion` you read. Any other answers 409 `lifecycle_changed`, except that repeating a request that already took effect returns its result."
+          }
+        },
+        "required": [
+          "expectedVersion"
+        ],
+        "additionalProperties": false
+      },
+      "TemplateProjectArchiveResult": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/TemplateProject"
+          },
+          "retryAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null once the project is archived. Otherwise the project is closed to changes, and repeating the same request at this time finishes the archive."
+          }
+        },
+        "required": [
+          "project",
+          "retryAt"
+        ],
+        "additionalProperties": false
+      },
+      "TemplateProjectArchivePreview": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/TemplateProject"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateProjectArchiveBlocker"
+            }
+          },
+          "templates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/TemplateId"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "sms",
+                    "whatsapp",
+                    "email"
+                  ]
+                },
+                "publicationId": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TemplatePublicationId"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "publishedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uses": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "topic",
+                          "journey",
+                          "campaign",
+                          "campaign_run",
+                          "scheduled_message",
+                          "registration",
+                          "issue_copy"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "publicationId": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/TemplatePublicationId"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "inputContractId": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/TemplateInputContractId"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "name",
+                      "publicationId",
+                      "inputContractId"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "moreUses": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "slug",
+                "channel",
+                "publicationId",
+                "publishedAt",
+                "uses",
+                "moreUses"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "moreTemplates": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "project",
+          "blockers",
+          "templates",
+          "moreTemplates"
+        ],
+        "additionalProperties": false
+      },
+      "TemplateProjectArchiveBlocker": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "share_link",
+              "newsletter",
+              "transfer",
+              "unsaved_changes",
+              "conflicts",
+              "unfinished_save"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "resolvable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "message",
+          "resolvable"
+        ],
+        "additionalProperties": false
+      },
+      "TemplateProjectPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateProject"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
       "AddTemplateEntryPayload": {
         "type": "object",
         "properties": {
@@ -146268,6 +148481,782 @@
           "entryPath",
           "name",
           "slug"
+        ],
+        "additionalProperties": false
+      },
+      "TemplateTransfer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/TemplateTransferId"
+          },
+          "templateId": {
+            "$ref": "#/components/schemas/TemplateId"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "projectId": {
+                "$ref": "#/components/schemas/TemplateProjectId"
+              },
+              "projectName": {
+                "type": "string"
+              },
+              "entryPath": {
+                "type": "string",
+                "description": "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
+                "maxLength": 1024,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 1024
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "projectId",
+              "projectName",
+              "entryPath"
+            ],
+            "additionalProperties": false
+          },
+          "target": {
+            "type": "object",
+            "properties": {
+              "projectId": {
+                "$ref": "#/components/schemas/TemplateProjectId"
+              },
+              "projectName": {
+                "type": "string"
+              },
+              "entryPath": {
+                "type": "string",
+                "description": "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
+                "maxLength": 1024,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 1024
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "projectId",
+              "projectName",
+              "entryPath"
+            ],
+            "additionalProperties": false
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "staging",
+              "moved",
+              "complete",
+              "reverting",
+              "abandoned"
+            ],
+            "description": "`staging`: still in the source project. `moved`: in the destination, with the old copy still to remove. `complete`: finished. `reverting` and `abandoned`: it stayed in the source project. Resume a transfer that is `staging`, `moved` or `reverting` to finish it."
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetCommitSha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cleanupCommitSha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "removedPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "keptFiles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "shared",
+                    "changed",
+                    "registered"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sourceEmpty": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "movedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "templateId",
+          "source",
+          "target",
+          "state",
+          "problem",
+          "targetCommitSha",
+          "cleanupCommitSha",
+          "removedPaths",
+          "keptFiles",
+          "sourceEmpty",
+          "createdAt",
+          "movedAt",
+          "finishedAt"
+        ],
+        "additionalProperties": false
+      },
+      "TemplateTransferId": {
+        "type": "string",
+        "pattern": "^ttrf_[0-9a-hjkmnp-tv-z]{16,24}$",
+        "x-samva-brand": "TemplateTransferId"
+      },
+      "ResumeTemplateTransferPayload": {
+        "type": "object",
+        "properties": {
+          "transferId": {
+            "$ref": "#/components/schemas/TemplateTransferId"
+          }
+        },
+        "required": [
+          "transferId"
+        ],
+        "additionalProperties": false
+      },
+      "TransferTemplatePayload": {
+        "type": "object",
+        "properties": {
+          "targetProjectId": {
+            "$ref": "#/components/schemas/TemplateProjectId"
+          },
+          "entryPath": {
+            "type": "string",
+            "description": "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.",
+            "maxLength": 1024,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 1024
+                }
+              }
+            ]
+          },
+          "previewToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 256
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "targetProjectId",
+          "previewToken"
+        ],
+        "additionalProperties": false
+      },
+      "TemplateTransferPreview": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "$ref": "#/components/schemas/TemplateId"
+          },
+          "templateName": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "projectId": {
+                "$ref": "#/components/schemas/TemplateProjectId"
+              },
+              "projectName": {
+                "type": "string"
+              },
+              "entryPath": {
+                "type": "string",
+                "description": "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
+                "maxLength": 1024,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 1024
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "projectId",
+              "projectName",
+              "entryPath"
+            ],
+            "additionalProperties": false
+          },
+          "target": {
+            "type": "object",
+            "properties": {
+              "projectId": {
+                "$ref": "#/components/schemas/TemplateProjectId"
+              },
+              "projectName": {
+                "type": "string"
+              },
+              "entryPath": {
+                "type": "string",
+                "description": "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
+                "maxLength": 1024,
+                "x-samva-string-checks": [
+                  {
+                    "id": "effect/schema/isMaxLength",
+                    "payload": {
+                      "maxLength": 1024
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "projectId",
+              "projectName",
+              "entryPath"
+            ],
+            "additionalProperties": false
+          },
+          "live": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "publicationId": {
+                    "$ref": "#/components/schemas/TemplatePublicationId"
+                  },
+                  "version": {
+                    "type": "number"
+                  },
+                  "publishedAt": {
+                    "type": "string"
+                  },
+                  "matchesSaved": {
+                    "type": "boolean",
+                    "description": "False when the saved files, or the brand they use, have changed since this version was published. The move takes the saved files; sends keep this version until you publish."
+                  }
+                },
+                "required": [
+                  "publicationId",
+                  "version",
+                  "publishedAt",
+                  "matchesSaved"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "targetPath": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string",
+                  "enum": [
+                    "added",
+                    "same",
+                    "differs"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "removed",
+                    "kept"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "targetPath",
+                "target",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "matches": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "matches"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "otherTemplates": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "number"
+              },
+              "target": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "source",
+              "target"
+            ],
+            "additionalProperties": false
+          },
+          "sourceEmpty": {
+            "type": "boolean",
+            "description": "Whether the move leaves the source project with no templates."
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateTransferBlocker"
+            }
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "error",
+                    "warning",
+                    "info"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                },
+                "origins": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "fileName": {
+                        "type": "string"
+                      },
+                      "lineNumber": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "columnNumber": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "fileName",
+                      "lineNumber",
+                      "columnNumber"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "clients": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "provenance": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fixtures": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "occurrences": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "fileName": {
+                              "type": "string"
+                            },
+                            "lineNumber": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            },
+                            "columnNumber": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "fileName",
+                            "lineNumber",
+                            "columnNumber"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "compatibility": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "assessment": {
+                          "type": "string",
+                          "enum": [
+                            "risk",
+                            "degradation",
+                            "unverified",
+                            "not-applicable"
+                          ]
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "assessment",
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "path": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fix": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "span": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "start": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "end": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "start",
+                        "end"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "upgrade": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "severity",
+                "message",
+                "origins"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "previewToken": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass it to transfer the template exactly as previewed. Null while `blockers` lists anything."
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "templateId",
+          "templateName",
+          "source",
+          "target",
+          "live",
+          "files",
+          "examples",
+          "otherTemplates",
+          "sourceEmpty",
+          "blockers",
+          "diagnostics",
+          "previewToken",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "TemplateTransferBlocker": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "archived",
+              "different_access",
+              "share_link",
+              "newsletter",
+              "transfer",
+              "unsaved_changes",
+              "conflicts",
+              "unfinished_save",
+              "behind_git",
+              "entry_missing",
+              "path_taken",
+              "file_differs",
+              "id_taken",
+              "does_not_build",
+              "output_differs",
+              "sibling_changes",
+              "too_large"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "projectId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateProjectId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "message",
+          "projectId",
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "PreviewTemplateTransferPayload": {
+        "type": "object",
+        "properties": {
+          "targetProjectId": {
+            "$ref": "#/components/schemas/TemplateProjectId"
+          },
+          "entryPath": {
+            "type": "string",
+            "description": "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html, at most 1024 characters, with no backslash, . or .., or .git segments.",
+            "maxLength": 1024,
+            "x-samva-string-checks": [
+              {
+                "id": "effect/schema/isMaxLength",
+                "payload": {
+                  "maxLength": 1024
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "targetProjectId"
         ],
         "additionalProperties": false
       },
@@ -147230,6 +150219,15 @@
             "type": "boolean",
             "description": "Whether the template's project is shared with every namespace. Every entry in a project shares it. A namespace-scoped key reads and sends a shared template in its own namespace but cannot change it. Only an organization-level project is shared."
           },
+          "projectLifecycle": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archiving",
+              "archived"
+            ],
+            "description": "Whether the template's project is active or archived. A template in an archived project still sends by id and slug, but cannot be changed until the project is restored."
+          },
           "entryPath": {
             "type": "string",
             "description": "A path under templates/ or emails/ ending in email.html or whatsapp.html, optionally localized as in email.hi.html. A template or publication made before templates were HTML can carry a .tsx path, which no longer builds.",
@@ -147314,6 +150312,7 @@
           "projectId",
           "namespaceId",
           "shared",
+          "projectLifecycle",
           "entryPath",
           "status",
           "publishedAt",

@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.159.0
+
+- 567 operations, 428 paths, 1194 schemas, 46 webhook events.
+- Breaking against v0.158.0.
+- Added operations:
+  - `GET /v1/templates/projects`
+  - `GET /v1/templates/projects/{id}`
+  - `GET /v1/templates/projects/{id}/archive`
+  - `GET /v1/templates/projects/{id}/history`
+  - `GET /v1/templates/{id}/transfer`
+  - `POST /v1/templates/projects/{id}/archive`
+  - `POST /v1/templates/projects/{id}/restore`
+  - `POST /v1/templates/{id}/transfer`
+  - `POST /v1/templates/{id}/transfer/preview`
+  - `POST /v1/templates/{id}/transfer/resume`
+- Changed operations:
+  - `DELETE /v1/templates/projects/{id}`
+  - `DELETE /v1/templates/{id}`
+- Changed schemas:
+  - `Template`
+  - `TemplateSummary`
+
+
 ## v0.158.0
 
 - 557 operations, 421 paths, 1181 schemas, 46 webhook events.
