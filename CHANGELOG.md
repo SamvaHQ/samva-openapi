@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.160.0
+
+- 567 operations, 428 paths, 1194 schemas, 46 webhook events.
+- Breaking against v0.159.0.
+- Changed operations:
+  - `GET /v1/contact-groups/{id}`
+  - `PATCH /v1/contact-groups/{id}`
+  - `POST /v1/contact-groups`
+- Changed schemas:
+  - `ContactGroupPage`
+  - `WebhookDeliveryPage`
+
+
 ## v0.159.0
 
 - 567 operations, 428 paths, 1194 schemas, 46 webhook events.
